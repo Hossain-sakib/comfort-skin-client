@@ -4,14 +4,6 @@ import { api } from './api';
 import { resources, titleCase, type Field } from './admin-config';
 import { asRows, dataRows, encode, init, labelFor, rowId, string, type Row } from './admin-types';
 
-const library = [
-  '/media/hero.webp', '/media/hero-mobile.webp', '/media/editorial.webp',
-  '/media/launch.webp', '/media/launch-mobile.webp', '/media/multipack.webp', '/media/multipack-mobile.webp',
-  '/media/wholesale.webp', '/media/wholesale-mobile.webp',
-  '/media/essential-front.webp', '/media/essential-back.webp', '/media/essential-detail.webp',
-  '/media/everyday-front.webp', '/media/everyday-back.webp', '/media/everyday-detail.webp',
-];
-
 export function AssetUpload({ onUpload }: { onUpload: (src: string) => void }) {
   const [message, setMessage] = useState('');
   const [pending, setPending] = useState(false);
@@ -41,14 +33,14 @@ function FieldInput({ item, value, onValue }: { item: Field; value: unknown; onV
   const [lookupError, setLookupError] = useState('');
 
   useEffect(() => {
-    const definition = item.resource ? resources[item.resource] : undefined;
+    const definition = item.resource ? resources[item.resource] : item.kind === 'image' ? resources.media : undefined;
     if (!definition) return;
     const abort = new AbortController();
     api<unknown>(definition.path, { signal: abort.signal }).then(result => setOptions(dataRows(result))).catch(error => {
-      if (!abort.signal.aborted) setLookupError(error.message);
+      if (!abort.signal.aborted && (item.kind !== 'image' || error.status !== 403)) setLookupError(error.message);
     });
     return () => abort.abort();
-  }, [item.resource]);
+  }, [item.kind, item.resource]);
 
   if (item.kind === 'check') {
     return <label className="cs-admin-check"><input type="checkbox" checked={Boolean(value)} onChange={event => onValue(event.target.checked)} />{item.label}</label>;
@@ -76,8 +68,8 @@ function FieldInput({ item, value, onValue }: { item: Field; value: unknown; onV
       : item.kind === 'lookup' ? <select {...basic} onChange={onChange}><option value="">Select</option>{options.map(option => <option value={rowId(option)} key={rowId(option)}>{labelFor(option)}</option>)}</select>
       : item.kind === 'many' ? <select id={id} multiple value={allowedValues} onChange={event => onValue(Array.from(event.currentTarget.selectedOptions, option => Number(option.value)))}>{options.map(option => <option value={rowId(option)} key={rowId(option)}>{labelFor(option)}</option>)}</select>
       : item.kind === 'image' ? <>
-        <input {...basic} onChange={onChange} list={id + '-library'} placeholder="/media/…" />
-        <datalist id={id + '-library'}>{library.map(src => <option key={src} value={src} />)}</datalist>
+        <input {...basic} onChange={onChange} list={id + '-library'} placeholder="Image path" />
+        <datalist id={id + '-library'}>{options.map(asset => <option key={rowId(asset)} value={string(asset.src)} label={string(asset.originalName)} />)}</datalist>
         <AssetUpload onUpload={onValue} />
       </> : <input {...basic} type={inputType} step={item.kind === 'amount' ? '.01' : undefined} onChange={onChange} />}
     {lookupError && <small role="alert">{lookupError}</small>}

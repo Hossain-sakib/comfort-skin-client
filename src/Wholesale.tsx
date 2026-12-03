@@ -39,13 +39,7 @@ interface QuoteRequest {
 
 function WholesaleLanding({ banner }: { banner?: Banner }) {
   return <Page title="Wholesale" summary="Apply for a business account to view wholesale prices and order by size and SKU.">
-    {banner ? <CampaignBanner banner={banner} /> : <section className="shop-collection-banner">
-      <picture>
-        <source media="(max-width: 620px)" srcSet="/media/wholesale-mobile.webp" />
-        <img src="/media/wholesale.webp" loading="lazy" alt="Comfort Skin underwear displayed in a monochrome studio" />
-      </picture>
-      <div><h2>Order in bulk</h2><Link className="shop-link" to="/wholesale/portal">Go to wholesale portal</Link></div>
-    </section>}
+    {banner && <CampaignBanner banner={banner} />}
     <div className="shop-copy shop-stack">
       <p>Share your business details for approval. Approved buyers can order eligible stock, use quantity-based pricing, and request a quote.</p>
       <div><Link className="shop-button" to="/wholesale/portal">Apply or sign in</Link></div>

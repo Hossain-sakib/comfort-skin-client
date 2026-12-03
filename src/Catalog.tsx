@@ -44,8 +44,8 @@ function ProductGrid({ products }: { products: Product[] }) {
 }
 
 export function CampaignBanner({ banner }: { banner: Banner }) {
-  const desktop = banner.desktopImage ?? banner.desktopImageUrl;
-  const mobile = banner.mobileImage ?? banner.mobileImageUrl;
+  const mobile = banner.mobileImage || banner.mobileImageUrl;
+  const desktop = banner.desktopImage || banner.desktopImageUrl || mobile;
   const label = banner.cta ?? banner.ctaLabel ?? banner.ctaText;
   return <section className="shop-collection-banner">
     {desktop && <picture>
@@ -63,15 +63,15 @@ export function HomePage({ banners }: { banners: Banner[] }) {
   const products = useResource<Product[]>('/products');
   const collections = useResource<Collection[]>('/collections');
   const hero = banners.find((banner) => banner.placement === 'hero' || banner.placement === 'home');
-  const desktop = hero?.desktopImage || hero?.desktopImageUrl || '/media/hero.webp';
-  const mobile = hero ? (hero.mobileImage || hero.mobileImageUrl || desktop) : '/media/hero-mobile.webp';
+  const mobile = hero?.mobileImage || hero?.mobileImageUrl;
+  const desktop = hero?.desktopImage || hero?.desktopImageUrl || mobile;
   const collection = collections.data?.[0];
   return <>
-    <section className="shop-hero">
-      <picture>
-        <source media="(max-width: 620px)" srcSet={responsiveMedia(mobile) ?? mobile} sizes="100vw" />
-        <img src={desktop} srcSet={responsiveMedia(desktop)} sizes="100vw" fetchPriority="high" alt={hero?.altText ?? hero?.alt ?? 'Two adult models wearing Comfort Skin underwear in a monochrome studio'} />
-      </picture>
+    <section className={desktop ? 'shop-hero' : 'shop-hero shop-hero--text'}>
+      {desktop && <picture>
+        {mobile && <source media="(max-width: 620px)" srcSet={responsiveMedia(mobile) ?? mobile} sizes="100vw" />}
+        <img src={desktop} srcSet={responsiveMedia(desktop)} sizes="100vw" fetchPriority="high" alt={hero?.altText ?? hero?.alt ?? ''} />
+      </picture>}
       <div className="shop-wrap shop-hero-content">
         <p className="shop-kicker">Comfort Skin</p>
         <h1>{hero?.headline || 'Everyday starts here.'}</h1>
@@ -94,12 +94,12 @@ export function HomePage({ banners }: { banners: Banner[] }) {
         : <p role="status">Loading products…</p>}
     </section>
     <section className="shop-editorial">
-      <img src="/media/editorial.webp" srcSet={responsiveMedia('/media/editorial.webp')} sizes="(max-width: 620px) 100vw, 54vw" alt="Three models in crew-neck T-shirts and Comfort Skin trunks" loading="lazy" decoding="async" />
-      <div className="shop-editorial-copy">
-        <p className="shop-kicker">Men’s underwear</p>
-        <h2>The Everyday Collection</h2>
-        <p>Choose a shorter trunk or a longer boxer brief, with size and pack options for the way you shop.</p>
-        <Link className="shop-button shop-button--white" to={collection ? `/collections/${encodeURIComponent(collection.slug)}` : '/shop'}>Explore the collection</Link>
+      <div className="shop-wrap shop-editorial-copy">
+        <h2>{collection?.name ?? 'Find your fit'}</h2>
+        <p>{collection?.description || 'Measure your waist and see how to read the size guide.'}</p>
+        <Link className="shop-button shop-button--white" to={collection ? `/collections/${encodeURIComponent(collection.slug)}` : '/size-guide'}>
+          {collection ? 'Explore the collection' : 'View size guide'}
+        </Link>
       </div>
     </section>
   </>;

@@ -28,7 +28,7 @@ npm run build
 ## Assets
 
 - `public/brand/` contains the original black and white SVG wordmarks and the CS monogram favicon.
-- `public/media/` contains the grayscale campaigns, desktop and mobile promotion art, and each demo style's front, back, detail, and on-model views.
+- `public/media/` contains legacy demo artwork for local development. The generated models are fictional adults. Use real merchandise photos for customer listings and configure campaign photography explicitly in the CMS. Until those photos are supplied, unconfigured storefront sections render with text and purchase links.
 - The generated campaign assets contain no marketing copy. Edit the headline, call to action, destination, schedule, and alt text in **Campaign banners**.
 - Each included image has a 480 px WebP counterpart. Product and campaign artwork use descriptive paths and image alt text.
 - Live payment providers are disabled in the API. The storefront supports cash on delivery and manual payment recorded by finance staff.
