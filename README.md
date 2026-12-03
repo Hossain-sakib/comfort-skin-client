@@ -1,1 +1,34 @@
-# comfort-skin-client
+# Comfort Skin storefront and operations workspace
+
+The React storefront and staff workspace share a TypeScript client and use the Comfort Skin API. The demo uses Bangladeshi taka, Bangladesh address fields, and Asia/Dhaka scheduling. Both launch styles and the generated apparel imagery are demo content awaiting merchandise approval.
+
+## Run locally
+
+Use Node.js 24 or later. Start [comfort-skin-server](https://github.com/Hossain-sakib/comfort-skin-server) with a migrated and seeded local database on port 4000.
+
+```sh
+npm ci
+npm run dev
+```
+
+Open http://localhost:5173. The Vite proxy forwards `/api` to `http://127.0.0.1:4000`. Set `COMFORT_SKIN_API_TARGET` in the shell before starting Vite when the API runs elsewhere. Use the corresponding frontend origin in the server's `ALLOWED_ORIGINS`. The default browser API path is `/api`. `VITE_API_BASE` optionally changes that value at build time.
+
+Staff sign in at `/admin` with a demo account created by the server seed. Register a customer account in the storefront to apply for wholesale access. Order staff can approve a wholesale application and assign a price list.
+
+## Checks
+
+```sh
+npm run lint
+npm run typecheck
+npm run build
+```
+
+`npm run preview` serves the production build locally and uses the same API proxy. The SPA needs a history fallback when served by another web server. Route `/api` to the backend on the same origin so session cookies and image uploads work normally.
+
+## Assets
+
+- `public/brand/` contains the original black and white SVG wordmarks and the CS monogram favicon.
+- `public/media/` contains the grayscale campaigns, desktop and mobile promotion art, and each demo style's front, back, detail, and on-model views.
+- The generated campaign assets contain no marketing copy. Edit the headline, call to action, destination, schedule, and alt text in **Campaign banners**.
+- Each included image has a 480 px WebP counterpart. Product and campaign artwork use descriptive paths and image alt text.
+- Live payment providers are disabled in the API. The storefront supports cash on delivery and manual payment recorded by finance staff.
