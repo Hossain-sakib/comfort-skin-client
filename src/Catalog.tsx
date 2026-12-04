@@ -311,6 +311,7 @@ export function StoreInfo() {
       <p><Link className="shop-link" to="/track">Track an order</Link></p>
       <h2>Returns and exchanges</h2>
       <p>Check eligibility before returning underwear. Opened or worn underwear is subject to hygiene restrictions. If an item arrives damaged or incorrect, retain the packaging and the order reference.</p>
+      <p>For help with delivery or returns, email <a href="mailto:shop@comfortskinbd.com">shop@comfortskinbd.com</a>.</p>
     </section>
   </Page>;
 }
