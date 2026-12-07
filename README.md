@@ -1,6 +1,6 @@
 # Comfort Skin storefront and operations workspace
 
-The React storefront and staff workspace share a TypeScript client and use the Comfort Skin API. The demo uses Bangladeshi taka, Bangladesh address fields, and Asia/Dhaka scheduling. Both launch styles and the generated apparel imagery are demo content awaiting merchandise approval.
+The React storefront and staff workspace share a TypeScript client with Tailwind utilities. The shop uses Bangladeshi taka, Bangladesh address fields, and Asia/Dhaka scheduling. Both bundled sample styles and the generated apparel imagery are demo content awaiting merchandise approval.
 
 ## Run locally
 
@@ -14,6 +14,15 @@ npm run dev
 Open http://localhost:5173. The Vite proxy forwards `/api` to `http://127.0.0.1:4000`. Set `COMFORT_SKIN_API_TARGET` in the shell before starting Vite when the API runs elsewhere. Use the corresponding frontend origin in the server's `ALLOWED_ORIGINS`. The default browser API path is `/api`. `VITE_API_BASE` optionally changes that value at build time.
 
 Staff sign in at `/admin` with a demo account created by the server seed. Register a customer account in the storefront to apply for wholesale access. Order staff can approve a wholesale application and assign a price list.
+
+Production checkout verifies one email address or mobile number and signs the shopper into the account created or matched by the order. The server supplies the available verification methods. See its setup instructions for SMTP and SMS.
+
+## Folder structure
+
+- `src/components/` holds shared page layout, error feedback, and branding.
+- `src/features/` holds storefront, catalog, cart, checkout, orders, accounts, identity, wholesale, and admin screens.
+- `src/lib/` holds the shared API client and form utilities.
+- `src/styles.css` loads Tailwind and declares the font tokens. Components use utility classes.
 
 ## Checks
 

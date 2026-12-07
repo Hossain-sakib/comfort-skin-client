@@ -1,5 +1,5 @@
-import { money } from './api';
-import { titleCase, type Field } from './admin-config';
+import { money } from '../../lib/api';
+import { titleCase, type Field } from './config';
 
 export type Row = Record<string, unknown>;
 export const asRow = (value: unknown): Row => value && typeof value === 'object' && !Array.isArray(value) ? value as Row : {};
@@ -8,7 +8,10 @@ export const dataRows = (value: unknown): Row[] => Array.isArray(value) ? asRows
 export const string = (value: unknown): string => typeof value === 'string' || typeof value === 'number' ? String(value) : '';
 export const rowId = (row: Row): string => string(row.id ?? row.variantId ?? row.code);
 export const labelFor = (row: Row) => string(row.sku ?? row.name ?? row.businessName ?? row.code ?? row.id);
-export const isMoney = (name: string) => /(?:^price$|total|subtotal|Cost|amount|Revenue|receivable|shipping|discount)/i.test(name) && !/count|limit|percent|kind|status|code/i.test(name);
+const moneyFields = new Set([
+  'price', 'unitPrice', 'unitCost', 'amount', 'total', 'subtotal', 'orderTotal',
+  'shipping', 'shippingFee', 'discount', 'paid', 'balance', 'bookedSales', 'netCollected', 'receivables',
+]);
 
 const dateTime = new Intl.DateTimeFormat('en-GB', {
   timeZone: 'Asia/Dhaka', dateStyle: 'medium', timeStyle: 'short',
@@ -17,7 +20,7 @@ const dateTime = new Intl.DateTimeFormat('en-GB', {
 export function display(key: string, value: unknown): string {
   if (value === undefined || value === null || value === '') return '—';
   if (typeof value === 'boolean') return value ? 'Yes' : 'No';
-  if (typeof value === 'number' && isMoney(key)) return money(value);
+  if (typeof value === 'number' && moneyFields.has(key)) return money(value);
   if (typeof value === 'string' && /At$/.test(key) && Number.isFinite(Date.parse(value))) return dateTime.format(new Date(value));
   if (Array.isArray(value)) return `${value.length} ${value.length === 1 ? 'entry' : 'entries'}`;
   if (typeof value === 'object') return labelFor(asRow(value)) || 'View details';

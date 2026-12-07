@@ -1,0 +1,149 @@
+import { useRef, useState, type FormEvent } from 'react';
+import { Link, Navigate, useNavigate } from 'react-router-dom';
+import { CheckCircle2 } from 'lucide-react';
+import { ApiError, api, type User } from '../../lib/api';
+import { Failure, Page } from '../../components/Page';
+import { Summary } from '../cart/CartPage';
+import { AddressFields, readAddress } from './AddressFields';
+import { formText } from '../../lib/forms';
+import { orderReference, persistedKey, readOrderResponse, type CheckoutPayload, type Order } from '../orders/model';
+import { ContactCode, ContactMethodPicker } from '../identity/ContactControls';
+import { contactMatches, isContactValid, normalizeContact, profileContact, type ContactKind, type VerificationSettings, type VerifiedContact } from '../identity/contact';
+import { errorMessage, jsonBody, useAccount, useCart, useResource } from '../storefront/model';
+import { field, fieldControl, fieldLegend as legend, fieldSet as formSection, inlineActions as inline, optionalLabel as optional, primarySubmit as submitButton, shoppingColumns as columns, stacked as stack, underlinedLink } from '../storefront/styles';
+
+export function CheckoutPage() {
+  const { items } = useCart();
+  const { user } = useAccount();
+  const completed = useRef(false);
+  const settings = useResource<VerificationSettings>('/checkout/settings');
+  const proof = useResource<{ verified: VerifiedContact | null }>(settings.data?.verificationRequired && user === null ? '/auth/contact/status' : undefined);
+  if (!items.length && !completed.current) return <Navigate to="/cart" replace />;
+  if (settings.error) return <Page title="Checkout"><Failure message={settings.error} retry={settings.retry} /></Page>;
+  if (!settings.data || user === undefined || (settings.data.verificationRequired && user === null && !proof.data && !proof.error)) {
+    return <Page title="Checkout"><p role="status">Preparing checkout…</p></Page>;
+  }
+  return <CheckoutForm settings={settings.data} initialProof={proof.data?.verified ?? null} onOrderPlaced={() => { completed.current = true; }} />;
+}
+
+function CheckoutForm({ settings, initialProof, onOrderPlaced }: {
+  settings: VerificationSettings;
+  initialProof: VerifiedContact | null;
+  onOrderPlaced: () => void;
+}) {
+  const { items, clear } = useCart();
+  const { user, setUser } = useAccount();
+  const verificationRequired = Boolean(settings.verificationRequired);
+  const providers = settings.verificationMethods ?? [];
+  const profile = profileContact(user);
+  const [proof, setProof] = useState(initialProof);
+  const [retryAccountVerification, setRetryAccountVerification] = useState(false);
+  const [method, setMethod] = useState<ContactKind>(profile?.kind ?? initialProof?.kind ?? providers[0] ?? 'email');
+  const [phone, setPhone] = useState(profile?.kind === 'phone' ? profile.contact : initialProof?.kind === 'phone' ? initialProof.contact : user?.phone ?? '');
+  const [email, setEmail] = useState(profile?.kind === 'email' ? profile.contact : initialProof?.kind === 'email' ? initialProof.contact : '');
+  const [problem, setProblem] = useState('');
+  const [busy, setBusy] = useState(false);
+  const current = useRef<{ payload: string; key: string } | null>(null);
+  const submitGuard = useRef(false);
+  const navigate = useNavigate();
+  const destination = method === 'email' ? email : phone;
+  const verifiedProfile = user?.contactVerified && !retryAccountVerification ? profile : null;
+  const verified = !verificationRequired || contactMatches(user ? verifiedProfile : proof, method, destination);
+  const methods = profile ? [profile.kind] : Array.from(new Set([...providers, ...(proof ? [proof.kind] : [])]));
+  const staff = Boolean(user && user.role !== 'customer');
+  const profileMismatch = Boolean(user && !contactMatches(profile, method, destination));
+
+  function changeMethod(next: ContactKind) {
+    setMethod(next);
+    setProblem('');
+  }
+
+  function verificationControls() {
+    if (staff) return <p className="text-sm" role="alert">Sign out of your staff session to check out. <Link className="underline underline-offset-4" to="/account">Go to your account</Link></p>;
+    if (verified) return <p className="flex items-center gap-2 text-sm font-semibold" role="status"><CheckCircle2 aria-hidden="true" size={18} />{method === 'email' ? 'Email verified' : 'Mobile number verified'}</p>;
+    if (profileMismatch) return <p className="text-sm" role="status">Use your account {profile?.kind === 'phone' ? 'mobile number' : 'email address'} to verify checkout.</p>;
+    if (!providers.includes(method)) return <p className="text-sm" role="status">Verification codes are currently unavailable for this method.</p>;
+    return <ContactCode key={method + ':' + normalizeContact(method, destination)} kind={method} contact={destination}
+      purpose={user ? 'account' : 'checkout'} onVerified={result => {
+        setProblem('');
+        if (user) {
+          if (!result.user) throw new Error('We could not verify your account. Try again.');
+          setUser(result.user);
+          setRetryAccountVerification(false);
+        } else {
+          setProof(result.verified);
+        }
+      }} />;
+  }
+
+  async function submit(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    if (submitGuard.current || !items.length || !verified) return;
+    const data = new FormData(event.currentTarget);
+    const address = readAddress(data);
+    if (!isContactValid('phone', address.phone)) {
+      setProblem('Enter a Bangladesh mobile number, such as 017XXXXXXXX.');
+      return;
+    }
+    if (verificationRequired) {
+      address.phone = normalizeContact('phone', address.phone);
+      address.email = method === 'email' ? normalizeContact('email', address.email) : '';
+    }
+    const payload: CheckoutPayload = {
+      items: items.map(({ variantId, quantity }) => ({ variantId, quantity })),
+      address,
+      paymentMethod: formText(data,'paymentMethod') === 'manual' ? 'manual' : 'cod',
+      discountCode: formText(data,'discountCode') || undefined,
+    };
+    submitGuard.current = true;
+    setBusy(true);
+    setProblem('');
+    try {
+      const fingerprint = JSON.stringify(payload);
+      if (current.current?.payload !== fingerprint) current.current = { payload: fingerprint, key: await persistedKey(payload) };
+      const result = await api<Order | { order: Order; user?: User; accessToken?: string; guestToken?: string }>('/orders', {
+        ...jsonBody('POST',payload), headers: { 'Idempotency-Key': current.current.key },
+      });
+      const order = readOrderResponse(result);
+      if ('order' in result && result.user) setUser(result.user);
+      try {
+        sessionStorage.removeItem('comfort-skin-checkout-key');
+      } catch {
+        // The confirmation page also receives the order in navigation state.
+      }
+      onOrderPlaced();
+      clear();
+      navigate(`/orders/${encodeURIComponent(orderReference(order))}`, { replace: true, state: { order } });
+    } catch (error) {
+      if (verificationRequired && error instanceof ApiError && error.status === 428) {
+        setProof(null);
+        setRetryAccountVerification(true);
+      }
+      setProblem(errorMessage(error));
+      submitGuard.current = false;
+      setBusy(false);
+    }
+  }
+
+  return <Page title="Checkout" summary="Delivery within Bangladesh. All amounts are in BDT.">
+    <div className={columns}>
+      <form className={stack} onSubmit={(event) => void submit(event)}>
+        {user === null && (verificationRequired
+          ? <p className="text-sm">Verify one contact to place your order. We’ll sign you in when your order is placed.</p>
+          : <p>Checking out as a guest. <Link className={underlinedLink} to="/account?next=%2Fcheckout">Sign in</Link></p>)}
+        {verificationRequired && !profile && !staff && methods.length > 0 && <ContactMethodPicker methods={methods} value={method} onChange={changeMethod} />}
+        <AddressFields user={user} contact={verificationRequired ? { phone, email, onPhoneChange: setPhone, onEmailChange: setEmail, showEmail: method === 'email' } : undefined}
+          verification={verificationRequired ? verificationControls() : undefined} />
+        <fieldset className={formSection}>
+          <legend className={legend}>Payment</legend>
+          <label className={inline}><input className="size-4 accent-neutral-950" type="radio" name="paymentMethod" value="cod" defaultChecked /> Cash on delivery</label>
+          <label className={inline}><input className="size-4 accent-neutral-950" type="radio" name="paymentMethod" value="manual" /> Arrange manual payment with staff</label>
+          <label className={field}>Discount code <small className={optional}>Optional</small><input className={fieldControl} name="discountCode" maxLength={40} autoComplete="off" /></label>
+        </fieldset>
+        {problem && <Failure message={problem} />}
+        <button className={submitButton} type="submit" disabled={busy || !verified}>{busy ? 'Placing order…' : 'Place order'}</button>
+      </form>
+      <Summary items={items} checkout shipping={settings.shippingFee} />
+    </div>
+  </Page>;
+}

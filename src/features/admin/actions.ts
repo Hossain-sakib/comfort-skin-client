@@ -1,6 +1,6 @@
-import { choose, field, lookup, required, rows, type Field, type Resource } from './admin-config';
-import { rowId, type Row } from './admin-types';
-import type { Role } from './api';
+import { choose, field, lookup, required, rows, type Field, type Resource } from './config';
+import { rowId, type Row } from './model';
+import type { Role } from '../../lib/api';
 
 export interface Action {
   title: string;

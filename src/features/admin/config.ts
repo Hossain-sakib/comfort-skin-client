@@ -1,4 +1,4 @@
-import type { Role } from './api';
+import type { Role } from '../../lib/api';
 
 export interface Field {
   key: string;
@@ -42,7 +42,7 @@ const time = (key: string, label: string) => field(key, label, 'time', { nullabl
 
 export const resources: Record<string, Resource> = {
   orders: { title: 'Orders', group: 'Operations', path: '/admin/orders', columns: ['code','channel','status','paymentStatus','total','createdAt'], roles: commerce },
-  customers: { title: 'Customers', group: 'Operations', path: '/admin/customers', columns: ['name','email','orderCount','orderTotal','lastOrderAt'], roles: o },
+  customers: { title: 'Customers', group: 'Operations', path: '/admin/customers', columns: ['name','phone','email','orderCount','orderTotal','lastOrderAt'], roles: o },
   inventory: { title: 'Inventory', group: 'Operations', path: '/admin/inventory', columns: ['sku','location','onHand','reserved','available'], roles: stock },
   'low-stock': { title: 'Low stock', group: 'Operations', path: '/admin/low-stock', columns: ['sku','location','available','lowStockThreshold'], roles: stock },
   'stock-movements': { title: 'Stock ledger', group: 'Operations', path: '/admin/stock-movements', columns: ['sku','location','reason','onHandDelta','reservedDelta','onHandAfter','reservedAfter','createdAt'], roles: i },
@@ -89,7 +89,11 @@ export const resources: Record<string, Resource> = {
   'inventory-report': { title:'Inventory report', group:'Reports',path:'/admin/reports/inventory',columns:[],roles:i },
   'wholesale-report': { title:'Wholesale report',group:'Reports',path:'/admin/reports/wholesale',columns:[],roles:commerce },
   receivables: { title:'Receivables',group:'Reports',path:'/admin/reports/receivables',columns:[],roles:f },
-  users: { title: 'Staff and access', group: 'Settings', path: '/admin/users', columns: ['name','email','role','active'], roles: ['admin'] },
+  users: { title: 'Staff and access', group: 'Settings', path: '/admin/users', columns: ['name','email','role','active'], roles: ['admin'], fields: [
+    required('name','Staff name'), required('email','Email address','email'),
+    required('password','Initial password (at least 12 characters)','password'),
+    choose('role','Role',['admin','inventory','orders','finance','marketing']),
+  ] },
   audit: { title: 'Audit history', group: 'Settings', path: '/admin/audit', columns: ['action','entity','entityId','actor','createdAt'], roles: ['admin'] },
 };
 

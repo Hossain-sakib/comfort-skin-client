@@ -1,28 +1,6 @@
-:root {
-  font-family: 'Inter Variable', Inter, Arial, sans-serif;
-  color: #111;
-  background: #fff;
-  font-synthesis: none;
-  text-rendering: optimizeLegibility;
-  -webkit-font-smoothing: antialiased;
-  font-weight: 400;
-  line-height: 1.5;
-  --ink: #101010;
-  --muted: #555;
-  --line: #d8d8d8;
-  --paper: #fff;
-  --soft: #f5f5f5;
-  --display: 'Manrope Variable', 'Inter Variable', sans-serif;
-}
-* { box-sizing: border-box; }
-body { margin: 0; min-width: 320px; }
-button, input, textarea, select { font: inherit; }
-button, select { cursor: pointer; }
-a { color: inherit; }
-img { display: block; max-width: 100%; }
-:focus-visible { outline: 2px solid currentColor; outline-offset: 4px; }
-::selection { color: white; background: #333; }
-.cs-wordmark { object-fit: contain; height: auto; width: min(100%, 202px); }
-@media (prefers-reduced-motion: reduce) {
-  *, *::before, *::after { scroll-behavior: auto !important; animation-duration: .01ms !important; transition-duration: .01ms !important; }
+@import "tailwindcss";
+
+@theme {
+  --font-sans: "Inter Variable", Inter, Arial, sans-serif;
+  --font-display: "Manrope Variable", "Inter Variable", sans-serif;
 }

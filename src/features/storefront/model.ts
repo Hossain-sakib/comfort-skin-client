@@ -1,5 +1,5 @@
 import { createContext, useContext, useEffect, useState } from 'react';
-import { api, type User } from './api';
+import { api, type User } from '../../lib/api';
 
 export type EntityId = string | number;
 

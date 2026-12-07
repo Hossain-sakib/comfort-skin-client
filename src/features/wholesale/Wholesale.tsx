@@ -1,9 +1,13 @@
-import { useRef, useState, type FormEvent } from 'react';
+import { useRef, useState, type FormEvent, type ReactNode } from 'react';
 import { Link, Route, Routes, useNavigate } from 'react-router-dom';
-import { api, money, type User } from './api';
-import { CampaignBanner, Failure, Page } from './Catalog';
-import { AddressFields, formText, freshKey, orderReference, readAddress, readOrderResponse, type CheckoutPayload, type Order } from './Shopping';
-import { errorMessage, jsonBody, useAccount, useResource, type Banner, type EntityId } from './shop';
+import { api, money, type User } from '../../lib/api';
+import { CampaignBanner } from '../storefront/CampaignBanner';
+import { Failure, Page } from '../../components/Page';
+import { AddressFields, readAddress } from '../checkout/AddressFields';
+import { formText } from '../../lib/forms';
+import { freshKey, orderReference, readOrderResponse, type CheckoutPayload, type Order } from '../orders/model';
+import { errorMessage, jsonBody, useAccount, useResource, type Banner, type EntityId } from '../storefront/model';
+import { blank, buttonOutline, buttonPrimary, copy, field, fieldControl, notice as noticeStyles } from '../storefront/styles';
 
 interface BuyerProfile {
   id: EntityId;
@@ -37,12 +41,26 @@ interface QuoteRequest {
   order: Order | null;
 }
 
+const panel = 'grid gap-4 border border-neutral-300 p-5 leading-normal';
+const heading = 'text-xl leading-tight font-bold tracking-tight';
+const statusStyles = 'inline-flex items-center border border-neutral-400 bg-neutral-100 px-2 py-1 text-sm whitespace-nowrap text-neutral-800 capitalize';
+
+function WholesaleTable({ label, columns, children }: { label: string; columns: string[]; children: ReactNode }) {
+  return <div className="max-w-full overflow-x-auto focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-neutral-950"
+    role="region" tabIndex={0} aria-label={label}>
+    <table className="w-full min-w-lg border-collapse text-left [&_td]:border-b [&_td]:border-neutral-300 [&_td]:px-3 [&_td]:py-3 [&_td]:align-top [&_td]:leading-snug [&_th]:border-b [&_th]:border-neutral-300 [&_th]:px-3 [&_th]:py-3 [&_th]:align-top [&_th]:text-sm [&_th]:font-semibold [&_th]:text-neutral-700">
+      <thead><tr>{columns.map((column) => <th scope="col" key={column}>{column}</th>)}</tr></thead>
+      <tbody>{children}</tbody>
+    </table>
+  </div>;
+}
+
 function WholesaleLanding({ banner }: { banner?: Banner }) {
   return <Page title="Wholesale" summary="Apply for a business account to view wholesale prices and order by size and SKU.">
     {banner && <CampaignBanner banner={banner} />}
-    <div className="shop-copy shop-stack">
+    <div className={copy}>
       <p>Share your business details for approval. Approved buyers can order eligible stock, use quantity-based pricing, and request a quote.</p>
-      <div><Link className="shop-button" to="/wholesale/portal">Apply or sign in</Link></div>
+      <div><Link className={buttonPrimary} to="/wholesale/portal">Apply or sign in</Link></div>
     </div>
   </Page>;
 }
@@ -71,17 +89,17 @@ function BuyerApplication({ user, refresh }: { user: User; refresh: () => void }
       setBusy(false);
     }
   }
-  return <section className="shop-panel shop-narrow shop-stack">
-    <h2>Business application</h2>
-    <form className="shop-form" onSubmit={(event) => void submit(event)}>
-      <label className="shop-field">Business name<input name="businessName" required autoComplete="organization" maxLength={120} /></label>
-      <label className="shop-field">Contact name<input name="contactName" required defaultValue={user.name} autoComplete="name" maxLength={100} /></label>
-      <label className="shop-field">Business email<input name="email" type="email" required defaultValue={user.email} autoComplete="email" /></label>
-      <label className="shop-field">Business phone<input name="phone" type="tel" required autoComplete="tel" /></label>
-      <label className="shop-field">Business address<textarea name="address" required autoComplete="street-address" rows={3} maxLength={400} /></label>
-      <label className="shop-field">Tax or registration ID <small>Optional</small><input name="taxId" maxLength={80} /></label>
+  return <section className={`${panel} max-w-[580px]`}>
+    <h2 className={heading}>Business application</h2>
+    <form className="grid gap-4" onSubmit={(event) => void submit(event)}>
+      <label className={field}>Business name<input className={fieldControl} name="businessName" required autoComplete="organization" maxLength={120} /></label>
+      <label className={field}>Contact name<input className={fieldControl} name="contactName" required defaultValue={user.name} autoComplete="name" maxLength={100} /></label>
+      <label className={field}>Business email<input className={fieldControl} name="email" type="email" required defaultValue={user.email ?? undefined} autoComplete="email" /></label>
+      <label className={field}>Business phone<input className={fieldControl} name="phone" type="tel" required autoComplete="tel" /></label>
+      <label className={field}>Business address<textarea className={fieldControl} name="address" required autoComplete="street-address" rows={3} maxLength={400} /></label>
+      <label className={field}>Tax or registration ID <small className="text-xs font-normal text-neutral-600">Optional</small><input className={fieldControl} name="taxId" maxLength={80} /></label>
       {status && <Failure message={status} />}
-      <button className="shop-button" type="submit" disabled={busy}>{busy ? 'Submitting…' : 'Submit application'}</button>
+      <button className={buttonPrimary} type="submit" disabled={busy}>{busy ? 'Submitting…' : 'Submit application'}</button>
     </form>
   </section>;
 }
@@ -96,14 +114,13 @@ function QuoteHistory({ revision }: { revision: number }) {
   if (result.error) return <Failure message={result.error} retry={result.retry} />;
   if (!requests) return <p role="status">Loading quote requests…</p>;
   if (!requests.length) return <p>No quote requests yet.</p>;
-  return <div className="shop-table-wrap"><table className="shop-table">
-    <thead><tr><th scope="col">Request</th><th scope="col">Status</th><th scope="col">Quoted total</th><th scope="col">Order</th></tr></thead>
-    <tbody>{requests.map((request) => <tr key={request.id}>
-      <td>{request.id}</td><td><span className="shop-status">{request.status.replaceAll('_',' ')}</span></td>
+  return <WholesaleTable label="Quote request history" columns={['Request', 'Status', 'Quoted total', 'Order']}>
+    {requests.map((request) => <tr key={request.id}>
+      <td>{request.id}</td><td><span className={statusStyles}>{request.status.replaceAll('_',' ')}</span></td>
       <td>{request.quote ? money(request.quote.total) : '—'}</td>
-      <td>{request.order ? <Link to={`/orders/${encodeURIComponent(orderReference(request.order))}`}>{orderReference(request.order)}</Link> : '—'}</td>
-    </tr>)}</tbody>
-  </table></div>;
+      <td>{request.order ? <Link className="underline underline-offset-4" to={`/orders/${encodeURIComponent(orderReference(request.order))}`}>{orderReference(request.order)}</Link> : '—'}</td>
+    </tr>)}
+  </WholesaleTable>;
 }
 
 function WholesaleCatalog({ user }: { user: User }) {
@@ -172,40 +189,40 @@ function WholesaleCatalog({ user }: { user: User }) {
     }
   }
 
-  return <div className="shop-stack">
-    <form className="shop-form" onSubmit={(event) => void submit(event)}>
+  return <div className="grid min-w-0 gap-4">
+    <form className="grid min-w-0 gap-4" onSubmit={(event) => void submit(event)}>
       <p>Minimum order quantity <strong>{minimumQuantity}</strong></p>
-      {items.length ? <div className="shop-table-wrap"><table className="shop-table">
-        <thead><tr><th scope="col">Product and SKU</th><th scope="col">Available</th><th scope="col">Price by quantity</th><th scope="col">Quantity</th></tr></thead>
-        <tbody>{items.map((item) => <tr key={item.variantId}>
+      {items.length ? <WholesaleTable label="Wholesale catalog" columns={['Product and SKU', 'Available', 'Price by quantity', 'Quantity']}>
+        {items.map((item) => <tr key={item.variantId}>
           <td><strong>{item.productName}</strong><br />{item.sku} · {item.color} · {item.size} · {item.packSize === 1 ? 'Single' : `${item.packSize} pack`}</td>
           <td>{item.available}</td>
           <td>{item.breaks.map((tier) => <div key={tier.minimumQuantity}>{tier.minimumQuantity}+ · {money(tier.unitPrice)} each</div>)}</td>
-          <td><label className="shop-field"><span className="sr-shop">Quantity for {item.sku}</span>
-            <input type="number" min="0" max={Math.min(item.available,10000)} inputMode="numeric" disabled={!item.available} value={counts[item.variantId] ?? ''} onChange={(event) => {
+          <td><label className={field}><span className="sr-only">Quantity for {item.sku}</span>
+            <input className={`${fieldControl} min-w-20 disabled:opacity-50`} type="number" min="0" max={Math.min(item.available,10000)} inputMode="numeric" disabled={!item.available} value={counts[item.variantId] ?? ''} onChange={(event) => {
               const value = event.currentTarget.valueAsNumber;
               setCounts((old) => ({...old,[item.variantId]:Number.isInteger(value) ? Math.max(0,Math.min(value,item.available,10000)) : 0}));
             }} />
           </label></td>
-        </tr>)}</tbody>
-      </table></div> : <p className="shop-blank">No variants are currently available on your price list.</p>}
-      <p className="shop-notice" role="status">{quantity} selected · Estimated subtotal {money(value)}</p>
-      <div className="shop-narrow shop-stack">
+        </tr>)}
+      </WholesaleTable> : <p className={blank}>No variants are currently available on your price list.</p>}
+      <p className={noticeStyles} role="status">{quantity} selected · Estimated subtotal {money(value)}</p>
+      <div className="grid max-w-[580px] min-w-0 gap-4">
         <AddressFields user={user} />
-        <fieldset className="shop-form-section"><legend>Payment</legend>
-          <label className="shop-inline"><input type="radio" name="paymentMethod" value="manual" defaultChecked /> Arrange manual payment with staff</label>
-          <label className="shop-inline"><input type="radio" name="paymentMethod" value="cod" /> Cash on delivery</label>
+        <fieldset className="grid min-w-0 gap-3.5 border border-neutral-300 p-[1.15rem]">
+          <legend className="px-1.5 text-base font-bold">Payment</legend>
+          <label className="flex min-h-8 items-center gap-3"><input className="shrink-0 accent-neutral-950" type="radio" name="paymentMethod" value="manual" defaultChecked /> Arrange manual payment with staff</label>
+          <label className="flex min-h-8 items-center gap-3"><input className="shrink-0 accent-neutral-950" type="radio" name="paymentMethod" value="cod" /> Cash on delivery</label>
         </fieldset>
-        {notice && <p className="shop-notice" role="status">{notice}</p>}
+        {notice && <p className={noticeStyles} role="status">{notice}</p>}
         {problem && <Failure message={problem} />}
-        <div className="shop-inline">
-          <button className="shop-button" type="submit" value="order" disabled={busy || !meetsMinimum || !quantity}>{busy ? 'Submitting…' : 'Place bulk order'}</button>
-          <button className="shop-button shop-button--outline" type="submit" value="quote" disabled={busy || !meetsMinimum || !quantity}>Request quote</button>
+        <div className="flex flex-wrap items-center gap-3">
+          <button className={buttonPrimary} type="submit" value="order" disabled={busy || !meetsMinimum || !quantity}>{busy ? 'Submitting…' : 'Place bulk order'}</button>
+          <button className={buttonOutline} type="submit" value="quote" disabled={busy || !meetsMinimum || !quantity}>Request quote</button>
         </div>
       </div>
     </form>
-    <section className="shop-panel shop-stack">
-      <h2>Quote requests</h2>
+    <section className={`${panel} min-w-0`}>
+      <h2 className={heading}>Quote requests</h2>
       <QuoteHistory revision={revision} />
     </section>
   </div>;
@@ -216,16 +233,16 @@ function BuyerPortal() {
   const result = useResource<BuyerProfile | null>(user ? '/wholesale/profile' : undefined);
   return <Page title="Wholesale portal">
     {user === undefined ? <p role="status">Loading account…</p>
-      : user === null ? <div className="shop-blank"><p>Sign in or create a customer account to apply.</p><Link className="shop-button" to="/account?next=%2Fwholesale%2Fportal">Sign in</Link></div>
+      : user === null ? <div className={blank}><p>Sign in or create a customer account to apply.</p><Link className={buttonPrimary} to="/account?next=%2Fwholesale%2Fportal">Sign in</Link></div>
       : result.error ? <Failure message={result.error} retry={result.retry} />
       : result.data === undefined ? <p role="status">Loading business profile…</p>
       : result.data === null ? <BuyerApplication user={user} refresh={result.retry} />
-      : result.data.status === 'approved' ? <div className="shop-stack">
-        <p className="shop-notice">Approved business account · {result.data.businessName}</p>
+      : result.data.status === 'approved' ? <div className="grid min-w-0 gap-4">
+        <p className={noticeStyles}>Approved business account · {result.data.businessName}</p>
         <WholesaleCatalog user={user} />
-      </div> : <div className="shop-panel shop-narrow shop-stack">
-        <h2>{result.data.businessName}</h2>
-        <p><span className="shop-status">Application {result.data.status}</span></p>
+      </div> : <div className={`${panel} max-w-[580px]`}>
+        <h2 className={heading}>{result.data.businessName}</h2>
+        <p><span className={statusStyles}>Application {result.data.status}</span></p>
         <p>{result.data.status === 'pending' ? 'Your application is awaiting staff review.' : result.data.decisionNote || 'Your application was declined.'}</p>
       </div>}
   </Page>;

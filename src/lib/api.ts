@@ -3,7 +3,9 @@ export type Role = 'admin' | 'inventory' | 'orders' | 'finance' | 'marketing' | 
 export interface User {
   id: string | number;
   name: string;
-  email: string;
+  email: string | null;
+  phone?: string | null;
+  contactVerified?: boolean;
   role: Role;
 }
 

@@ -1,0 +1,165 @@
+import { useEffect, useState } from 'react';
+import { Link, NavLink, Route, Routes, useLocation } from 'react-router-dom';
+import { Menu, Search, ShoppingBag, UserRound, X } from 'lucide-react';
+import { api, type User } from '../../lib/api';
+import { Brand } from '../../components/Brand';
+import { AccountContext, CartContext, bannerLink, loadCart, useCart, useResource, type Banner, type CartItem } from './model';
+import { CatalogPage, HomePage, ProductPage, SizeGuide, StoreInfo } from '../catalog/Catalog';
+import { Page } from '../../components/Page';
+import { AccountPage } from '../account/AccountPage';
+import { CartPage } from '../cart/CartPage';
+import { CheckoutPage } from '../checkout/CheckoutPage';
+import { OrderPage, TrackPage } from '../orders/OrderPages';
+import WholesalePage from '../wholesale/Wholesale';
+import { contentWidth, underlinedLink } from './styles';
+
+const headerLink = 'inline-flex min-h-11 items-center gap-1.5 whitespace-nowrap text-[.87rem] no-underline underline-offset-4 hover:underline';
+const headerAction = `${headerLink} [&>svg]:shrink-0 max-[620px]:min-w-[29px] max-[620px]:justify-center`;
+
+function Header({ announcement }: { announcement?: Banner }) {
+  const { items } = useCart();
+  const count = items.reduce((sum, item) => sum + item.quantity, 0);
+  const [menu, setMenu] = useState(false);
+  const navigation = useLocation();
+  const links = [
+    { name: 'Shop', to: '/shop' },
+    { name: 'Size guide', to: '/size-guide' },
+    { name: 'Wholesale', to: '/wholesale' },
+  ];
+  return <>
+    <div className="min-h-[34px] bg-[#111] px-[clamp(1rem,3.8vw,4.5rem)] py-[.55rem] text-center text-[.83rem] tracking-[.07em] text-white">
+      {announcement?.headline
+        ? <a className="underline underline-offset-3" href={bannerLink(announcement.destination, '/shop')}>{announcement.headline}</a>
+        : 'Delivery across Bangladesh'}
+    </div>
+    <header className="border-b border-[#d9d9d9] bg-white">
+      <div className={`${contentWidth} grid min-h-[72px] grid-cols-[1fr_auto_1fr] items-center gap-x-6 max-[880px]:min-h-[61px] max-[880px]:grid-cols-[auto_1fr_auto] max-[880px]:gap-3`}>
+        <button type="button" className="hidden min-h-11 min-w-[42px] place-items-center p-1 max-[880px]:inline-grid" aria-expanded={menu} aria-controls="shop-mobile-links" aria-label={menu ? 'Close menu' : 'Open menu'} onClick={() => setMenu((value) => !value)}>
+          {menu ? <X size={23} /> : <Menu size={23} />}
+        </button>
+        <nav className="flex items-center gap-[clamp(.8rem,2.3vw,2rem)] max-[880px]:hidden" aria-label="Main navigation">
+          {links.map((link) => <NavLink className={headerLink} key={link.to} to={link.to}>{link.name}</NavLink>)}
+        </nav>
+        <Link className="inline-flex items-center no-underline max-[880px]:justify-self-center" to="/" onClick={() => setMenu(false)}><Brand className="w-[153px] max-[880px]:w-[126px]" /></Link>
+        <nav className="flex items-center justify-end gap-4 max-[880px]:gap-[.6rem]" aria-label="Shop tools">
+          <Link className={headerAction} to="/shop#shop-search" aria-label="Search products" onClick={() => setMenu(false)}><Search size={19} /><span className="max-[620px]:hidden">Search</span></Link>
+          <Link className={headerAction} to="/account" aria-label="Account" onClick={() => setMenu(false)}><UserRound size={19} /><span className="max-[620px]:hidden">Account</span></Link>
+          <Link className={headerAction} to="/cart" aria-label={`Bag, ${count} ${count === 1 ? 'item' : 'items'}`} onClick={() => setMenu(false)}>
+            <ShoppingBag size={19} /><span className="-ml-[.15rem] tabular-nums">{count}</span>
+          </Link>
+        </nav>
+      </div>
+      {menu && <nav className={`${contentWidth} hidden border-t border-[#d9d9d9] pt-1 pb-[.6rem] max-[880px]:grid`} id="shop-mobile-links" aria-label="Mobile navigation" key={navigation.pathname}>
+        {links.map((link) => <NavLink className="flex min-h-[43px] items-center no-underline" key={link.to} to={link.to} onClick={() => setMenu(false)}>{link.name}</NavLink>)}
+      </nav>}
+    </header>
+  </>;
+}
+
+function FooterNavigation({ title, label, links }: { title: string; label: string; links: { to: string; text: string }[] }) {
+  return <nav aria-label={label}>
+    <h2 className="mb-2 text-[.82rem] font-extrabold tracking-[.13em] uppercase">{title}</h2>
+    {links.map(({ to, text }) => <Link className="block min-h-[35px] w-fit pt-[.45rem] text-[#eee] no-underline hover:underline" key={to} to={to}>{text}</Link>)}
+  </nav>;
+}
+
+function Footer() {
+  return <footer className="bg-[#111] py-[2.6rem] text-white">
+    <div className={contentWidth}>
+      <div className="grid grid-cols-[1.7fr_1fr_1fr] gap-8 max-[620px]:grid-cols-2 max-[620px]:gap-[1.35rem]">
+        <div className="max-[620px]:col-span-full">
+          <Link className="inline-flex items-center no-underline" to="/"><Brand inverse className="w-[153px] max-[880px]:w-[126px]" /></Link>
+          <p className="mt-[.6rem] max-w-[35ch] leading-[1.55] text-[#d0d0d0]">Underwear for your everyday rotation.</p>
+        </div>
+        <FooterNavigation title="Shop" label="Shop and account" links={[
+          { to: '/shop', text: 'All underwear' }, { to: '/size-guide', text: 'Size guide' }, { to: '/wholesale', text: 'Wholesale' },
+        ]} />
+        <FooterNavigation title="Help" label="Order help" links={[
+          { to: '/track', text: 'Track an order' }, { to: '/help', text: 'Delivery and returns' }, { to: '/account', text: 'My account' },
+        ]} />
+      </div>
+      <div className="mt-8 flex justify-between gap-4 border-t border-[#444] pt-4 text-[.86rem] text-[#ccc] max-[620px]:flex-wrap">
+        <span>© {new Date().getFullYear()} Comfort Skin</span>
+        <span>Bangladesh · BDT</span>
+      </div>
+    </div>
+  </footer>;
+}
+
+export default function Storefront() {
+  const [items, setItems] = useState(loadCart);
+  const [user, setUser] = useState<User | null>();
+  const location = useLocation();
+  const campaigns = useResource<Banner[]>('/banners');
+  const banners = Array.isArray(campaigns.data) ? campaigns.data : [];
+
+  useEffect(() => {
+    const control = new AbortController();
+    void api<{ user: User | null }>('/auth/me', { signal: control.signal }).then(
+      (response) => { if (!control.signal.aborted) setUser(response.user); },
+      () => { if (!control.signal.aborted) setUser(null); },
+    );
+    return () => control.abort();
+  }, []);
+
+  useEffect(() => {
+    try { localStorage.setItem('comfort-skin-cart', JSON.stringify(items)); }
+    catch { /* The bag still works until the current page is closed. */ }
+  }, [items]);
+
+  useEffect(() => {
+    if (location.hash) {
+      requestAnimationFrame(() => {
+        const target = document.getElementById(location.hash.slice(1));
+        target?.scrollIntoView();
+        if (target instanceof HTMLInputElement) target.focus({ preventScroll: true });
+      });
+    } else {
+      window.scrollTo(0, 0);
+    }
+  }, [location.pathname, location.hash]);
+
+  function add(next: CartItem) {
+    setItems((current) => {
+      const previous = current.find((entry) => entry.variantId === next.variantId);
+      if (!previous) return [...current, next];
+      const quantity = Math.min(previous.quantity + next.quantity, next.availability ?? 99, 99);
+      return current.map((entry) => entry.variantId === next.variantId ? { ...next, quantity } : entry);
+    });
+  }
+
+  function update(id: CartItem['variantId'], quantity: number) {
+    setItems((current) => current.flatMap((entry) => {
+      if (entry.variantId !== id) return [entry];
+      if (quantity < 1) return [];
+      return [{ ...entry, quantity: Math.min(quantity, entry.availability ?? 99, 99) }];
+    }));
+  }
+
+  return <AccountContext.Provider value={{ user, setUser }}>
+    <CartContext.Provider value={{ items, add, update, clear: () => setItems([]) }}>
+      <div className="bg-white text-[#141414] [&_button:disabled]:cursor-default [&_button:disabled]:opacity-50 [&_button:enabled]:cursor-pointer">
+        <a className="fixed -top-40 left-4 z-10 bg-white p-4 underline focus:top-4" href="#shop-main">Skip to content</a>
+        <Header announcement={banners.find((banner) => banner.placement === 'announcement')} />
+        <main id="shop-main">
+          <Routes>
+            <Route index element={<HomePage banners={banners} />} />
+            <Route path="shop" element={<CatalogPage banners={banners} />} />
+            <Route path="collections/:slug" element={<CatalogPage banners={banners} />} />
+            <Route path="products/:slug" element={<ProductPage />} />
+            <Route path="size-guide" element={<SizeGuide />} />
+            <Route path="cart" element={<CartPage />} />
+            <Route path="checkout" element={<CheckoutPage />} />
+            <Route path="orders/:reference" element={<OrderPage />} />
+            <Route path="account/*" element={<AccountPage />} />
+            <Route path="track" element={<TrackPage />} />
+            <Route path="wholesale/*" element={<WholesalePage banner={banners.find((banner) => banner.placement === 'wholesale')} />} />
+            <Route path="help" element={<StoreInfo />} />
+            <Route path="*" element={<Page title="Page unavailable"><Link className={underlinedLink} to="/shop">Browse underwear</Link></Page>} />
+          </Routes>
+        </main>
+        <Footer />
+      </div>
+    </CartContext.Provider>
+  </AccountContext.Provider>;
+}
