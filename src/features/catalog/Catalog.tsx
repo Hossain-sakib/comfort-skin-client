@@ -129,7 +129,7 @@ function ProductContent({ product, initialColor }: { product: Product; initialCo
 
   return <section className={pageSection}>
     <nav className="mb-5 flex flex-wrap items-center gap-[.6rem] text-[.88rem] text-[#555] [&_a]:underline [&_a]:underline-offset-[.2em]" aria-label="Breadcrumb"><Link to="/">Home</Link><span>/</span><Link to="/shop">Men’s underwear</Link><span>/</span><span aria-current="page">{product.name}</span></nav>
-    <div className="grid grid-cols-[minmax(0,1.2fr)_minmax(0,1fr)] items-start gap-[clamp(1rem,5vw,5.5rem)] max-[620px]:grid-cols-1">
+    <div className="grid grid-cols-[minmax(0,520px)_minmax(0,560px)] justify-center items-start gap-[clamp(1rem,5vw,5.5rem)] max-md:grid-cols-1">
       <ProductGallery key={color} product={product} color={color} />
       <div className="grid gap-4 leading-[1.55] max-[620px]:gap-[.9rem]">
         {category && <p className={`${kicker} text-[#555]`}>{category}</p>}
@@ -138,9 +138,10 @@ function ProductContent({ product, initialColor }: { product: Product; initialCo
         {product.description && <p className="max-w-[58ch] text-[#444]">{product.description}</p>}
         {colors.length > 0 && <ProductChoices title={`Colour · ${color}`}>
           {colors.map((value) => <button type="button" key={value} aria-label={value} title={value} aria-pressed={color === value}
-            className="grid size-11 place-items-center rounded border border-neutral-300 bg-white hover:border-black aria-pressed:ring-2 aria-pressed:ring-black"
+            className="inline-flex min-h-11 max-w-full items-center gap-2 rounded border border-neutral-300 bg-white px-2.5 py-1.5 text-left text-xs font-semibold hover:border-black aria-pressed:border-black aria-pressed:bg-black aria-pressed:text-white"
             onClick={() => chooseColor(value)}>
-            <span className={`size-7 rounded-sm border border-black/20 ${swatch(value)}`} aria-hidden="true" />
+            <span className={`size-5 shrink-0 rounded-sm border border-neutral-400 ${swatch(value)}`} aria-hidden="true" />
+            <span>{value.replace(" with ", " · ").replace(/ Waistband$/, "")}</span>
           </button>)}
         </ProductChoices>}
         {packs.length > 0 && <ProductChoices title="Pack">

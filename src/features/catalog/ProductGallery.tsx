@@ -32,7 +32,7 @@ export function ProductGallery({ product, color }: { product: Product; color: st
   const navigate = (step: number) => setSelected(gallery[(index + step + gallery.length) % gallery.length].url);
   const chooseKind = (next: typeof kind) => { setKind(next); setSelected(undefined); };
 
-  return <div className="grid min-w-0 gap-3">
+  return <div className="grid w-full max-w-[520px] min-w-0 justify-self-center gap-3">
     {photos.length > 0 && boxes.length > 0 && <div className="flex gap-4 border-b border-neutral-200" role="group" aria-label="Gallery type">
       {([['product', 'Product photos'], ['packaging', 'Box photos']] as const).map(([value, label]) => <button
         key={value} type="button" aria-pressed={currentKind === value} onClick={() => chooseKind(value)}
@@ -40,7 +40,7 @@ export function ProductGallery({ product, color }: { product: Product; color: st
     </div>}
     <div className="relative aspect-square overflow-hidden rounded-sm border border-neutral-200 bg-white">
       <button type="button" className="block size-full cursor-zoom-in" aria-label="Enlarge photo" onClick={() => dialog.current?.showModal()}>
-        <CatalogImage key={photo.url} image={photo} className="size-full object-contain motion-safe:transition-opacity motion-safe:duration-300 motion-safe:starting:opacity-70" priority />
+        <CatalogImage key={photo.url} image={photo} sizes="(max-width: 550px) 94vw, 520px" className="size-full object-contain motion-safe:transition-opacity motion-safe:duration-300 motion-safe:starting:opacity-70" priority />
         <span className={`absolute right-3 bottom-3 ${galleryButton}`} aria-hidden="true"><Maximize2 size={17} /></span>
       </button>
       {gallery.length > 1 && <div className="pointer-events-none absolute inset-x-2 top-1/2 flex -translate-y-1/2 justify-between sm:inset-x-3">
