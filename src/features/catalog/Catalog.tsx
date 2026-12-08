@@ -1,19 +1,19 @@
-import { useState, type FormEvent, type ReactNode } from 'react';
-import { Link, NavLink, useLocation, useParams, useSearchParams } from 'react-router-dom';
-import { ChevronDown, PackageCheck } from 'lucide-react';
+import { useState, type ReactNode } from 'react';
+import { Link, NavLink, useParams, useSearchParams } from 'react-router-dom';
+import { PackageCheck } from 'lucide-react';
 import { money } from '../../lib/api';
-import { CampaignBanner } from '../storefront/CampaignBanner';
+import { BannerCarousel, packBanner, shopBanners, wholesaleBanner } from '../storefront/BannerCarousel';
 import { Failure, Page } from '../../components/Page';
 import { imageAt, itemPrice, productPacks, useCart, useResource, type Banner, type Collection, type Product } from '../storefront/model';
-import { blank, buttonOutline, buttonPrimary, copy, field, fieldControl, kicker, notice, pageSection, underlinedLink } from '../storefront/styles';
+import { blank, buttonPrimary, contentWidth, copy, kicker, notice, pageSection, underlinedLink } from '../storefront/styles';
 import { collectionMatches, inCollection } from './collections';
+import { CatalogControls } from './CatalogControls';
 import { CatalogImage, ProductArtworkPlaceholder, ProductGrid } from './ProductGrid';
 
-const option = 'inline-flex min-h-11 min-w-11 max-w-full items-center justify-center gap-2 rounded-full border border-[#9e968e] bg-white px-3 py-2 text-left text-sm leading-snug wrap-anywhere text-[#141414] motion-safe:transition-colors aria-pressed:border-[#111] aria-pressed:bg-[#111] aria-pressed:text-white';
+const option = 'inline-flex min-h-11 min-w-11 max-w-full items-center justify-center gap-2 rounded-md border border-[#9e968e] bg-white px-3 py-2 text-left text-sm leading-snug wrap-anywhere text-[#141414] motion-safe:transition-colors aria-pressed:border-[#111] aria-pressed:bg-[#111] aria-pressed:text-white';
 
 export function CatalogPage({ banners }: { banners: Banner[] }) {
   const [search, setSearch] = useSearchParams();
-  const { hash } = useLocation();
   const { slug } = useParams();
   const data = useResource<Product[]>('/products');
   const collections = useResource<Collection[]>('/collections');
@@ -36,55 +36,15 @@ export function CatalogPage({ banners }: { banners: Banner[] }) {
     .some((value) => value?.toLowerCase().includes(query)));
   if (sort === 'low') products.sort((a, b) => (itemPrice(a, selectedPack) ?? 0) - (itemPrice(b, selectedPack) ?? 0));
   if (sort === 'high') products.sort((a, b) => (itemPrice(b, selectedPack) ?? 0) - (itemPrice(a, selectedPack) ?? 0));
-  const collectionBanners = banners.filter((entry) => entry.placement === 'collection');
-  const banner = collection && collectionBanners.find((entry) => entry.collectionId === collection.id)
-    || collectionBanners.find((entry) => !entry.collectionId);
+  const collectionBanners = banners.filter((entry) => entry.placement === 'collection' && (!entry.collectionId || entry.collectionId === collection?.id));
   const collectionUrl = slug ? `/collections/${encodeURIComponent(slug)}` : '/shop';
-  const showFilters = collectionProducts.length > 0 || !!q || selectedPack !== undefined || hash === '#shop-search';
+  const summary = selectedPack === 1 ? 'Single pairs' : selectedPack === 3 ? 'Boxes of three' : collection?.description || 'Export-quality men’s trunks.';
 
-  function filter(event: FormEvent<HTMLFormElement>) {
-    event.preventDefault();
-    const fields = new FormData(event.currentTarget);
-    const next = new URLSearchParams();
-    const term = String(fields.get('q') ?? '').trim();
-    const order = String(fields.get('sort') ?? 'featured');
-    const pack = String(fields.get('pack') ?? '');
-    if (term) next.set('q', term);
-    if (order !== 'featured') next.set('sort', order);
-    if (pack === '1' || pack === '3') next.set('pack', pack);
-    setSearch(next);
-  }
-  return <Page title={collection?.name ?? 'Shop underwear'} summary={collection?.description || (selectedPack === 1 ? 'Single pairs' : selectedPack === 3 ? 'Boxes of three' : undefined)}>
-    {banner && <CampaignBanner banner={banner} />}
-    {publishedCollections.length > 0 && <nav className="mb-5 flex flex-wrap gap-2" aria-label="Collections">
-      {[{ name: 'All underwear', to: '/shop' }, ...publishedCollections.map((entry) => ({ name: entry.name, to: `/collections/${encodeURIComponent(entry.slug)}` }))].map(({ name, to }) => <NavLink className="inline-flex min-h-11 items-center rounded-full border border-[#d9d9d9] px-3.5 py-1.5 text-sm font-semibold no-underline hover:border-[#141414] aria-[current=page]:border-[#141414] aria-[current=page]:bg-[#141414] aria-[current=page]:text-white" to={to} key={to} end>{name}</NavLink>)}
+  return <Page title={collection?.name ?? 'Shop trunks'} summary={summary}>
+    {publishedCollections.length > 0 && <nav className="mb-5 flex min-w-0 items-center gap-5 overflow-x-auto border-b border-[#dbd3c8] sm:gap-7" aria-label="Collections">
+      {[{ name: 'All styles', to: '/shop' }, ...publishedCollections.map((entry) => ({ name: entry.name, to: `/collections/${encodeURIComponent(entry.slug)}` }))].map(({ name, to }) => <NavLink className="inline-flex min-h-11 shrink-0 items-center border-b-2 border-transparent px-1 font-medium whitespace-nowrap text-[#5d544a] no-underline hover:text-[#171717] aria-[current=page]:border-[#201b16] aria-[current=page]:font-semibold aria-[current=page]:text-[#171717]" to={to} key={to} end>{name}</NavLink>)}
     </nav>}
-    {showFilters && <section className="mb-6 flex flex-wrap justify-between gap-x-6 gap-y-[.85rem] border-y border-[#d9d9d9] py-3.5" aria-label="Filter products">
-      <form className="flex flex-wrap items-end gap-2 max-[520px]:grid max-[520px]:w-full max-[520px]:grid-cols-[minmax(0,1fr)_auto]" onSubmit={filter} key={search.toString()}>
-        <label className={`${field} max-[520px]:col-span-full`}>Search
-          <input className={`${fieldControl} scroll-mt-24 min-[521px]:w-[min(280px,43vw)]`} id="shop-search" name="q" type="search" defaultValue={q} placeholder="Style, brand or color" />
-        </label>
-        <label className={field}>Sort
-          <span className="relative block">
-            <select className={`${fieldControl} appearance-none pr-8`} name="sort" defaultValue={sort}>
-              <option value="featured">Featured</option>
-              <option value="low">Price low to high</option>
-              <option value="high">Price high to low</option>
-            </select>
-            <ChevronDown className="pointer-events-none absolute top-1/2 right-3 -translate-y-1/2" size={14} aria-hidden="true" />
-          </span>
-        </label>
-        <label className={field}>Pack
-          <select className={fieldControl} name="pack" defaultValue={selectedPack ?? ''}>
-            <option value="">All packs</option>
-            <option value="1">Single pair</option>
-            <option value="3">Box of three</option>
-          </select>
-        </label>
-        <button className={`${buttonOutline} rounded-full max-[520px]:col-span-full`} type="submit">Apply</button>
-      </form>
-      {data.data && <p className="self-center text-[.9rem] text-[#555]" role="status">{products.length} {products.length === 1 ? 'product' : 'products'}</p>}
-    </section>}
+    <CatalogControls search={search} apply={setSearch} count={data.data ? products.length : undefined} />
     {data.error ? <Failure message={data.error} retry={data.retry} />
       : data.data ? products.length ? <ProductGrid products={products} pack={selectedPack} /> : <div className={`${blank} rounded-2xl`}>
         <h2 className="text-lg font-bold">{q || selectedPack ? 'No matching products' : 'The collection is being prepared'}</h2>
@@ -92,6 +52,7 @@ export function CatalogPage({ banners }: { banners: Banner[] }) {
           : slug && catalog.length > 0 ? <Link className={underlinedLink} to="/shop">Browse all underwear</Link>
             : <a className={underlinedLink} href="mailto:shop@comfortskinbd.com">Contact us about availability</a>}
       </div> : <p role="status">Loading products…</p>}
+    <div className="mt-12 sm:mt-18"><BannerCarousel slides={[...collectionBanners, ...shopBanners]} label="Shop more" /></div>
   </Page>;
 }
 
@@ -164,7 +125,7 @@ function ProductContent({ product }: { product: Product }) {
       </div> : <div className="relative aspect-[5/3] overflow-hidden rounded-2xl min-[621px]:aspect-square"><ProductArtworkPlaceholder name={product.name} /></div>}
       <div className="grid gap-4 leading-[1.55] max-[620px]:gap-[.9rem]">
         {category && <p className={`${kicker} text-[#555]`}>{category}</p>}
-        <h1 className="font-display text-[clamp(2rem,4.25vw,4.65rem)] leading-[1.02] font-[790] tracking-[-.055em] text-balance wrap-anywhere">{product.name}</h1>
+        <h1 className="font-display text-[clamp(2.65rem,5.15vw,5.75rem)] leading-[.95] tracking-[-.032em] text-balance wrap-anywhere">{product.name}</h1>
         {!product.preview && typeof price === 'number' && <p className="text-[1.22rem] font-[750] tabular-nums">{from ? 'From ' : ''}{money(price)}</p>}
         {product.description && <p className="max-w-[58ch] text-[#444]">{product.description}</p>}
         {colors.length > 0 && <ProductChoices title="Color">
@@ -187,7 +148,7 @@ function ProductContent({ product }: { product: Product }) {
           {!!product.packOptions?.length && <ul className="grid gap-1 text-sm tabular-nums">
             {product.packOptions.map(({ pack, price }) => <li key={pack} className="flex justify-between gap-3"><span>{pack === 1 ? 'Single pair' : `${pack}-piece box`}</span><strong>{money(price)}</strong></li>)}
           </ul>}
-          <p className="text-sm text-[#554f48]">Ask us about sizes and availability for this style.</p>
+          <p className="text-sm text-[#554f48]">Contact us for sizes and availability.</p>
           <a className={`${underlinedLink} w-fit text-sm font-semibold`} href={`mailto:shop@comfortskinbd.com?subject=${encodeURIComponent(`Availability for ${product.name}`)}`}>Contact Comfort Skin</a>
         </div>}
         {!product.preview && <p className="text-[.91rem] text-[#494949] [&_svg]:inline [&_svg]:align-[-.15em]" role="status">
@@ -205,13 +166,19 @@ function ProductContent({ product }: { product: Product }) {
   </section>;
 }
 
-export function ProductPage() {
+export function ProductPage({ banners }: { banners: Banner[] }) {
   const { slug } = useParams();
   const result = useResource<Product>(slug ? `/products/${encodeURIComponent(slug)}` : undefined);
   if (!result.data) return <Page title="Product">
     {result.error ? <Failure message={result.error} retry={result.retry} /> : <p role="status">Loading product…</p>}
   </Page>;
-  return <ProductContent key={result.data.id} product={result.data} />;
+  const product = result.data;
+  const featured = banners.filter((banner) => banner.placement === 'collection' && (!banner.collectionId ||
+    product.collections?.some((collection) => typeof collection !== 'string' && collection.id === banner.collectionId)));
+  return <>
+    <ProductContent key={product.id} product={product} />
+    <div className={`${contentWidth} mb-12`}><BannerCarousel slides={[...featured, ...shopBanners]} label="More from Comfort Skin" /></div>
+  </>;
 }
 
 export function SizeGuide() {
@@ -252,6 +219,7 @@ export function SizeGuide() {
         {product ? 'Back to product' : 'Shop underwear'}
       </Link></div>
     </div>
+    <div className="mt-12"><BannerCarousel slides={[packBanner, wholesaleBanner]} label="More ways to shop" /></div>
   </Page>;
 }
 
@@ -265,5 +233,6 @@ export function StoreInfo() {
       <p>Check eligibility before returning underwear. Opened or worn underwear is subject to hygiene restrictions. If an item arrives damaged or incorrect, retain the packaging and the order reference.</p>
       <p>For help with delivery or returns, email <a className="underline" href="mailto:shop@comfortskinbd.com">shop@comfortskinbd.com</a>.</p>
     </section>
+    <div className="mt-12"><BannerCarousel slides={shopBanners} label="Shopping guides" /></div>
   </Page>;
 }

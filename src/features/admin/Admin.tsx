@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState, type FormEvent } from 'react';
 import { Link, Navigate, NavLink, Route, Routes, useParams, useSearchParams } from 'react-router-dom';
-import { ArrowDownToLine, ArrowRight, Boxes, ChartNoAxesCombined, ClipboardList, Layers3, LogOut, Menu, Package, Pencil, Plus, Search, Store, X } from 'lucide-react';
+import { ArrowDownToLine, ArrowRight, Boxes, ChartNoAxesCombined, ClipboardList, Eye, EyeOff, Layers3, LogOut, Menu, Package, Pencil, Plus, Search, Store, X } from 'lucide-react';
 import { api, ApiError, type Role, type User } from '../../lib/api';
 import { Brand } from '../../components/Brand';
 import SalesAnalytics from './SalesAnalytics';
@@ -18,12 +18,12 @@ const label = (value: string) => ({
 const saveTo = (path: string, method: string, body: Row, key: string) => api<unknown>(path, {
   method, body: JSON.stringify(body), headers: { 'Idempotency-Key': key },
 });
-const authLayout = 'grid min-h-screen place-items-center bg-neutral-100 p-5';
+const authLayout = 'grid min-h-screen place-items-center bg-[#eee7dc] p-5 [--font-display:var(--font-sans)]';
 const actionGroup = 'flex flex-wrap items-center gap-2';
 const workspaceNav = ({ isActive }: { isActive: boolean }) =>
   `flex min-h-11 items-center gap-2 rounded-xl px-3 py-2 text-sm no-underline hover:bg-white/12 focus-visible:outline-2 focus-visible:outline-offset-2 ${isActive ? 'bg-white/16 font-semibold text-white' : 'text-neutral-300'}`;
 const mobileNav = ({ isActive }: { isActive: boolean }) =>
-  `inline-flex min-h-11 shrink-0 items-center rounded-full px-3 text-sm no-underline ${isActive ? 'bg-neutral-950 font-semibold text-white' : 'text-neutral-700 hover:bg-neutral-100'}`;
+  `grid min-h-12 min-w-0 flex-1 place-content-center justify-items-center gap-1 rounded-md px-1 text-center text-xs no-underline ${isActive ? 'bg-[#eee7dc] font-semibold text-neutral-950' : 'text-neutral-700 hover:bg-neutral-100'}`;
 const primaryResources = [
   { id: 'products', title: 'Products', Icon: Package },
   { id: 'orders', title: 'Orders', Icon: ClipboardList },
@@ -46,7 +46,7 @@ export default function Admin() {
   const visible = Object.entries(resources).filter(([, value]) => value.roles.includes(user.role));
   const headerActionClass = 'max-[760px]:size-11 max-[760px]:px-0';
 
-  return <div className="min-h-screen bg-[#f4f2ee] text-neutral-950 print:bg-white">
+  return <div className="min-h-screen bg-[#f4f2ee] pb-[calc(3.6rem+env(safe-area-inset-bottom))] text-neutral-950 [--font-display:var(--font-sans)] min-[761px]:pb-0 print:bg-white">
     <a className="sr-only z-10 bg-white p-2 focus:not-sr-only focus:absolute focus:top-2 focus:left-2" href="#admin-content">Skip to workspace</a>
     <header className="sticky top-0 z-30 flex min-h-[68px] items-center gap-2 border-b border-[#dedbd5] bg-white/95 px-3 py-2 backdrop-blur-md min-[761px]:justify-between min-[761px]:gap-4 min-[761px]:px-[clamp(1.125rem,3.1vw,3.375rem)] min-[761px]:py-3 print:hidden">
       <AdminButton size="icon" className="min-[761px]:hidden" aria-label="Toggle workspace navigation" aria-expanded={menu} aria-controls="admin-navigation" onClick={() => setMenu(open => !open)}>
@@ -61,10 +61,10 @@ export default function Admin() {
         }}><LogOut size={16} aria-hidden="true" /><span className="max-[760px]:sr-only">Sign out</span></AdminButton>
       </div>
     </header>
-    <nav className="flex gap-1 overflow-x-auto border-b border-neutral-200 bg-white px-3 py-2 min-[761px]:hidden print:hidden" aria-label="Quick navigation">
-      <NavLink className={mobileNav} end to="/admin" onClick={() => setMenu(false)}>Overview</NavLink>
-      {primaryResources.filter(({ id }) => resources[id].roles.includes(user.role)).map(({ id, title }) =>
-        <NavLink className={mobileNav} key={id} to={`/admin/${id}`} onClick={() => setMenu(false)}>{title}</NavLink>)}
+    <nav className="fixed inset-x-0 bottom-0 z-30 flex gap-1 border-t border-[#ddd5c8] bg-white/95 px-2 pt-1 pb-[calc(.25rem+env(safe-area-inset-bottom))] backdrop-blur-md min-[761px]:hidden print:hidden" aria-label="Quick navigation">
+      <NavLink className={mobileNav} end to="/admin" onClick={() => setMenu(false)}><Layers3 size={18} aria-hidden="true" />Overview</NavLink>
+      {primaryResources.filter(({ id }) => resources[id].roles.includes(user.role)).map(({ id, title, Icon }) =>
+        <NavLink className={mobileNav} key={id} to={`/admin/${id}`} onClick={() => setMenu(false)}><Icon size={18} aria-hidden="true" />{title}</NavLink>)}
     </nav>
     <div className="min-h-[calc(100vh-70px)] min-[761px]:grid min-[761px]:grid-cols-[13.875rem_minmax(0,1fr)] print:block">
       <aside id="admin-navigation" className={`${menu ? 'block' : 'hidden'} max-h-[65vh] overflow-y-auto bg-[#202020] px-3 pt-4 pb-8 text-white min-[761px]:sticky min-[761px]:top-[68px] min-[761px]:block min-[761px]:max-h-[calc(100dvh-68px)] min-[761px]:self-start print:hidden`}>
@@ -83,7 +83,7 @@ export default function Admin() {
           })}
         </nav>
       </aside>
-      <main className="w-full max-w-[1590px] min-w-0 p-[clamp(1rem,3.4vw,3.375rem)] print:p-0" id="admin-content" tabIndex={-1}>
+      <main className="w-full min-w-0 p-[clamp(1rem,3.4vw,3.375rem)] print:p-0" id="admin-content" tabIndex={-1}>
         {failure && <AdminNotice error>{failure}</AdminNotice>}
         <Routes>
           <Route index element={<Dashboard user={user} />} />
@@ -98,6 +98,7 @@ export default function Admin() {
 function SignIn({ notice, onSignIn }: { notice: string; onSignIn: (user: User) => void }) {
   const [error, setError] = useState(notice);
   const [working, setWorking] = useState(false);
+  const [passwordVisible, setPasswordVisible] = useState(false);
 
   async function login(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -123,7 +124,13 @@ function SignIn({ notice, onSignIn }: { notice: string; onSignIn: (user: User) =
       <h1 className="mt-6 font-display text-3xl font-bold tracking-tight">Staff sign in</h1>
       <form className="my-4 grid gap-3" onSubmit={login}>
         <label className={fieldLabelClass}>Email<input className={controlClass} name="email" type="email" required autoComplete="username" /></label>
-        <label className={fieldLabelClass}>Password<input className={controlClass} name="password" type="password" required autoComplete="current-password" /></label>
+        <div className={fieldLabelClass}>
+          <label htmlFor="staff-password">Password</label>
+          <div className="relative">
+            <input className={`${controlClass} pr-12`} id="staff-password" name="password" type={passwordVisible ? 'text' : 'password'} required autoComplete="current-password" />
+            <button className="absolute inset-y-1 right-1 grid w-10 place-items-center rounded-md hover:bg-[#f1ebe1]" type="button" aria-label={passwordVisible ? 'Hide password' : 'Show password'} onClick={() => setPasswordVisible(!passwordVisible)}>{passwordVisible ? <EyeOff size={17} /> : <Eye size={17} />}</button>
+          </div>
+        </div>
         {error && <AdminNotice error>{error}</AdminNotice>}
         <AdminButton type="submit" tone="primary" disabled={working}>{working ? 'Signing in…' : 'Sign in'}</AdminButton>
       </form>

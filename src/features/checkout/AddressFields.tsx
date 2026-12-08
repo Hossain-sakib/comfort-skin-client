@@ -1,4 +1,5 @@
-import { useState, type ReactNode } from 'react';
+import { useId, useState, type ReactNode } from 'react';
+import { SelectControl } from '../../components/SelectControl';
 import type { User } from '../../lib/api';
 import { formText } from '../../lib/forms';
 import type { Address } from '../orders/model';
@@ -34,6 +35,7 @@ interface CheckoutContact {
 
 export function AddressFields({ user, contact, verification }: { user?: User | null; contact?: CheckoutContact; verification?: ReactNode }) {
   const [division, setDivision] = useState('Dhaka');
+  const addressId = useId();
   return <fieldset className={formSection}>
     <legend className={legend}>Contact and delivery</legend>
     <div className="grid gap-[.9rem] min-[621px]:grid-cols-2">
@@ -47,17 +49,19 @@ export function AddressFields({ user, contact, verification }: { user?: User | n
       {verification && <div className="col-span-full">{verification}</div>}
       <label className={`${field} col-span-full`}>House, road and street address<input className={fieldControl} name="street" autoComplete="address-line1" required minLength={5} maxLength={120} /></label>
       <label className={`${field} col-span-full`}>Area or upazila<input className={fieldControl} name="area" autoComplete="address-line2" required maxLength={100} /></label>
-      <label className={field}>Division
-        <select className={fieldControl} name="division" value={division} onChange={(event) => setDivision(event.currentTarget.value)} autoComplete="address-level1" required>
+      <div className={field}>
+        <label htmlFor={`${addressId}-division`}>Division</label>
+        <SelectControl id={`${addressId}-division`} className={fieldControl} name="division" value={division} onChange={(event) => setDivision(event.currentTarget.value)} autoComplete="address-level1" required>
           {Object.keys(districts).map((value) => <option key={value}>{value}</option>)}
-        </select>
-      </label>
-      <label className={field}>District
-        <select className={fieldControl} name="district" key={division} autoComplete="address-level2" required defaultValue="">
+        </SelectControl>
+      </div>
+      <div className={field}>
+        <label htmlFor={`${addressId}-district`}>District</label>
+        <SelectControl id={`${addressId}-district`} className={fieldControl} name="district" key={division} autoComplete="address-level2" required defaultValue="">
           <option value="">Select a district</option>
           {districts[division]?.map((value) => <option key={value}>{value}</option>)}
-        </select>
-      </label>
+        </SelectControl>
+      </div>
       <label className={field}>Postal code <small className={optional}>Optional</small>
         <input className={fieldControl} name="postalCode" autoComplete="postal-code" inputMode="numeric" pattern="[0-9]{4}" maxLength={4} />
       </label>

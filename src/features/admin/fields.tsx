@@ -1,5 +1,6 @@
-import { useEffect, useId, useRef, useState, type ComponentPropsWithoutRef, type FormEvent } from 'react';
+import { useEffect, useId, useRef, useState, type FormEvent } from 'react';
 import { ChevronDown, ImagePlus, Plus, Trash2 } from 'lucide-react';
+import { SelectControl } from '../../components/SelectControl';
 import { api } from '../../lib/api';
 import { resources, titleCase, type Field } from './config';
 import { asRows, dataRows, encode, init, labelFor, rowId, string, type Row } from './model';
@@ -28,13 +29,6 @@ export function AssetUpload({ onUpload }: { onUpload: (src: string) => void }) {
       }} />
     </label>
     {message && <p className="mt-1 text-sm" role="alert">{message}</p>}
-  </div>;
-}
-
-function SelectControl(props: ComponentPropsWithoutRef<'select'>) {
-  return <div className="relative min-w-0">
-    <select {...props} className={`${controlClass} cursor-pointer appearance-none pr-9`} />
-    <ChevronDown className="pointer-events-none absolute top-1/2 right-3 -translate-y-1/2" aria-hidden="true" size={16} />
   </div>;
 }
 
@@ -72,6 +66,26 @@ function FieldInput({ item, value, onValue }: { item: Field; value: unknown; onV
     </fieldset>;
   }
   const allowedValues = (Array.isArray(value) ? value : []).map(String);
+  if (item.kind === 'many') return <div className={`min-w-0 ${fieldLabelClass}`}>
+    <span id={id}>{item.label}</span>
+    <details className="group rounded-md border border-[#b7aea2] bg-white">
+      <summary className="flex min-h-12 cursor-pointer list-none items-center justify-between gap-2 px-3 py-2.5 text-sm font-medium [&::-webkit-details-marker]:hidden" aria-describedby={id}>
+        {allowedValues.length ? `${allowedValues.length} selected` : 'Choose options'}<ChevronDown className="shrink-0 motion-safe:transition-transform group-open:rotate-180" size={16} aria-hidden="true" />
+      </summary>
+      <ul className="max-h-52 overflow-y-auto border-t border-[#e4ddd3] p-1" aria-labelledby={id}>
+        {options.map((option) => {
+          const key = rowId(option);
+          const checked = allowedValues.includes(key);
+          return <li key={key}><label className="flex min-h-11 cursor-pointer items-center gap-2 rounded-md px-2 text-sm font-normal hover:bg-[#f2eee7]">
+            <input type="checkbox" className="size-4 shrink-0 accent-neutral-900" checked={checked} onChange={() => onValue((checked ? allowedValues.filter((id) => id !== key) : [...allowedValues, key]).map(Number))} />
+            <span className="wrap-anywhere">{labelFor(option)}</span>
+          </label></li>;
+        })}
+        {options.length === 0 && <li className="px-2 py-3 text-sm font-normal text-neutral-600">No options available</li>}
+      </ul>
+    </details>
+    {lookupError && <small className="font-normal text-neutral-700" role="alert">{lookupError}</small>}
+  </div>;
   const basic = { id, required: item.required, value: string(value) };
   const onChange = (event: { target: { value: string } }) => onValue(event.target.value);
   const inputType = item.kind === 'time' ? 'datetime-local' : item.kind === 'number' || item.kind === 'amount' ? 'number' : item.kind === 'password' || item.kind === 'email' || item.kind === 'url' ? item.kind : 'text';
@@ -79,11 +93,11 @@ function FieldInput({ item, value, onValue }: { item: Field; value: unknown; onV
   return <div className={`min-w-0 ${fieldLabelClass} ${item.kind === 'area' ? 'col-span-full' : ''}`}>
     <label htmlFor={id}>{item.label}</label>
     {item.kind === 'area' ? <textarea className={controlClass} {...basic} onChange={onChange} rows={3} />
-      : item.kind === 'select' ? <SelectControl {...basic} onChange={onChange}><option value="">Select</option>{item.options?.map(option => <option value={option} key={option}>{titleCase(option)}</option>)}</SelectControl>
-      : item.kind === 'lookup' ? <SelectControl {...basic} onChange={onChange}><option value="">Select</option>{options.map(option => <option value={rowId(option)} key={rowId(option)}>{labelFor(option)}</option>)}</SelectControl>
-      : item.kind === 'many' ? <select className={`${controlClass} min-h-20`} id={id} multiple value={allowedValues} onChange={event => onValue(Array.from(event.currentTarget.selectedOptions, option => Number(option.value)))}>{options.map(option => <option value={rowId(option)} key={rowId(option)}>{labelFor(option)}</option>)}</select>
+      : item.kind === 'select' ? <SelectControl className={controlClass} {...basic} onChange={onChange}><option value="">Select an option</option>{item.options?.map(option => <option value={option} key={option}>{titleCase(option)}</option>)}</SelectControl>
+      : item.kind === 'lookup' ? <SelectControl className={controlClass} {...basic} onChange={onChange}><option value="">Select an option</option>{options.map(option => <option value={rowId(option)} key={rowId(option)}>{labelFor(option)}</option>)}</SelectControl>
       : item.kind === 'image' ? <>
-        <input className={controlClass} {...basic} onChange={onChange} list={id + '-library'} placeholder="Image path" />
+        {basic.value && <img className="max-h-40 w-full rounded-md bg-[#f3efe8] object-contain" src={basic.value} alt="" loading="lazy" />}
+        <input className={controlClass} {...basic} onChange={onChange} list={id + '-library'} placeholder="Choose an uploaded image" />
         <datalist id={id + '-library'}>{options.map(asset => <option key={rowId(asset)} value={string(asset.src)} label={string(asset.originalName)} />)}</datalist>
         <AssetUpload onUpload={onValue} />
       </> : <input className={controlClass} {...basic} type={inputType} step={item.kind === 'amount' ? '.01' : undefined} onChange={onChange} />}

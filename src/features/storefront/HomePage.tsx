@@ -1,56 +1,53 @@
 import { useEffect, useRef, useState } from 'react';
-import { ArrowDown, ArrowLeft, ArrowRight, ArrowUpRight, Boxes, ChevronDown, Ruler, Truck } from 'lucide-react';
+import { ArrowLeft, ArrowRight, ArrowUpRight, Boxes, ChevronDown, Droplets, Ruler, Truck } from 'lucide-react';
 import { Link } from 'react-router-dom';
 import { Failure } from '../../components/Page';
 import { inCollection } from '../catalog/collections';
 import { ProductCard } from '../catalog/ProductGrid';
 import { BannerImage, bannerArtwork } from './CampaignBanner';
+import { BannerCarousel, fitBanner, packBanner } from './BannerCarousel';
 import { Reveal } from './Reveal';
 import { bannerLink, useResource, type Banner, type Collection, type Product } from './model';
 import { contentWidth, underlinedLink } from './styles';
 
-const title = 'font-display text-[clamp(2.35rem,5.5vw,5rem)] leading-[.98] font-[780] tracking-[-.071em] text-balance';
-const section = `${contentWidth} py-[clamp(3.5rem,8vw,7.5rem)]`;
-const pill = 'group inline-flex min-h-12 w-fit items-center justify-center gap-3 rounded-full border border-transparent px-5 py-3 text-sm font-semibold no-underline motion-safe:transition-colors';
-const darkPill = `${pill} bg-[#171717] text-white hover:bg-[#363330]`;
-const lightPill = `${pill} bg-[#fcfaf7] text-[#171717] hover:bg-white`;
+const title = 'font-display text-[clamp(2.35rem,5.5vw,5rem)] leading-[.98] tracking-[-.037em] text-balance';
+const section = `${contentWidth} snap-start scroll-mt-20 py-[clamp(3.5rem,8vw,7.5rem)]`;
+const actionLink = 'group inline-flex min-h-12 w-fit items-center justify-center gap-3 rounded-md border border-transparent px-5 py-3 text-sm font-semibold no-underline motion-safe:transition-colors';
+const darkLink = `${actionLink} bg-[#171717] text-white hover:bg-[#363330]`;
+const lightLink = `${actionLink} bg-[#fcfaf7] text-[#171717] hover:bg-white`;
 const arrow = 'shrink-0 motion-safe:transition-transform motion-safe:group-hover:translate-x-0.5';
-const roundButton = 'grid size-11 shrink-0 cursor-pointer place-items-center rounded-full border border-current hover:bg-black/6 motion-safe:transition-colors';
+const slideButton = 'grid size-11 shrink-0 cursor-pointer place-items-center rounded-md border border-current hover:bg-black/6 motion-safe:transition-colors';
 
-function HomeHero({ banner, hasProducts }: { banner?: Banner; hasProducts: boolean }) {
-  const cta = banner?.cta || banner?.ctaLabel || banner?.ctaText;
-  const artwork = bannerArtwork(banner);
-  const target = bannerLink(banner?.destination, hasProducts ? '/shop' : '/#collections');
-  return <section className="relative isolate flex min-h-0 flex-col overflow-hidden bg-[#eee8dc] md:min-h-[min(61vw,44rem)] md:justify-center" aria-labelledby="comfort-skin-headline">
-    <div className={`${contentWidth} relative z-10 flex flex-1 items-center py-[clamp(2.75rem,7vw,7rem)] md:py-[clamp(3rem,7vw,7rem)]`}>
-      <div className="max-w-[27rem] md:max-w-[48%] lg:max-w-[50%]">
-        <p className="mb-4 flex items-center gap-2.5 text-xs font-[720] tracking-[.13em] uppercase motion-safe:transition-[opacity,translate] motion-safe:duration-500 motion-safe:starting:translate-y-2 motion-safe:starting:opacity-0">
-          <span className="inline-block h-px w-5 bg-current" aria-hidden="true" /> Men’s underwear
-        </p>
-        <h1 id="comfort-skin-headline" className="font-display text-[clamp(2.95rem,9.8vw,5.85rem)] leading-[.94] font-[790] tracking-[-.065em] text-balance wrap-anywhere motion-safe:transition-[opacity,translate] motion-safe:delay-75 motion-safe:duration-500 motion-safe:starting:translate-y-4 motion-safe:starting:opacity-0 md:text-[clamp(3.8rem,6.4vw,7.5rem)]">
-          {banner?.headline || 'Comfort starts underneath.'}
-        </h1>
-        <p className="mt-5 max-w-[32ch] text-base leading-relaxed text-[#413c36] motion-safe:transition-[opacity,translate] motion-safe:delay-150 motion-safe:duration-500 motion-safe:starting:translate-y-4 motion-safe:starting:opacity-0 lg:text-lg">
-          {banner?.body || 'Men’s trunks for the everyday rotation. Explore single pairs and boxes of three.'}
-        </p>
-        <div className="mt-7 flex flex-wrap items-center gap-x-5 gap-y-2 motion-safe:transition-[opacity,translate] motion-safe:delay-200 motion-safe:duration-500 motion-safe:starting:translate-y-3 motion-safe:starting:opacity-0">
-          <Link className={darkPill} to={target}>{cta || (hasProducts ? 'Shop underwear' : 'Explore the collection')} <ArrowUpRight size={17} aria-hidden="true" /></Link>
-          <Link className={`${underlinedLink} gap-1.5 text-sm font-semibold`} to="/size-guide">Find your fit <ArrowRight size={14} aria-hidden="true" /></Link>
-        </div>
+function HomeHero({ banner }: { banner: Banner }) {
+  const cta = banner.cta || banner.ctaLabel || banner.ctaText;
+  return <div className="grid w-full overflow-hidden bg-[#eee7db] md:min-h-[calc(100svh-6.9rem)] md:grid-cols-2">
+    <div className="grid min-w-0 content-center justify-items-start px-[clamp(1rem,5vw,6rem)] py-[clamp(2.8rem,7vw,7rem)] md:pb-[max(5.25rem,7vw)]">
+      {banner.id === 'export-quality' && <p className="mb-3 text-xs font-semibold tracking-[.14em] text-[#685847] uppercase">Export quality</p>}
+      <h1 className="max-w-[12ch] font-display text-[clamp(3.25rem,11vw,6rem)] leading-[.93] tracking-[-.035em] text-balance wrap-anywhere motion-safe:transition-[opacity,translate] motion-safe:duration-700 motion-safe:starting:translate-y-4 motion-safe:starting:opacity-0 md:text-[clamp(4rem,7.55vw,9rem)]">
+        {banner.headline}
+      </h1>
+      {banner.body && <p className="mt-5 max-w-[35ch] text-base leading-relaxed wrap-anywhere text-[#52483d] motion-safe:transition-[opacity,translate] motion-safe:delay-150 motion-safe:duration-500 motion-safe:starting:translate-y-4 motion-safe:starting:opacity-0 lg:text-lg">
+        {banner.body}
+      </p>}
+      <div className="mt-7 flex flex-wrap items-center gap-x-5 gap-y-2 motion-safe:transition-[opacity,translate] motion-safe:delay-200 motion-safe:duration-500 motion-safe:starting:translate-y-3 motion-safe:starting:opacity-0">
+        <Link className={darkLink} to={bannerLink(banner.destination, '/shop')}>{cta || 'Shop trunks'} <ArrowUpRight size={17} aria-hidden="true" /></Link>
+        {banner.destination !== '/size-guide' && <Link className={`${underlinedLink} gap-1.5 text-sm font-semibold`} to="/size-guide">Size guide <ArrowRight size={14} aria-hidden="true" /></Link>}
       </div>
     </div>
-    <div className={`relative isolate aspect-[4/3] overflow-hidden md:absolute md:inset-y-0 md:right-0 md:aspect-auto ${artwork ? 'md:w-[56%]' : 'md:w-full'}`}>
-      {artwork ? <BannerImage banner={banner} hero /> : <picture>
+    <div className="relative min-h-[min(76vw,24rem)] overflow-hidden bg-[#d5cbbb] md:min-h-0">
+      {bannerArtwork(banner) ? <BannerImage banner={banner} hero /> : <picture>
         <source media="(max-width: 767px)" srcSet="/brand/comfort-skin-ribbon-mobile.webp" />
-        <img className="absolute inset-0 size-full object-cover object-[78%_center] md:object-center motion-safe:transition-[scale] motion-safe:duration-1000 motion-safe:starting:scale-[1.045]" src="/brand/comfort-skin-ribbon.webp" alt="" fetchPriority="high" />
+        <img className="absolute inset-0 size-full object-cover object-[83%_center] motion-safe:transition-[scale] motion-safe:duration-1000 motion-safe:starting:scale-[1.06]" src="/brand/comfort-skin-ribbon.webp" alt="" fetchPriority="high" />
       </picture>}
-      {!artwork && <div className="pointer-events-none absolute inset-0 bg-linear-to-b from-[#eee8dc] to-transparent to-24% md:bg-linear-to-r md:from-[#eee8dc]/85 md:to-46%" aria-hidden="true" />}
     </div>
-    <Link className="group absolute right-[clamp(1rem,3.8vw,4.5rem)] bottom-6 z-10 hidden size-12 place-items-center rounded-full border border-white/65 bg-[#fcfaf7]/90 text-[#171717] shadow-sm backdrop-blur-sm hover:bg-white md:grid" to="/#collections" aria-label="Explore the collection">
-      <ArrowDown size={20} className="motion-safe:transition-transform motion-safe:group-hover:translate-y-0.5" aria-hidden="true" />
-    </Link>
-  </section>;
+  </div>;
 }
+
+const exportBanner: Banner = {
+  id: 'export-quality', placement: 'hero', headline: 'Men’s trunks',
+  body: 'Jockey, Tommy Hilfiger and Calvin Klein. Single pairs and boxes of three.',
+  cta: 'Shop the collection', destination: '/shop',
+};
 
 const featuredBrands = [
   { key: 'jockey', name: 'Jockey', caption: 'Heather tones and statement waistbands.', color: 'bg-[#e8e0d5]', bands: ['bg-[#22304b]', 'bg-[#b9b9b7]', 'bg-[#6b6f4d]'] },
@@ -63,8 +60,7 @@ function BrandCollection({ collections, products }: { collections: Collection[];
     <Reveal>
       <div className="mb-7 grid items-end gap-3 sm:grid-cols-[1fr_auto] sm:gap-5 lg:mb-10">
         <div>
-          <h2 className={title}>Explore the collection</h2>
-          <p className="mt-3 max-w-[58ch] text-[#554f48]">Find your style in the Jockey, Tommy Hilfiger and Calvin Klein range.</p>
+          <h2 className={title}>Shop by brand</h2>
         </div>
         <Link className={`${underlinedLink} gap-2 text-sm font-semibold`} to="/shop">View all underwear <ArrowRight size={16} aria-hidden="true" /></Link>
       </div>
@@ -80,7 +76,7 @@ function BrandCollection({ collections, products }: { collections: Collection[];
               <h3 className="font-display text-[clamp(1.34rem,2.55vw,2.35rem)] leading-tight font-[800] tracking-[-.06em]">{name}</h3>
               <p className="mt-1.5 max-w-[24ch] text-sm text-[#4a453e]">{caption}</p>
             </div>
-            <span className="absolute bottom-4 left-5 grid size-10 place-items-center rounded-full border border-black/20 bg-white/25 group-hover:bg-white/70 motion-safe:transition-colors lg:left-6" aria-hidden="true"><ArrowUpRight size={17} /></span>
+            <span className="absolute bottom-4 left-5 grid size-10 place-items-center rounded-md border border-black/20 bg-white/25 group-hover:bg-white/70 motion-safe:transition-colors lg:left-6" aria-hidden="true"><ArrowUpRight size={17} /></span>
           </Link>;
         })}
       </div>
@@ -118,13 +114,13 @@ function FeaturedProducts({ products }: { products: Product[] }) {
       behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'instant' : 'smooth' });
   }
 
-  return <section className="bg-[#f3f0eb]" aria-labelledby="featured-title">
+  return <section className="snap-start scroll-mt-20 bg-[#f3f0eb]" aria-labelledby="featured-title">
     <Reveal className={section}>
       <header className="mb-6 flex flex-wrap items-end justify-between gap-3 lg:mb-9">
         <h2 id="featured-title" className={title}>Find your everyday pair</h2>
         {(controls.previous || controls.next) && <div className="flex gap-2">
-          <button className={roundButton} type="button" aria-label="Previous products" aria-controls="featured-products" disabled={!controls.previous} onClick={() => move(-1)}><ArrowLeft size={18} /></button>
-          <button className={roundButton} type="button" aria-label="Next products" aria-controls="featured-products" disabled={!controls.next} onClick={() => move(1)}><ArrowRight size={18} /></button>
+          <button className={slideButton} type="button" aria-label="Previous products" aria-controls="featured-products" disabled={!controls.previous} onClick={() => move(-1)}><ArrowLeft size={18} /></button>
+          <button className={slideButton} type="button" aria-label="Next products" aria-controls="featured-products" disabled={!controls.next} onClick={() => move(1)}><ArrowRight size={18} /></button>
         </div>}
       </header>
       <div id="featured-products" ref={slider} className="flex snap-x snap-mandatory gap-3 overflow-x-auto pb-3 sm:gap-4 lg:gap-5" aria-label="Featured products" tabIndex={0}>
@@ -180,8 +176,8 @@ const questions = [
 
 function ShoppingGuide() {
   return <>
-    <section className="bg-[#1a1918] text-[#f6f2ec]" aria-labelledby="fit-title">
-      <div className="mx-auto grid max-w-[1640px] md:grid-cols-[1fr_1fr]">
+    <section className="snap-start scroll-mt-20 bg-[#1a1918] text-[#f6f2ec]" aria-labelledby="fit-title">
+      <div className="grid w-full md:grid-cols-2">
         <div className="relative order-2 min-h-[15rem] overflow-hidden bg-[#292723] md:order-1 md:min-h-[25rem]">
           <img className="absolute inset-0 size-full object-cover" src="/brand/comfort-skin-fabric.webp" srcSet="/brand/comfort-skin-fabric-small.webp 640w, /brand/comfort-skin-fabric.webp 1440w" sizes="(max-width: 767px) 100vw, 50vw" alt="" loading="lazy" />
         </div>
@@ -189,11 +185,22 @@ function ShoppingGuide() {
           <Ruler size={28} strokeWidth={1.5} className="mb-5" aria-hidden="true" />
           <h2 id="fit-title" className={title}>Find your fit</h2>
           <p className="mt-4 max-w-[38ch] leading-relaxed text-[#e0dad0]">Start with your waist measurement. Then compare it with the size guidance on the style you’re shopping for.</p>
-          <Link className={`${lightPill} mt-6`} to="/size-guide">View the size guide <ArrowUpRight size={16} aria-hidden="true" /></Link>
+          <Link className={`${lightLink} mt-6`} to="/size-guide">View the size guide <ArrowUpRight size={16} aria-hidden="true" /></Link>
         </Reveal>
       </div>
     </section>
-    <section className={section} aria-labelledby="help-heading">
+    <section className={`${section} grid gap-6 md:grid-cols-[.82fr_1.18fr] md:items-start`} aria-labelledby="care-title">
+      <Reveal>
+        <Droplets className="mb-4" size={26} strokeWidth={1.5} aria-hidden="true" />
+        <h2 id="care-title" className={title}>Make each pair last</h2>
+      </Reveal>
+      <Reveal className="grid gap-3 text-[#554f48]">
+        <p>Follow the care label for the style you buy. Wash dark and light colours separately, and avoid high heat where the label calls for a gentler setting.</p>
+        <p>Keep the box and order reference if an item arrives damaged or incorrect.</p>
+        <Link className={`${underlinedLink} w-fit gap-2 text-sm font-semibold`} to="/help">Delivery and returns <ArrowRight size={15} aria-hidden="true" /></Link>
+      </Reveal>
+    </section>
+    <section className={`${section} border-t border-[#e1dacd]`} aria-labelledby="help-heading">
       <Reveal className="grid items-start gap-8 lg:grid-cols-[.87fr_1.13fr] lg:gap-16">
         <div>
           <h2 id="help-heading" className={title}>Good to know</h2>
@@ -224,9 +231,9 @@ export function HomePage({ banners }: { banners: Banner[] }) {
   const collections = useResource<Collection[]>('/collections');
   const products = catalog.data ?? [];
   const featured = products.filter((product) => product.featured);
-  const hero = banners.find((banner) => ['hero', 'home'].includes(banner.placement));
+  const hero = [...banners.filter((banner) => ['hero', 'home'].includes(banner.placement)), exportBanner, packBanner, fitBanner];
   return <div className="bg-[#fcfaf7] text-[#171717]">
-    <HomeHero banner={hero} hasProducts={products.length > 0} />
+    <BannerCarousel slides={hero} label="Shop campaigns" featured renderSlide={(slide) => <HomeHero banner={slide} />} />
     {catalog.error && <section className={`${contentWidth} py-6`} aria-label="Catalog status"><Failure message={catalog.error} retry={catalog.retry} /></section>}
     <BrandCollection collections={collections.data ?? []} products={products} />
     {products.length > 0 && <FeaturedProducts products={featured.length > 2 ? featured : products} />}

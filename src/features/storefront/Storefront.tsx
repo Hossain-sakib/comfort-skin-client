@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import { Link, NavLink, Route, Routes, useLocation } from 'react-router-dom';
-import { Menu, Search, ShoppingBag, UserRound, X } from 'lucide-react';
+import { House, Menu, Search, ShoppingBag, Store, UserRound, X } from 'lucide-react';
 import { api, type User } from '../../lib/api';
 import { Brand } from '../../components/Brand';
 import { AccountContext, CartContext, bannerLink, loadCart, useCart, useResource, type Banner, type CartItem } from './model';
@@ -16,6 +16,24 @@ import { contentWidth, underlinedLink } from './styles';
 
 const headerLink = 'inline-flex min-h-11 items-center gap-1.5 whitespace-nowrap text-[.87rem] no-underline underline-offset-4 hover:underline';
 const headerAction = `${headerLink} [&>svg]:shrink-0 max-[620px]:min-w-11 max-[620px]:justify-center`;
+
+function ShopQuickAccess() {
+  const { items } = useCart();
+  const count = items.reduce((sum, item) => sum + item.quantity, 0);
+  const links = [
+    { title: 'Home', route: '/', Icon: House },
+    { title: 'Shop', route: '/shop', Icon: Store },
+    { title: 'Bag', route: '/cart', Icon: ShoppingBag },
+    { title: 'Account', route: '/account', Icon: UserRound },
+  ];
+  return <nav aria-label="Shop quick access" className="fixed inset-x-0 bottom-0 z-30 grid grid-cols-4 gap-0.5 border-t border-[#d9d1c4] bg-[#fcfaf7]/95 px-2 pt-1 pb-[calc(.25rem+env(safe-area-inset-bottom))] backdrop-blur-md md:hidden print:hidden">
+    {links.map(({ title, route, Icon }) => <NavLink key={route} to={route} end={route === '/'}
+      className="relative grid min-h-13 min-w-0 place-content-center justify-items-center gap-1 rounded-md text-[.69rem] leading-none text-[#514a42] no-underline motion-safe:transition-colors aria-[current=page]:bg-[#eee7dc] aria-[current=page]:font-bold aria-[current=page]:text-[#171717]">
+      <span className="relative"><Icon size={19} strokeWidth={1.65} aria-hidden="true" />{route === '/cart' && count > 0 && <span className="absolute -top-1 -right-2.5 min-w-4 rounded-sm bg-[#211d19] px-0.5 py-[2px] text-center text-[.59rem] text-white">{count}</span>}</span>
+      {title}
+    </NavLink>)}
+  </nav>;
+}
 
 function Header({ announcement }: { announcement?: Banner }) {
   const { items } = useCart();
@@ -50,8 +68,8 @@ function Header({ announcement }: { announcement?: Banner }) {
         <Link className="inline-flex items-center no-underline max-[880px]:justify-self-center" to="/" onClick={() => setMenu(false)}><Brand className="w-[153px] max-[880px]:w-[126px] max-[370px]:w-[104px]" /></Link>
         <nav className="flex items-center justify-end gap-4 max-[880px]:gap-2 max-[620px]:gap-0" aria-label="Shop tools">
           <Link className={headerAction} to="/shop#shop-search" aria-label="Search products" onClick={() => setMenu(false)}><Search size={19} /><span className="max-[620px]:hidden">Search</span></Link>
-          <Link className={headerAction} to="/account" aria-label="Account" onClick={() => setMenu(false)}><UserRound size={19} /><span className="max-[620px]:hidden">Account</span></Link>
-          <Link className={headerAction} to="/cart" aria-label={`Bag, ${count} ${count === 1 ? 'item' : 'items'}`} onClick={() => setMenu(false)}>
+          <Link className={`${headerAction} max-md:hidden`} to="/account" aria-label="Account" onClick={() => setMenu(false)}><UserRound size={19} /><span>Account</span></Link>
+          <Link className={`${headerAction} max-md:hidden`} to="/cart" aria-label={`Bag, ${count} ${count === 1 ? 'item' : 'items'}`} onClick={() => setMenu(false)}>
             <ShoppingBag size={19} /><span className="-ml-[.15rem] tabular-nums">{count}</span>
           </Link>
         </nav>
@@ -102,6 +120,13 @@ export default function Storefront() {
   const banners = Array.isArray(campaigns.data) ? campaigns.data : [];
 
   useEffect(() => {
+    const root = document.documentElement;
+    const classes = ['motion-safe:snap-y', 'motion-safe:snap-proximity', 'motion-safe:scroll-smooth'];
+    root.classList.add(...classes);
+    return () => root.classList.remove(...classes);
+  }, []);
+
+  useEffect(() => {
     const control = new AbortController();
     void api<{ user: User | null }>('/auth/me', { signal: control.signal }).then(
       (response) => { if (!control.signal.aborted) setUser(response.user); },
@@ -123,7 +148,7 @@ export default function Storefront() {
         if (target instanceof HTMLInputElement) target.focus({ preventScroll: true });
       });
     } else {
-      window.scrollTo(0, 0);
+      window.scrollTo({ top: 0, behavior: 'instant' });
     }
   }, [location.pathname, location.hash]);
 
@@ -146,7 +171,7 @@ export default function Storefront() {
 
   return <AccountContext.Provider value={{ user, setUser }}>
     <CartContext.Provider value={{ items, add, update, clear: () => setItems([]) }}>
-      <div className="bg-white text-[#141414] [&_button:disabled]:cursor-default [&_button:disabled]:opacity-50 [&_button:enabled]:cursor-pointer">
+      <div className="bg-[#fcfaf7] pb-[calc(3.85rem+env(safe-area-inset-bottom))] text-[#141414] [font-synthesis:none] md:pb-0 [&_button:disabled]:cursor-default [&_button:disabled]:opacity-50 [&_button:enabled]:cursor-pointer">
         <a className="fixed -top-40 left-4 z-40 bg-white p-4 underline focus:top-4" href="#shop-main">Skip to content</a>
         <Header announcement={banners.find((banner) => banner.placement === 'announcement')} />
         <main id="shop-main" tabIndex={-1}>
@@ -154,19 +179,20 @@ export default function Storefront() {
             <Route index element={<HomePage banners={banners} />} />
             <Route path="shop" element={<CatalogPage banners={banners} />} />
             <Route path="collections/:slug" element={<CatalogPage banners={banners} />} />
-            <Route path="products/:slug" element={<ProductPage />} />
+            <Route path="products/:slug" element={<ProductPage banners={banners} />} />
             <Route path="size-guide" element={<SizeGuide />} />
             <Route path="cart" element={<CartPage />} />
             <Route path="checkout" element={<CheckoutPage />} />
             <Route path="orders/:reference" element={<OrderPage />} />
             <Route path="account/*" element={<AccountPage />} />
             <Route path="track" element={<TrackPage />} />
-            <Route path="wholesale/*" element={<WholesalePage banner={banners.find((banner) => banner.placement === 'wholesale')} />} />
+            <Route path="wholesale/*" element={<WholesalePage banners={banners.filter((banner) => banner.placement === 'wholesale')} />} />
             <Route path="help" element={<StoreInfo />} />
             <Route path="*" element={<Page title="Page unavailable"><Link className={underlinedLink} to="/shop">Browse underwear</Link></Page>} />
           </Routes>
         </main>
         <Footer />
+        <ShopQuickAccess />
       </div>
     </CartContext.Provider>
   </AccountContext.Provider>;

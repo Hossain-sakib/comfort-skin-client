@@ -1,8 +1,8 @@
 import { lazy, Suspense } from 'react';
 import { createRoot } from 'react-dom/client';
 import { BrowserRouter, Route, Routes } from 'react-router-dom';
-import '@fontsource-variable/inter';
-import '@fontsource-variable/manrope';
+import '@fontsource-variable/dm-sans';
+import '@fontsource/instrument-serif/latin-400.css';
 import Storefront from './features/storefront/Storefront';
 import './styles.css';
 

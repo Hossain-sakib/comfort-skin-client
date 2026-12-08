@@ -1,7 +1,7 @@
 import { useRef, useState, type FormEvent, type ReactNode } from 'react';
 import { Link, Route, Routes, useNavigate } from 'react-router-dom';
 import { api, money, type User } from '../../lib/api';
-import { CampaignBanner } from '../storefront/CampaignBanner';
+import { BannerCarousel, packBanner, wholesaleBanner } from '../storefront/BannerCarousel';
 import { Failure, Page } from '../../components/Page';
 import { AddressFields, readAddress } from '../checkout/AddressFields';
 import { formText } from '../../lib/forms';
@@ -55,13 +55,12 @@ function WholesaleTable({ label, columns, children }: { label: string; columns: 
   </div>;
 }
 
-function WholesaleLanding({ banner }: { banner?: Banner }) {
+function WholesaleLanding({ banners }: { banners: Banner[] }) {
   return <Page title="Wholesale" summary="Apply for a business account to view wholesale prices and order by size and SKU.">
-    {banner && <CampaignBanner banner={banner} />}
     <div className={copy}>
-      <p>Share your business details for approval. Approved buyers can order eligible stock, use quantity-based pricing, and request a quote.</p>
       <div><Link className={buttonPrimary} to="/wholesale/portal">Apply or sign in</Link></div>
     </div>
+    <div className="mt-8"><BannerCarousel slides={[...banners, wholesaleBanner, packBanner]} label="Wholesale campaigns" /></div>
   </Page>;
 }
 
@@ -248,9 +247,9 @@ function BuyerPortal() {
   </Page>;
 }
 
-export default function WholesalePage({ banner }: { banner?: Banner }) {
+export default function WholesalePage({ banners }: { banners: Banner[] }) {
   return <Routes>
-    <Route index element={<WholesaleLanding banner={banner} />} />
+    <Route index element={<WholesaleLanding banners={banners} />} />
     <Route path="apply" element={<BuyerPortal />} />
     <Route path="portal" element={<BuyerPortal />} />
   </Routes>;

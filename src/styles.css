@@ -1,6 +1,6 @@
 @import "tailwindcss";
 
 @theme {
-  --font-sans: "Inter Variable", Inter, Arial, sans-serif;
-  --font-display: "Manrope Variable", "Inter Variable", sans-serif;
+  --font-sans: "DM Sans Variable", Arial, sans-serif;
+  --font-display: "Instrument Serif", Georgia, serif;
 }
