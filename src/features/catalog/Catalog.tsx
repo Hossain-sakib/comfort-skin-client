@@ -130,7 +130,7 @@ function ProductContent({ product, initialColor }: { product: Product; initialCo
   return <section className={pageSection}>
     <nav className="mb-5 flex flex-wrap items-center gap-[.6rem] text-[.88rem] text-[#555] [&_a]:underline [&_a]:underline-offset-[.2em]" aria-label="Breadcrumb"><Link to="/">Home</Link><span>/</span><Link to="/shop">Men’s underwear</Link><span>/</span><span aria-current="page">{product.name}</span></nav>
     <div className="grid grid-cols-[minmax(0,520px)_minmax(0,560px)] justify-center items-start gap-[clamp(1rem,5vw,5.5rem)] max-md:grid-cols-1">
-      <ProductGallery key={color} product={product} color={color} />
+      <ProductGallery key={color + pack} product={product} color={color} pack={pack} />
       <div className="grid gap-4 leading-[1.55] max-[620px]:gap-[.9rem]">
         {category && <p className={`${kicker} text-[#555]`}>{category}</p>}
         <h1 className="font-display text-[clamp(2rem,4.4vw,4.85rem)] leading-[.97] font-[710] tracking-[-.055em] text-balance wrap-anywhere">{product.name}</h1>

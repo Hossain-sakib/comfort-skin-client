@@ -18,6 +18,7 @@ export interface ProductImage {
   alt: string;
   kind?: 'product' | 'packaging';
   color?: string;
+  colors?: string[];
 }
 
 export interface Product {

@@ -5,8 +5,8 @@ import { CatalogImage, ProductArtworkPlaceholder } from './ProductGrid';
 
 const galleryButton = 'grid size-11 shrink-0 place-items-center rounded border border-neutral-300 bg-white text-black hover:bg-neutral-100';
 
-export function ProductGallery({ product, color }: { product: Product; color: string }) {
-  const [kind, setKind] = useState<'product' | 'packaging'>('product');
+export function ProductGallery({ product, color, pack }: { product: Product; color: string; pack: number }) {
+  const [kind, setKind] = useState<'product' | 'packaging'>(pack === 3 ? 'packaging' : 'product');
   const [selected, setSelected] = useState<string>();
   const dialog = useRef<HTMLDialogElement>(null);
 
@@ -19,12 +19,12 @@ export function ProductGallery({ product, color }: { product: Product; color: st
     });
   const photos = images.filter((image) => image.kind !== 'packaging');
   const boxes = images.filter((image) => image.kind === 'packaging');
-  const currentKind = kind === 'packaging' || photos.length === 0 ? 'packaging' : 'product';
-  const gallery = currentKind === 'packaging' ? boxes : [
-    ...photos.filter((image) => image.color === color),
-    ...photos.filter((image) => !image.color),
-    ...photos.filter((image) => image.color && image.color !== color),
-  ];
+  const currentKind = (kind === 'packaging' && boxes.length > 0) || photos.length === 0 ? 'packaging' : 'product';
+  const rank = (image: ProductImage) => image.color === color ? 0 : image.colors?.includes(color) ? 1 : image.color ? 3 : 2;
+  const printed = /print|camouflage|check/i.test(color);
+  const gallery = currentKind === 'packaging'
+    ? [...boxes].sort((a, b) => Number(b.url.includes('print-retail') === printed) - Number(a.url.includes('print-retail') === printed))
+    : [...photos].sort((a, b) => rank(a) - rank(b));
   const index = Math.max(0, gallery.findIndex((image) => image.url === selected));
   const photo = gallery[index];
   if (!photo) return <div className="relative aspect-square overflow-hidden"><ProductArtworkPlaceholder /></div>;
