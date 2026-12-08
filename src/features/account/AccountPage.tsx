@@ -6,7 +6,7 @@ import { formText } from '../../lib/forms';
 import { AccountHistory } from '../orders/OrderPages';
 import PasswordlessAccount, { accountDestination } from './PasswordlessAccount';
 import type { VerificationSettings } from '../identity/contact';
-import { errorMessage, jsonBody, useAccount, useResource } from '../storefront/model';
+import { errorMessage, jsonBody, canOpenOwnerDashboard, useAccount, useResource } from '../storefront/model';
 import { buttonOutline, field, fieldControl, narrowStack as narrow, optionalLabel as optional, outlinedPanel as panel, primarySubmit as submitButton, stacked as stack, underlinedLink } from '../storefront/styles';
 
 const tab = 'flex min-h-11 items-center px-1.5 py-0.5 no-underline aria-[current=page]:border-b-2 aria-[current=page]:border-neutral-950 aria-[current=page]:font-[750]';
@@ -74,7 +74,7 @@ export function AccountPage() {
     </Routes>;
   }
   return <Page title="Your account" summary={`Signed in as ${user.name}`}>
-    {user.role !== 'customer' && <Link className={`${buttonOutline} mb-4 w-fit`} to="/admin">Open dashboard</Link>}
+    {canOpenOwnerDashboard(user) && <Link className={`${buttonOutline} mb-4 w-fit`} to="/admin">Open dashboard</Link>}
     <nav className="mb-4 flex flex-wrap gap-[.9rem] border-b border-neutral-300" aria-label="Account">
       <NavLink className={tab} to="/account" end>Profile</NavLink><NavLink className={tab} to="/account/orders">Orders</NavLink><NavLink className={tab} to="/wholesale/portal">Wholesale portal</NavLink>
     </nav>

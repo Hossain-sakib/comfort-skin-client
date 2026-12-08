@@ -3,7 +3,7 @@ import { Link, NavLink, Route, Routes, useLocation } from 'react-router-dom';
 import { House, LayoutDashboard, Menu, ShoppingBag, Store, UserRound, X } from 'lucide-react';
 import { api, type User } from '../../lib/api';
 import { Brand } from '../../components/Brand';
-import { AccountContext, CartContext, bannerLink, loadCart, useAccount, useCart, useResource, type Banner, type CartItem } from './model';
+import { AccountContext, CartContext, bannerLink, loadCart, canOpenOwnerDashboard, useAccount, useCart, useResource, type Banner, type CartItem } from './model';
 import { CatalogPage, ProductPage, SizeGuide, StoreInfo } from '../catalog/Catalog';
 import { HomePage } from './HomePage';
 import { HeaderSearch } from "./HeaderSearch";
@@ -21,7 +21,7 @@ const headerAction = `${headerLink} [&>svg]:shrink-0 max-[620px]:min-w-11 max-[6
 function ShopQuickAccess() {
   const { items } = useCart();
   const { user } = useAccount();
-  const staff = Boolean(user && user.role !== 'customer');
+  const staff = canOpenOwnerDashboard(user);
   const count = items.reduce((sum, item) => sum + item.quantity, 0);
   const links = [
     { title: 'Home', route: '/', Icon: House },
@@ -41,7 +41,7 @@ function ShopQuickAccess() {
 function Header({ announcement }: { announcement?: Banner }) {
   const { items } = useCart();
   const { user } = useAccount();
-  const staff = Boolean(user && user.role !== 'customer');
+  const staff = canOpenOwnerDashboard(user);
   const count = items.reduce((sum, item) => sum + item.quantity, 0);
   const [menu, setMenu] = useState(false);
   const menuButton = useRef<HTMLButtonElement>(null);

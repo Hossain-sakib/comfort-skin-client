@@ -63,7 +63,17 @@ function CheckoutForm({ settings, initialProof, onOrderPlaced }: {
   const { items, clear } = useCart();
   const { user, setUser } = useAccount();
   const orderFormId = useId();
-  const orderItems = useMemo(() => items.map(({ variantId, quantity }) => ({ variantId, quantity })), [items]);
+  const orderItems = useMemo(() => {
+    const totals = new Map<string, { variantId: (typeof items)[number]['variantId']; quantity: number }>();
+    for (const item of items) {
+      for (const component of item.components ?? [{ variantId: item.variantId, quantity: 1 }]) {
+        const key = String(component.variantId);
+        const quantity = item.quantity * component.quantity + (totals.get(key)?.quantity ?? 0);
+        totals.set(key, { variantId: component.variantId, quantity });
+      }
+    }
+    return [...totals.values()];
+  }, [items]);
   const pricing = useCheckoutQuote(orderItems);
   const verificationRequired = Boolean(settings.verificationRequired);
   const providers = settings.verificationMethods ?? [];
@@ -85,7 +95,9 @@ function CheckoutForm({ settings, initialProof, onOrderPlaced }: {
   const staff = Boolean(user && user.role !== 'customer');
   const profileMismatch = Boolean(user && !contactMatches(profile, method, destination));
   const canOrder = verified && Boolean(pricing.quote) && !(verificationRequired && staff);
-  const bagItems = new Map(items.map(item => [String(item.variantId), item]));
+  const bagItems = new Map(items.flatMap(item => item.components
+    ? item.components.map(component => [String(component.variantId), { ...item, color: component.color, pack: 1 }] as const)
+    : [[String(item.variantId), item] as const]));
   const quotedLines = pricing.quote?.items.map(({ variantId, quantity, productName, unitPrice }) => {
     const item = bagItems.get(String(variantId));
     const pack = item?.pack && (item.pack === 1 ? 'Single' : `${item.pack} pack`);
@@ -131,8 +143,11 @@ function CheckoutForm({ settings, initialProof, onOrderPlaced }: {
       address.phone = normalizeContact('phone', address.phone);
       address.email = method === 'email' ? normalizeContact('email', address.email) : '';
     }
-    const payload: CheckoutPayload = {
+    const payload: CheckoutPayload & { mixedPacks?: { variantIds: (typeof items)[number]['variantId'][]; quantity: number }[] } = {
       items: orderItems,
+      mixedPacks: items.some((item) => item.components) ? items.flatMap((item) => item.components
+        ? [{ variantIds: item.components.flatMap((part) => Array.from({ length: part.quantity }, () => part.variantId)), quantity: item.quantity }]
+        : []) : undefined,
       address,
       paymentMethod: formText(data,'paymentMethod') === 'manual' ? 'manual' : 'cod',
       discountCode: pricing.appliedCode || undefined,

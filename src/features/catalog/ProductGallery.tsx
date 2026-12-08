@@ -5,7 +5,7 @@ import { CatalogImage, ProductArtworkPlaceholder } from './ProductGrid';
 
 const galleryButton = 'grid size-11 shrink-0 place-items-center rounded border border-neutral-300 bg-white text-black hover:bg-neutral-100';
 
-export function ProductGallery({ product, color, pack }: { product: Product; color: string; pack: number }) {
+export function ProductGallery({ product, color, pack, setColors }: { product: Product; color: string; pack: number; setColors: string[] }) {
   const [kind, setKind] = useState<'product' | 'packaging'>('product');
   const [selected, setSelected] = useState<string>();
   const dialog = useRef<HTMLDialogElement>(null);
@@ -34,9 +34,10 @@ export function ProductGallery({ product, color, pack }: { product: Product; col
   const navigate = (step: number) => setSelected(shown[(index + step + shown.length) % shown.length].url);
   const chooseKind = (next: typeof kind) => { setKind(next); setSelected(undefined); };
 
-  const showSet = pack === 3 && currentKind === 'product' && photo.color === color;
-  const setPreview = showSet && <div role="img" aria-label={`Three matching pairs · ${color}`} className="mx-auto grid aspect-square w-full max-w-[min(100%,75vh)] grid-cols-2 content-center px-4 sm:px-7">
-    {[0, 1, 2].map((pair) => <CatalogImage key={pair} image={{ ...photo, alt: '' }}
+  const setPhotos = setColors.flatMap((slot) => photos.find((image) => image.color === slot) ?? []);
+  const showSet = pack === 3 && currentKind === 'product' && setPhotos.length === 3;
+  const setPreview = showSet && <div role="img" aria-label={`Three selected pairs · ${setColors.join(' / ')}`} className="mx-auto grid aspect-square w-full max-w-[min(100%,75vh)] grid-cols-2 content-center px-4 sm:px-7">
+    {setPhotos.map((entry, pair) => <CatalogImage key={pair} image={{ ...entry, alt: '' }}
       className={pair === 2 ? 'col-span-2 mx-auto max-w-1/2 object-contain' : 'object-contain'} sizes="(max-width: 550px) 45vw, 260px" />)}
   </div>;
 

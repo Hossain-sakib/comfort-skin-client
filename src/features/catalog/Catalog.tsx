@@ -9,6 +9,7 @@ import { blank, buttonPrimary, contentWidth, copy, kicker, notice, pageSection, 
 import { collectionMatches, inCollection } from './collections';
 import { CatalogControls } from './CatalogControls';
 import { ProductGrid } from './ProductGrid';
+import { WaistSizeChart } from './WaistSizeChart';
 import { ProductGallery } from './ProductGallery';
 
 const option = 'inline-flex min-h-11 min-w-11 max-w-full items-center justify-center gap-2 rounded-md border border-[#979797] bg-white px-3 py-2 text-left text-sm leading-snug wrap-anywhere text-[#141414] motion-safe:transition-colors aria-pressed:border-[#111] aria-pressed:bg-[#111] aria-pressed:text-white';
@@ -77,13 +78,21 @@ function swatch(value: string) {
   if (name.includes('check')) return 'bg-[repeating-conic-gradient(#202020_0%_25%,#fff_0%_50%)] bg-size-[8px_8px]';
   if (name.includes('camo')) return 'bg-[radial-gradient(ellipse_at_25%_30%,#252b20_22%,transparent_24%),radial-gradient(ellipse_at_74%_74%,#777b4d_25%,#414832_27%)]';
   const shades = [
-    ['burgundy','bg-[#622439]'], ['bright red','bg-[#bc172d]'], ['olive','bg-[#505637]'],
+    ['royal blue','bg-[#244fb2]'], ['silver','bg-[#c2c7cb]'], ['dusty pink','bg-[#c3939c]'], ['forest green','bg-[#274a3d]'], ['mauve','bg-[#865476]'], ['peach','bg-[#e3ad90]'], ['cream','bg-[#e8ddc1]'], ['plum','bg-[#763d62]'], ['burgundy','bg-[#622439]'], ['red','bg-[#bc172d]'], ['olive','bg-[#505637]'],
     ['navy','bg-[#14213c]'], ['charcoal','bg-[#454549]'], ['heather gray','bg-[#aaa9a7]'],
     ['light gray','bg-[#c4c3c2]'], ['beige','bg-[#d1b895]'], ['taupe','bg-[#a18a7e]'],
-    ['tan','bg-[#bd9a7f]'], ['brown','bg-[#49332d]'], ['lilac','bg-[#c0b7da]'],
+    ['tan','bg-[#bd9a7f]'], ['brown','bg-[#49332d]'], ['chocolate','bg-[#49332d]'], ['lilac','bg-[#c0b7da]'],
   ];
   const body = name.split(' with ')[0];
   return shades.find(([label]) => body.includes(label))?.[1] ?? 'bg-neutral-950';
+}
+
+function SwatchSample({ color, className }: { color: string; className: string }) {
+  const [body, detail] = color.toLowerCase().split(' with ');
+  const band = detail?.includes('tonal') ? body : detail?.includes('outline') ? detail.split(' outline')[0] : detail;
+  return <span className={`relative block shrink-0 overflow-hidden rounded-sm border border-neutral-400 ${className} ${swatch(color)}`} aria-hidden="true">
+    {band && <span className={`absolute inset-x-0 top-0 h-1/3 border-b border-black/15 ${swatch(band)}`} />}
+  </span>;
 }
 
 function ProductContent({ product, initialColor }: { product: Product; initialColor: string | null }) {
@@ -91,46 +100,67 @@ function ProductContent({ product, initialColor }: { product: Product; initialCo
   const variants = product.variants ?? [];
   const available = variants.find((variant) => variant.availability > 0) ?? variants[0];
   const [color, setColor] = useState(() => variants.find((variant) => variant.color === (initialColor ?? imageAt(product, 0)?.color))?.color ?? available?.color ?? '');
+  const [slots, setSlots] = useState(() => [color, color, color]);
+  const [activeSlot, setActiveSlot] = useState(0);
   const [size, setSize] = useState('');
   const [pack, setPack] = useState(available?.pack ?? 1);
   const [quantity, setQuantity] = useState(1);
   const [message, setMessage] = useState('');
-  const colors = [...new Set(variants.filter((variant) => variant.pack === pack).map((variant) => variant.color))];
-  const colorVariants = variants.filter((variant) => variant.color === color);
+  const mixed = pack === 3 && new Set(slots).size > 1;
+  const colors = [...new Set(variants.filter((variant) => variant.pack === pack || (pack === 3 && variant.pack === 1)).map((variant) => variant.color))];
   const packs = [...new Set(variants.map((variant) => variant.pack))].sort((a, b) => a - b);
-  const sizes = [...new Set(colorVariants.filter((variant) => variant.pack === pack).map((variant) => variant.size))];
-  const chosen = colorVariants.find((variant) => variant.size === size && variant.pack === pack);
-  const packPrices = colorVariants.filter((variant) => variant.pack === pack).map((variant) => variant.price);
-  const price = chosen?.price ?? (packPrices.length ? Math.min(...packPrices) : itemPrice(product));
-  const from = !chosen && new Set(packPrices).size > 1;
-  const quantityLimit = Math.max(1, Math.min(99, chosen?.availability ?? 1));
+  const colorVariants = variants.filter((variant) => variant.color === color && variant.pack === pack);
+  const singles = variants.filter((variant) => variant.pack === 1);
+  const sizes = mixed ? [...new Set(singles.filter((variant) => slots.includes(variant.color)).map((variant) => variant.size))]
+    .filter((candidate) => slots.every((slot) => singles.some((variant) => variant.color === slot && variant.size === candidate)))
+    : [...new Set(colorVariants.map((variant) => variant.size))];
+  const selectedPairs = mixed ? slots.flatMap((slot) => singles.find((entry) => entry.color === slot && entry.size === size) ?? []) : [];
+  const chosen = !mixed ? colorVariants.find((variant) => variant.size === size) : undefined;
+  const components = [...new Set(selectedPairs.map((variant) => variant.id))].map((variantId) => {
+    const matches = selectedPairs.filter((variant) => variant.id === variantId);
+    return { variantId, quantity: matches.length, color: matches[0].color, availability: matches[0].availability };
+  });
+  const availability = mixed && selectedPairs.length === 3
+    ? Math.min(...components.map((entry) => Math.floor(Math.min(entry.availability, 99) / entry.quantity)))
+    : chosen?.availability;
+  const packPrices = colorVariants.map((variant) => variant.price);
+  const price = mixed
+    ? (selectedPairs.length === 3 ? selectedPairs.reduce((sum, variant) => sum + variant.price, 0) : undefined)
+    : chosen?.price ?? (packPrices.length ? Math.min(...packPrices) : itemPrice(product));
+  const from = !mixed && !chosen && new Set(packPrices).size > 1;
+  const quantityLimit = Math.max(1, Math.min(99, availability ?? 1));
   const orderQuantity = Math.min(quantity, quantityLimit);
   const category = typeof product.category === 'string' ? product.category : product.category?.name;
 
   function chooseColor(next: string) {
-    setColor(next);
     setQuantity(1);
-    const eligible = variants.filter((variant) => variant.color === next);
-    const nextPack = eligible.find((variant) => variant.pack === pack)?.pack ?? eligible[0]?.pack ?? 1;
-    if (!eligible.some((variant) => variant.pack === nextPack && variant.size === size)) setSize('');
-    setPack(nextPack);
     setMessage('');
+    setColor(next);
+    if (pack === 3) {
+      const updated = slots.map((entry, index) => index === activeSlot ? next : entry);
+      setSlots(updated);
+      setActiveSlot((activeSlot + 1) % 3);
+      return;
+    }
+    if (!variants.some((variant) => variant.color === next && variant.pack === pack && variant.size === size)) setSize('');
   }
 
   function addSelection() {
-    if (!chosen || chosen.availability < 1) return;
+    if (!size || !availability || price === undefined || (!mixed && !chosen)) return;
+    const image = (product.images ?? []).flatMap((_, index) => imageAt(product, index) ?? []).find((entry) => entry.color === color)?.url;
     add({
-      variantId: chosen.id, name: product.name, slug: product.slug,
-      image: (product.images ?? []).flatMap((_, index) => imageAt(product, index) ?? []).find((entry) => entry.color === chosen.color)?.url ?? imageAt(product, 0)?.url ?? '', size: chosen.size, color: chosen.color,
-      pack: chosen.pack, price: chosen.price, quantity: orderQuantity, availability: chosen.availability,
+      variantId: mixed ? `box:${JSON.stringify(components.map((entry) => [entry.variantId, entry.quantity]).sort())}` : chosen!.id,
+      name: product.name, slug: product.slug, image: image ?? imageAt(product, 0)?.url ?? '', size,
+      color: mixed ? slots.join(' / ') : color, pack, price, quantity: orderQuantity, availability,
+      ...(mixed ? { components: components.map(({ variantId, quantity, color }) => ({ variantId, quantity, color })) } : {}),
     });
-    setMessage(`${orderQuantity} × ${product.name}, size ${chosen.size}, added to your bag.`);
+    setMessage(`${orderQuantity} × ${product.name}, size ${size}, added to your bag.`);
   }
 
   return <section className={pageSection}>
     <nav className="mb-5 flex flex-wrap items-center gap-[.6rem] text-[.88rem] text-[#555] [&_a]:underline [&_a]:underline-offset-[.2em]" aria-label="Breadcrumb"><Link to="/">Home</Link><span>/</span><Link to="/shop">Men’s underwear</Link><span>/</span><span aria-current="page">{product.name}</span></nav>
     <div className="grid grid-cols-[minmax(0,520px)_minmax(0,560px)] justify-center items-start gap-[clamp(1rem,5vw,5.5rem)] max-md:grid-cols-1">
-      <ProductGallery key={color + pack} product={product} color={color} pack={pack} />
+      <ProductGallery key={color + pack} product={product} color={color} pack={pack} setColors={slots} />
       <div className="grid gap-4 leading-[1.55] max-[620px]:gap-[.9rem]">
         {category && <p className={`${kicker} text-[#555]`}>{category}</p>}
         <h1 className="font-display text-[clamp(2rem,4.4vw,4.85rem)] leading-[.97] font-[710] tracking-[-.055em] text-balance wrap-anywhere">{product.name}</h1>
@@ -144,24 +174,29 @@ function ProductContent({ product, initialColor }: { product: Product; initialCo
               ?? choices.find((variant) => variant.availability > 0)?.color ?? choices[0]?.color ?? '';
             setPack(value);
             setColor(nextColor);
+            if (value === 3) { setSlots([nextColor, nextColor, nextColor]); setActiveSlot(0); }
             setQuantity(1);
             setMessage('');
             if (!choices.some((variant) => variant.color === nextColor && variant.size === size)) setSize('');
           }}>{value === 1 ? 'Single pair' : `${value}-piece box`}</button>)}
         </ProductChoices>}
-        {colors.length > 0 && <ProductChoices title={pack === 3 ? `Colour set · ${color}` : `Colour · ${color}`}>
-          {colors.map((value) => <button type="button" key={value} aria-label={value} title={value} aria-pressed={color === value}
-            className="inline-flex min-h-11 max-w-full items-center gap-2 rounded border border-neutral-300 bg-white px-2.5 py-1.5 text-left text-xs font-semibold hover:border-black aria-pressed:border-black aria-pressed:bg-black aria-pressed:text-white"
-            onClick={() => chooseColor(value)}>
-            <span className={`size-5 shrink-0 rounded-sm border border-neutral-400 ${swatch(value)}`} aria-hidden="true" />
-            <span>{value.replace(" with ", " · ").replace(/ Waistband$/, "")}</span>
+        {pack === 3 && <ProductChoices title="Choose colours for 3 pairs">
+          {slots.map((value, index) => <button key={index} className={option} type="button" aria-pressed={index === activeSlot}
+            onClick={() => setActiveSlot(index)}>
+            <SwatchSample color={value} className="size-4" />Pair {index + 1}
           </button>)}
         </ProductChoices>}
-        {pack === 3 && colors.length > 0 && <p className="text-xs text-neutral-600">Each set contains three pairs in the selected colour.</p>}
+        {colors.length > 0 && <ProductChoices title={pack === 3 ? `Colour for pair ${activeSlot + 1}` : 'Colour'}>
+          {colors.map((value) => <button type="button" key={value} aria-label={value} title={value} aria-pressed={(pack === 3 ? slots[activeSlot] : color) === value}
+            className="grid size-11 place-items-center rounded border border-neutral-300 bg-white hover:border-black aria-pressed:border-black aria-pressed:ring-1 aria-pressed:ring-black"
+            onClick={() => chooseColor(value)}>
+            <SwatchSample color={value} className="size-6" />
+          </button>)}
+        </ProductChoices>}
         {sizes.length > 0 && <ProductChoices title="Size" link={<details className="relative mt-1 w-fit max-w-full">
           <summary className={`${underlinedLink} cursor-pointer text-sm`}>Size guide</summary>
           <div className="absolute left-0 z-20 w-72 max-w-[calc(100vw-3rem)] rounded-md border border-neutral-300 bg-white p-3 text-sm leading-relaxed shadow-lg">
-            <p className="max-h-40 overflow-y-auto whitespace-pre-wrap">{product.sizeGuide?.trim() || 'Measure around your waist where the waistband sits. Keep the tape level and snug. Sizing can vary by brand.'}</p>
+            {product.sizeGuide?.trim() ? <p className="max-h-48 overflow-y-auto whitespace-pre-wrap">{product.sizeGuide.trim()}</p> : <WaistSizeChart />}
             <Link className="mt-2 inline-block underline underline-offset-4" to={`/size-guide?product=${encodeURIComponent(product.slug)}`}>Full size guide</Link>
           </div>
         </details>}>
@@ -176,7 +211,7 @@ function ProductContent({ product, initialColor }: { product: Product; initialCo
           <a className={`${underlinedLink} w-fit text-sm font-semibold`} href={`mailto:shop@comfortskinbd.com?subject=${encodeURIComponent(`Availability for ${product.name}`)}`}>Contact Comfort Skin</a>
         </div>}
         {!product.preview && <p className="text-[.91rem] text-[#494949] [&_svg]:inline [&_svg]:align-[-.15em]" role="status">
-          {chosen ? chosen.availability > 0 ? <><PackageCheck size={17} aria-hidden="true" /> In stock</> : 'This variant is out of stock.' : sizes.length > 0 ? 'Select a size to see availability.' : 'This style is currently unavailable.'}
+          {availability !== undefined ? availability > 0 ? <><PackageCheck size={17} aria-hidden="true" /> In stock</> : 'This variant is out of stock.' : sizes.length > 0 ? 'Select a size to see availability.' : 'This style is currently unavailable.'}
         </p>}
         {sizes.length > 0 && <div className="grid gap-2">
           <span className="text-sm font-semibold" id="product-quantity">Quantity</span>
@@ -186,7 +221,7 @@ function ProductContent({ product, initialColor }: { product: Product; initialCo
               <output className="min-w-8 text-center text-sm tabular-nums">{orderQuantity}</output>
               <button className="grid size-11 place-items-center disabled:text-neutral-400" aria-label="Increase quantity" type="button" disabled={orderQuantity >= quantityLimit} onClick={() => setQuantity(orderQuantity + 1)}><Plus size={16} /></button>
             </div>
-            <button className={`${buttonPrimary} min-w-0`} type="button" onClick={addSelection} disabled={!chosen || chosen.availability < 1}>{chosen && chosen.availability < 1 ? 'Out of stock' : 'Add to bag'}</button>
+            <button className={`${buttonPrimary} min-w-0`} type="button" onClick={addSelection} disabled={!availability}>{availability === 0 ? 'Out of stock' : 'Add to bag'}</button>
           </div>
         </div>}
         {message && <p role="status" className={notice}>{message} <Link className="underline underline-offset-[.2em]" to="/cart">View bag</Link></p>}
@@ -221,7 +256,6 @@ export function SizeGuide() {
   const slug = search.get('product');
   const result = useResource<Product>(slug ? `/products/${encodeURIComponent(slug)}` : undefined);
   const product = result.data;
-  const demoChart = import.meta.env.DEV && product?.demo;
   const guidance = product?.sizeGuide?.trim();
   return <Page title="Size guide" summary={product?.name}>
     <div className={copy}>
@@ -234,22 +268,7 @@ export function SizeGuide() {
         <p>Compare your measurement with the size guide on the product page. Sizing may vary by brand and style.</p>
       </>}
       {guidance && <p className="whitespace-pre-wrap">{guidance}</p>}
-      {product && !demoChart && !guidance && <p>For help choosing a size for this style, email <a className="underline underline-offset-4" href="mailto:shop@comfortskinbd.com">shop@comfortskinbd.com</a>.</p>}
-      {demoChart && <>
-        <div className="overflow-auto">
-        <table className="w-full border-collapse text-left [&_td]:leading-[1.4] [&_th]:text-[.9rem] [&_th]:text-[#3b3b3b] [&_:is(th,td)]:border-b [&_:is(th,td)]:border-[#d9d9d9] [&_:is(th,td)]:px-3 [&_:is(th,td)]:py-[.8rem] [&_:is(th,td)]:align-top">
-          <caption className="sr-only">Demo men’s underwear waist measurements</caption>
-          <thead><tr><th scope="col">Size</th><th scope="col">Waist in cm</th><th scope="col">Waist in inches</th></tr></thead>
-          <tbody>
-            <tr><th scope="row">S</th><td>71–76</td><td>28–30</td></tr>
-            <tr><th scope="row">M</th><td>81–86</td><td>32–34</td></tr>
-            <tr><th scope="row">L</th><td>91–97</td><td>36–38</td></tr>
-            <tr><th scope="row">XL</th><td>102–107</td><td>40–42</td></tr>
-          </tbody>
-        </table>
-        </div>
-        <p>Demo catalog measurements.</p>
-      </>}
+      {(!slug || product) && !guidance && <WaistSizeChart />}
       <div><Link className={buttonPrimary} to={product ? `/products/${encodeURIComponent(product.slug)}` : '/shop'}>
         {product ? 'Back to product' : 'Shop underwear'}
       </Link></div>

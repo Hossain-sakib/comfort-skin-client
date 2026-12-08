@@ -200,6 +200,8 @@ function ResourcePage({ resource, role }: { resource: Resource; role: Role }) {
   const [preview, setPreview] = useState<Row>();
   const [version, setVersion] = useState(0);
   const [search, setSearch] = useState('');
+  const [checked, setChecked] = useState<string[]>([]);
+  const [bulkBusy, setBulkBusy] = useState(false);
   const [status, setStatus] = useState('');
   const [failure, setFailure] = useState('');
   const actionPanel = useRef<HTMLDivElement>(null);
@@ -221,6 +223,37 @@ function ResourcePage({ resource, role }: { resource: Resource; role: Role }) {
   const query = search.trim().toLowerCase();
   const matching = (rows ?? []).filter(row => (!productFilter || string(row.productId) === productFilter) &&
     (!query || Object.values(row).some(value => string(value).toLowerCase().includes(query))));
+  const canBulkEdit = Boolean(editable && (resource === resources.products || resource === resources.variants) && ['admin', 'inventory'].includes(role));
+  const visibleSelection = matching.filter((row) => checked.includes(rowId(row)));
+  const allVisibleChecked = matching.length > 0 && visibleSelection.length === matching.length;
+
+  function toggleRow(row: Row) {
+    const key = rowId(row);
+    setChecked((current) => current.includes(key) ? current.filter((id) => id !== key) : [...current, key]);
+  }
+
+  async function setBulkActive(active: boolean) {
+    setBulkBusy(true);
+    setFailure('');
+    let updated = 0;
+    const failed: string[] = [];
+    let reason = '';
+    for (const row of visibleSelection) {
+      try {
+        await saveTo(resource.path + '/' + rowId(row), 'PATCH', { active }, crypto.randomUUID());
+        updated += 1;
+      } catch (error) {
+        failed.push(rowId(row));
+        reason ||= error instanceof Error ? error.message : 'Unable to update the selected records.';
+      }
+    }
+    setChecked(failed);
+    setStatus(`${updated} ${updated === 1 ? 'record' : 'records'} ${active ? 'activated' : 'marked inactive'}.`);
+    if (failed.length) setFailure(`${failed.length} could not be updated. ${reason}`);
+    setVersion(value => value + 1);
+    setBulkBusy(false);
+  }
+
   const selectedId = selected ? rowId(selected) : undefined;
 
   useEffect(() => {
@@ -319,8 +352,20 @@ function ResourcePage({ resource, role }: { resource: Resource; role: Role }) {
         {productFilter && <AdminButton size="small" onClick={() => setParams({})}>Show all variants</AdminButton>}
         <span role="status">{loading ? 'Loading…' : `${matching.length} ${matching.length === 1 ? 'record' : 'records'}`}</span>
       </div>
+      {canBulkEdit && matching.length > 0 && <div className="flex flex-wrap items-center gap-3 border-t border-neutral-200 px-4 py-2">
+        <label className="inline-flex min-h-10 cursor-pointer items-center gap-2 text-sm">
+          <input type="checkbox" className="size-4 accent-black" checked={allVisibleChecked} disabled={bulkBusy}
+            onChange={() => setChecked(allVisibleChecked ? [] : matching.map(rowId))} />
+          Select all visible
+        </label>
+        {visibleSelection.length > 0 && <>
+          <span className="text-sm font-semibold" role="status">{visibleSelection.length} selected</span>
+          <AdminButton size="small" disabled={bulkBusy} onClick={() => void setBulkActive(true)}>Activate</AdminButton>
+          <AdminButton size="small" disabled={bulkBusy} onClick={() => void setBulkActive(false)}>Mark inactive</AdminButton>
+        </>}
+      </div>}
       {loading ? <p className="p-4" role="status">Loading records…</p> : matching.length === 0 ? <p className="p-4">No records found.</p> :
-        <Table rows={matching} columns={columns} onOpen={open} onEdit={inProductSection && editable ? edit : undefined} />}
+        <Table rows={matching} columns={columns} selection={canBulkEdit ? { checked, toggle: toggleRow, disabled: bulkBusy } : undefined} onOpen={open} onEdit={inProductSection && editable ? edit : undefined} />}
     </AdminPanel>
   </>;
 }
@@ -332,8 +377,11 @@ function TableValue({ name, row }: { name: string; row: Row }) {
     : <>{value}</>;
 }
 
-function Table({ rows, columns, onOpen, onEdit }: { rows: Row[]; columns: string[]; onOpen?: (row: Row) => void; onEdit?: (row: Row) => void }) {
+function Table({ rows, columns, onOpen, onEdit, selection }: { rows: Row[]; columns: string[]; selection?: { checked: string[]; toggle: (row: Row) => void; disabled: boolean }; onOpen?: (row: Row) => void; onEdit?: (row: Row) => void }) {
   const cellClass = 'border-t border-[#eaeaea] px-4 py-3 align-middle wrap-anywhere';
+  const checkbox = (row: Row) => selection && <input type="checkbox" className="size-4 accent-black"
+    aria-label={`Select ${string(row.name ?? row.sku) || rowId(row)}`} checked={selection.checked.includes(rowId(row))}
+    disabled={selection.disabled} onChange={() => selection.toggle(row)} />;
   const headings = onOpen || onEdit ? [...columns, 'Actions'] : columns;
   const [title, ...details] = columns;
   const actions = (row: Row) => <div className={actionGroup}>
@@ -343,10 +391,11 @@ function Table({ rows, columns, onOpen, onEdit }: { rows: Row[]; columns: string
   return <>
     <div className="hidden overflow-x-auto focus-visible:outline-2 focus-visible:outline-offset-[-2px] min-[761px]:block" tabIndex={0}>
       <table className="w-full border-collapse text-left text-sm">
-        <thead className="bg-[#f3f3f3]"><tr>{headings.map(key =>
+        <thead className="bg-[#f3f3f3]"><tr>{selection && <th scope="col" className={cellClass}>Select</th>}{headings.map(key =>
           <th key={key} className={`${cellClass} text-xs font-semibold text-neutral-700`} scope="col">{label(key)}</th>,
         )}</tr></thead>
         <tbody>{rows.map((row, index) => <tr className="hover:bg-[#fbfbfb]" key={rowId(row) + ':' + index}>
+          {selection && <td className={cellClass}>{checkbox(row)}</td>}
           {columns.map(key => <td className={`${cellClass} ${key === title ? 'min-w-[11rem] font-semibold' : ''}`} key={key}><TableValue name={key} row={row} /></td>)}
           {(onOpen || onEdit) && <td className={`${cellClass} min-w-28`}>{actions(row)}</td>}
         </tr>)}</tbody>
@@ -354,7 +403,7 @@ function Table({ rows, columns, onOpen, onEdit }: { rows: Row[]; columns: string
     </div>
     <ul className="divide-y divide-[#e3e3e3] border-t border-[#e3e3e3] min-[761px]:hidden">
       {rows.map((row, index) => <li className="grid gap-3 p-4 text-sm" key={rowId(row) + ':' + index}>
-        <p className="font-semibold wrap-anywhere"><TableValue name={title} row={row} /></p>
+        <div className="flex items-center gap-2">{checkbox(row)}<p className="font-semibold wrap-anywhere"><TableValue name={title} row={row} /></p></div>
         {details.length > 0 && <dl className="grid min-w-0 grid-cols-2 gap-x-3 gap-y-2">
           {details.map(key => <div className="min-w-0" key={key}>
             <dt className="text-xs text-neutral-600">{label(key)}</dt>

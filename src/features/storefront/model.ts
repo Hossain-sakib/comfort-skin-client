@@ -59,6 +59,7 @@ export interface CartItem {
   price: number;
   quantity: number;
   availability?: number;
+  components?: { variantId: EntityId; quantity: number; color: string }[];
 }
 
 interface CartState {
@@ -80,6 +81,10 @@ export function useCart() {
   const cart = useContext(CartContext);
   if (!cart) throw new Error('The shopping bag is unavailable.');
   return cart;
+}
+
+export function canOpenOwnerDashboard(user: User | null | undefined) {
+  return user?.role === 'admin' && user.email?.toLowerCase() === 'shop@comfortskinbd.com';
 }
 
 export function useAccount() {
