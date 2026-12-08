@@ -1,16 +1,15 @@
-import { useId, useState, type ReactNode } from 'react';
+import { useState, type ReactNode } from 'react';
 import { Link, NavLink, useParams, useSearchParams } from 'react-router-dom';
 import { Minus, PackageCheck, Plus } from 'lucide-react';
 import { money } from '../../lib/api';
 import { BannerCarousel, packBanner, shopBanners, wholesaleBanner } from '../storefront/BannerCarousel';
 import { Failure, Page } from '../../components/Page';
 import { imageAt, itemPrice, productPacks, useCart, useResource, type Banner, type Collection, type Product } from '../storefront/model';
-import { blank, buttonPrimary, contentWidth, copy, field, fieldControl, kicker, notice, pageSection, underlinedLink } from '../storefront/styles';
+import { blank, buttonPrimary, contentWidth, copy, kicker, notice, pageSection, underlinedLink } from '../storefront/styles';
 import { collectionMatches, inCollection } from './collections';
 import { CatalogControls } from './CatalogControls';
 import { ProductGrid } from './ProductGrid';
 import { ProductGallery } from './ProductGallery';
-import { SelectControl } from '../../components/SelectControl';
 
 const option = 'inline-flex min-h-11 min-w-11 max-w-full items-center justify-center gap-2 rounded-md border border-[#979797] bg-white px-3 py-2 text-left text-sm leading-snug wrap-anywhere text-[#141414] motion-safe:transition-colors aria-pressed:border-[#111] aria-pressed:bg-[#111] aria-pressed:text-white';
 
@@ -73,9 +72,22 @@ function ProductDetails({ title, children }: { title: string; children: ReactNod
   </details>;
 }
 
+function swatch(value: string) {
+  const name = value.toLowerCase();
+  if (name.includes('check')) return 'bg-[repeating-conic-gradient(#202020_0%_25%,#fff_0%_50%)] bg-size-[8px_8px]';
+  if (name.includes('camo')) return 'bg-[radial-gradient(ellipse_at_25%_30%,#252b20_22%,transparent_24%),radial-gradient(ellipse_at_74%_74%,#777b4d_25%,#414832_27%)]';
+  const shades = [
+    ['burgundy','bg-[#622439]'], ['bright red','bg-[#bc172d]'], ['olive','bg-[#505637]'],
+    ['navy','bg-[#14213c]'], ['charcoal','bg-[#454549]'], ['heather gray','bg-[#aaa9a7]'],
+    ['light gray','bg-[#c4c3c2]'], ['beige','bg-[#d1b895]'], ['taupe','bg-[#a18a7e]'],
+    ['tan','bg-[#bd9a7f]'], ['brown','bg-[#49332d]'], ['lilac','bg-[#c0b7da]'],
+  ];
+  const body = name.split(' with ')[0];
+  return shades.find(([label]) => body.includes(label))?.[1] ?? 'bg-neutral-950';
+}
+
 function ProductContent({ product, initialColor }: { product: Product; initialColor: string | null }) {
   const { add } = useCart();
-  const colourId = useId();
   const variants = product.variants ?? [];
   const available = variants.find((variant) => variant.availability > 0) ?? variants[0];
   const [color, setColor] = useState(() => variants.find((variant) => variant.color === (initialColor ?? imageAt(product, 0)?.color))?.color ?? available?.color ?? '');
@@ -124,12 +136,13 @@ function ProductContent({ product, initialColor }: { product: Product; initialCo
         <h1 className="font-display text-[clamp(2rem,4.4vw,4.85rem)] leading-[.97] font-[710] tracking-[-.055em] text-balance wrap-anywhere">{product.name}</h1>
         {!product.preview && typeof price === 'number' && <p className="text-[1.22rem] font-[750] tabular-nums">{from ? 'From ' : ''}{money(price)}</p>}
         {product.description && <p className="max-w-[58ch] text-[#444]">{product.description}</p>}
-        {colors.length > 0 && <div className={field}>
-          <label htmlFor={colourId}>Colour</label>
-          <SelectControl id={colourId} className={fieldControl} value={color} onChange={(event) => chooseColor(event.currentTarget.value)}>
-            {colors.map((value) => <option key={value} value={value}>{value}</option>)}
-          </SelectControl>
-        </div>}
+        {colors.length > 0 && <ProductChoices title={`Colour · ${color}`}>
+          {colors.map((value) => <button type="button" key={value} aria-label={value} title={value} aria-pressed={color === value}
+            className="grid size-11 place-items-center rounded border border-neutral-300 bg-white hover:border-black aria-pressed:ring-2 aria-pressed:ring-black"
+            onClick={() => chooseColor(value)}>
+            <span className={`size-7 rounded-sm border border-black/20 ${swatch(value)}`} aria-hidden="true" />
+          </button>)}
+        </ProductChoices>}
         {packs.length > 0 && <ProductChoices title="Pack">
           {packs.map((value) => <button className={option} key={value} type="button" aria-pressed={pack === value} onClick={() => {
             setPack(value);

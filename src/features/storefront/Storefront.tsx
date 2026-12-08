@@ -1,11 +1,12 @@
 import { useEffect, useRef, useState } from 'react';
 import { Link, NavLink, Route, Routes, useLocation } from 'react-router-dom';
-import { House, Menu, Search, ShoppingBag, Store, UserRound, X } from 'lucide-react';
+import { House, Menu, ShoppingBag, Store, UserRound, X } from 'lucide-react';
 import { api, type User } from '../../lib/api';
 import { Brand } from '../../components/Brand';
 import { AccountContext, CartContext, bannerLink, loadCart, useCart, useResource, type Banner, type CartItem } from './model';
 import { CatalogPage, ProductPage, SizeGuide, StoreInfo } from '../catalog/Catalog';
 import { HomePage } from './HomePage';
+import { HeaderSearch } from "./HeaderSearch";
 import { Page } from '../../components/Page';
 import { AccountPage } from '../account/AccountPage';
 import { CartPage } from '../cart/CartPage';
@@ -67,7 +68,7 @@ function Header({ announcement }: { announcement?: Banner }) {
         </nav>
         <Link className="inline-flex items-center no-underline max-[880px]:justify-self-center" to="/" onClick={() => setMenu(false)}><Brand className="w-[153px] max-[880px]:w-[126px] max-[370px]:w-[104px]" /></Link>
         <nav className="flex items-center justify-end gap-4 max-[880px]:gap-2 max-[620px]:gap-0" aria-label="Shop tools">
-          <Link className={headerAction} to="/shop#shop-search" aria-label="Search products" onClick={() => setMenu(false)}><Search size={19} /><span className="max-[620px]:hidden">Search</span></Link>
+          <HeaderSearch />
           <Link className={`${headerAction} max-md:hidden`} to="/account" aria-label="Account" onClick={() => setMenu(false)}><UserRound size={19} /><span>Account</span></Link>
           <Link className={`${headerAction} max-md:hidden`} to="/cart" aria-label={`Bag, ${count} ${count === 1 ? 'item' : 'items'}`} onClick={() => setMenu(false)}>
             <ShoppingBag size={19} /><span className="-ml-[.15rem] tabular-nums">{count}</span>
