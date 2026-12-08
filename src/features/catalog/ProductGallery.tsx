@@ -36,20 +36,20 @@ export function ProductGallery({ product, color, pack, setColors }: { product: P
 
   const setPhotos = setColors.flatMap((slot) => photos.find((image) => image.color === slot) ?? []);
   const showSet = pack === 3 && currentKind === 'product' && setPhotos.length === 3;
-  const setPreview = showSet && <div role="img" aria-label={`Three selected pairs · ${setColors.join(' / ')}`} className="mx-auto grid aspect-square w-full max-w-[min(100%,75vh)] grid-cols-2 content-center px-4 sm:px-7">
+  const setPreview = showSet && <div role="img" aria-label={`Three selected pairs · ${setColors.join(' / ')}`} className="mx-auto grid aspect-square w-full max-w-[min(100%,75vh)] md:max-w-[min(100%,clamp(14rem,calc(100dvh-15rem),52rem))] grid-cols-2 content-center px-4 sm:px-7">
     {setPhotos.map((entry, pair) => <CatalogImage key={pair} image={{ ...entry, alt: '' }}
       className={pair === 2 ? 'col-span-2 mx-auto max-w-1/2 object-contain' : 'object-contain'} sizes="(max-width: 550px) 45vw, 260px" />)}
   </div>;
 
-  return <div className="grid w-full max-w-[520px] min-w-0 justify-self-center gap-3">
+  return <div className="grid w-full min-w-0 self-start gap-3 md:sticky md:top-24">
     {photos.length > 0 && boxes.length > 0 && <div className="flex gap-4 border-b border-neutral-200" role="group" aria-label="Gallery type">
       {([['product', pack === 3 && matchingPhotos.length ? 'Set preview' : 'Product photos'], ['packaging', 'Box photos']] as const).map(([value, label]) => <button
         key={value} type="button" aria-pressed={currentKind === value} onClick={() => chooseKind(value)}
         className="min-h-11 border-b-2 border-transparent px-1 text-sm font-semibold text-neutral-600 aria-pressed:border-black aria-pressed:text-black">{label}</button>)}
     </div>}
-    <div className="relative aspect-square overflow-hidden rounded-sm border border-neutral-200 bg-white">
-      <button type="button" className="block size-full cursor-zoom-in" aria-label="Enlarge photo" onClick={() => dialog.current?.showModal()}>
-        {setPreview || <CatalogImage key={photo.url} image={photo} sizes="(max-width: 550px) 94vw, 520px" className="size-full object-contain motion-safe:transition-opacity motion-safe:duration-300 motion-safe:starting:opacity-70" priority />}
+    <div className="relative aspect-square overflow-hidden rounded-sm border border-neutral-200 bg-white md:aspect-auto md:h-[clamp(14rem,calc(100dvh-15rem),52rem)]">
+      <button type="button" className="grid size-full cursor-zoom-in place-items-center" aria-label="Enlarge photo" onClick={() => dialog.current?.showModal()}>
+        {setPreview || <CatalogImage key={photo.url} image={photo} sizes="(max-width: 767px) 94vw, 52vw" className="size-full object-contain motion-safe:transition-opacity motion-safe:duration-300 motion-safe:starting:opacity-70" priority />}
         <span className={`absolute right-3 bottom-3 ${galleryButton}`} aria-hidden="true"><Maximize2 size={17} /></span>
       </button>
       {shown.length > 1 && <div className="pointer-events-none absolute inset-x-2 top-1/2 flex -translate-y-1/2 justify-between sm:inset-x-3">
