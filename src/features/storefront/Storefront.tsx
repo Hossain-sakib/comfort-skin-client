@@ -26,10 +26,10 @@ function ShopQuickAccess() {
     { title: 'Bag', route: '/cart', Icon: ShoppingBag },
     { title: 'Account', route: '/account', Icon: UserRound },
   ];
-  return <nav aria-label="Shop quick access" className="fixed inset-x-0 bottom-0 z-30 grid grid-cols-4 gap-0.5 border-t border-[#d9d1c4] bg-[#fcfaf7]/95 px-2 pt-1 pb-[calc(.25rem+env(safe-area-inset-bottom))] backdrop-blur-md md:hidden print:hidden">
+  return <nav aria-label="Shop quick access" className="fixed inset-x-0 bottom-0 z-30 grid grid-cols-4 gap-0.5 border-t border-[#d2d2d2] bg-[#fafafa]/95 px-2 pt-1 pb-[calc(.25rem+env(safe-area-inset-bottom))] backdrop-blur-md md:hidden print:hidden">
     {links.map(({ title, route, Icon }) => <NavLink key={route} to={route} end={route === '/'}
-      className="relative grid min-h-13 min-w-0 place-content-center justify-items-center gap-1 rounded-md text-[.69rem] leading-none text-[#514a42] no-underline motion-safe:transition-colors aria-[current=page]:bg-[#eee7dc] aria-[current=page]:font-bold aria-[current=page]:text-[#171717]">
-      <span className="relative"><Icon size={19} strokeWidth={1.65} aria-hidden="true" />{route === '/cart' && count > 0 && <span className="absolute -top-1 -right-2.5 min-w-4 rounded-sm bg-[#211d19] px-0.5 py-[2px] text-center text-[.59rem] text-white">{count}</span>}</span>
+      className="relative grid min-h-13 min-w-0 place-content-center justify-items-center gap-1 rounded-md text-[.69rem] leading-none text-[#4b4b4b] no-underline motion-safe:transition-colors aria-[current=page]:bg-[#e8e8e8] aria-[current=page]:font-bold aria-[current=page]:text-[#171717]">
+      <span className="relative"><Icon size={19} strokeWidth={1.65} aria-hidden="true" />{route === '/cart' && count > 0 && <span className="absolute -top-1 -right-2.5 min-w-4 rounded-sm bg-[#1e1e1e] px-0.5 py-[2px] text-center text-[.59rem] text-white">{count}</span>}</span>
       {title}
     </NavLink>)}
   </nav>;
@@ -52,7 +52,7 @@ function Header({ announcement }: { announcement?: Banner }) {
         ? <a className="underline underline-offset-3" href={bannerLink(announcement.destination, '/shop')}>{announcement.headline}</a>
         : 'Delivery across Bangladesh'}
     </div>
-    <header className="sticky top-0 z-30 border-b border-[#d8d3ca] bg-[#fcfaf7]/95 backdrop-blur-md" onKeyDown={(event) => {
+    <header className="sticky top-0 z-30 border-b border-[#d3d3d3] bg-[#fafafa]/95 backdrop-blur-md" onKeyDown={(event) => {
       if (event.key === 'Escape' && menu) {
         setMenu(false);
         menuButton.current?.focus();
@@ -74,7 +74,7 @@ function Header({ announcement }: { announcement?: Banner }) {
           </Link>
         </nav>
       </div>
-      <nav className={`${contentWidth} hidden border-t border-[#d8d3ca] pt-1 pb-[.6rem] ${menu ? 'max-[880px]:grid' : ''}`} id="shop-mobile-links" aria-label="Mobile navigation" key={navigation.pathname}>
+      <nav className={`${contentWidth} hidden border-t border-[#d3d3d3] pt-1 pb-[.6rem] ${menu ? 'max-[880px]:grid' : ''}`} id="shop-mobile-links" aria-label="Mobile navigation" key={navigation.pathname}>
         {links.map((link) => <NavLink className="flex min-h-[43px] items-center no-underline" key={link.to} to={link.to} onClick={() => setMenu(false)}>{link.name}</NavLink>)}
       </nav>
     </header>
@@ -118,13 +118,6 @@ export default function Storefront() {
   const location = useLocation();
   const campaigns = useResource<Banner[]>('/banners');
   const banners = Array.isArray(campaigns.data) ? campaigns.data : [];
-
-  useEffect(() => {
-    const root = document.documentElement;
-    const classes = ['motion-safe:snap-y', 'motion-safe:snap-proximity', 'motion-safe:scroll-smooth'];
-    root.classList.add(...classes);
-    return () => root.classList.remove(...classes);
-  }, []);
 
   useEffect(() => {
     const control = new AbortController();
@@ -171,7 +164,7 @@ export default function Storefront() {
 
   return <AccountContext.Provider value={{ user, setUser }}>
     <CartContext.Provider value={{ items, add, update, clear: () => setItems([]) }}>
-      <div className="bg-[#fcfaf7] pb-[calc(3.85rem+env(safe-area-inset-bottom))] text-[#141414] [font-synthesis:none] md:pb-0 [&_button:disabled]:cursor-default [&_button:disabled]:opacity-50 [&_button:enabled]:cursor-pointer">
+      <div className="bg-[#fafafa] pb-[calc(3.85rem+env(safe-area-inset-bottom))] text-[#141414] [font-synthesis:none] md:pb-0 [&_button:disabled]:cursor-default [&_button:disabled]:opacity-50 [&_button:enabled]:cursor-pointer">
         <a className="fixed -top-40 left-4 z-40 bg-white p-4 underline focus:top-4" href="#shop-main">Skip to content</a>
         <Header announcement={banners.find((banner) => banner.placement === 'announcement')} />
         <main id="shop-main" tabIndex={-1}>

@@ -43,3 +43,9 @@ npm run build
 - The generated campaign assets contain no marketing copy. Edit the headline, call to action, destination, schedule, and alt text in **Campaign banners**.
 - Each included image has a 480 px WebP counterpart. Product and campaign artwork use descriptive paths and image alt text.
 - Live payment providers are disabled in the API. The storefront supports cash on delivery and manual payment recorded by finance staff.
+
+## Catalog media
+
+The three grouped trunk listings use studio edits from the store's originals, colour-range photographs, and separate front views of the original boxes. The deployment manifest assigns the galleries. Staff can change the image, description, photo type, and optional colour match in Products.
+
+Brand artwork is sourced from the brands' own storefronts. [Jockey](https://static.jockeycdn.com/managedcontent/global/brand/logo/png/primary-1876-blue-1000.png) · [Tommy Hilfiger](https://usa.tommy.com/on/demandware.static/-/Sites-PVHTHUS-Library/default/dw4bd11dac/logo/Logo.svg) · [Calvin Klein](https://www.calvinklein.us/on/demandware.static/-/Sites-PVHCKUS-Library/default/dwa0e4bc21/logo/CK-logo-Dark.svg)

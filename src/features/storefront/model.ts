@@ -16,6 +16,8 @@ export interface Variant {
 export interface ProductImage {
   url: string;
   alt: string;
+  kind?: 'product' | 'packaging';
+  color?: string;
 }
 
 export interface Product {

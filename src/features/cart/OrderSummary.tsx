@@ -10,7 +10,7 @@ interface SummaryLine {
 }
 
 export function OrderSummary({ children }: { children: ReactNode }) {
-  return <aside className="grid min-w-0 gap-4 rounded-2xl border border-[#ded8ce] bg-[#f3f0eb] p-[clamp(1rem,3.4vw,1.5rem)]" aria-label="Order summary">
+  return <aside className="grid min-w-0 gap-4 rounded-2xl border border-[#d9d9d9] bg-[#f0f0f0] p-[clamp(1rem,3.4vw,1.5rem)]" aria-label="Order summary">
     <h2 className="font-display text-xl font-bold tracking-tight">Order summary</h2>
     {children}
   </aside>;

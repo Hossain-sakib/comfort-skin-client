@@ -102,6 +102,7 @@ function CheckoutForm({ settings, initialProof, onOrderPlaced }: {
     if (staff) return <p className="text-sm" role="alert">Sign out of your staff session to check out. <Link className="underline underline-offset-4" to="/account">Go to your account</Link></p>;
     if (verified) return <p className="flex items-center gap-2 text-sm font-semibold" role="status"><CheckCircle2 aria-hidden="true" size={18} />{method === 'email' ? 'Email verified' : 'Mobile number verified'}</p>;
     if (profileMismatch) return <p className="text-sm" role="status">Use your account {profile?.kind === 'phone' ? 'mobile number' : 'email address'} to verify checkout.</p>;
+    if (!providers.length) return <p className="text-sm" role="status">Online order verification is temporarily unavailable. <a className="underline underline-offset-4" href="mailto:shop@comfortskinbd.com">Contact Comfort Skin</a></p>;
     if (!providers.includes(method)) return <p className="text-sm" role="status">Verification codes are currently unavailable for this method.</p>;
     return <ContactCode key={method + ':' + normalizeContact(method, destination)} kind={method} contact={destination}
       purpose={user ? 'account' : 'checkout'} onVerified={result => {

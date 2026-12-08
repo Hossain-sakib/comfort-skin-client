@@ -1,5 +1,5 @@
 export const contentWidth = 'w-full px-[clamp(1rem,3.8vw,6rem)]';
-export const pageSection = `${contentWidth} min-h-[48vh] min-w-0 snap-start scroll-mt-20 py-[clamp(2rem,4.8vw,4.75rem)]`;
+export const pageSection = `${contentWidth} min-h-[48vh] min-w-0 scroll-mt-20 py-[clamp(2rem,4.8vw,4.75rem)]`;
 
 const buttonBase = 'inline-flex min-h-12 min-w-0 max-w-full items-center justify-center rounded-md border px-5 py-2.5 text-center text-sm leading-snug font-[670] wrap-anywhere no-underline motion-safe:transition-colors';
 
@@ -10,10 +10,10 @@ export const underlinedLink = 'inline-flex min-h-10 items-center underline under
 
 export const kicker = 'text-[.78rem] font-bold tracking-[.19em] uppercase';
 export const copy = 'grid max-w-[72ch] gap-4 leading-[1.6] [&_p+p]:mt-3';
-export const blank = 'space-y-3 rounded-2xl bg-[#f3f0eb] px-5 py-8';
-export const notice = 'rounded-xl border border-[#d9d4cb] bg-[#f7f4ef] px-4 py-3 leading-snug wrap-anywhere [&_svg]:inline [&_svg]:align-[-.15em]';
+export const blank = 'space-y-3 rounded-2xl bg-[#f0f0f0] px-5 py-8';
+export const notice = 'rounded-xl border border-[#d4d4d4] bg-[#f4f4f4] px-4 py-3 leading-snug wrap-anywhere [&_svg]:inline [&_svg]:align-[-.15em]';
 export const field = 'grid min-w-0 gap-[.35rem] text-[.92rem] font-[630] text-[#232323]';
-export const fieldControl = 'min-h-12 w-full min-w-0 max-w-full rounded-md border border-[#b7aea2] bg-white px-3 py-2.5 text-base leading-snug font-[450] text-[#141414] placeholder:text-[#726a61] focus-visible:border-[#262320] sm:text-sm';
+export const fieldControl = 'min-h-12 w-full min-w-0 max-w-full rounded-md border border-[#afafaf] bg-white px-3 py-2.5 text-base leading-snug font-[450] text-[#141414] placeholder:text-[#6b6b6b] focus-visible:border-[#232323] sm:text-sm';
 
 export const shoppingColumns = 'grid min-w-0 grid-cols-[minmax(0,1fr)] items-start gap-[clamp(1.2rem,5vw,5rem)] md:grid-cols-[minmax(0,1.4fr)_minmax(0,.9fr)]';
 export const stacked = 'grid gap-4';

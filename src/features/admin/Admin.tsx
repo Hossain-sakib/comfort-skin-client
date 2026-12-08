@@ -18,12 +18,12 @@ const label = (value: string) => ({
 const saveTo = (path: string, method: string, body: Row, key: string) => api<unknown>(path, {
   method, body: JSON.stringify(body), headers: { 'Idempotency-Key': key },
 });
-const authLayout = 'grid min-h-screen place-items-center bg-[#eee7dc] p-5 [--font-display:var(--font-sans)]';
+const authLayout = 'grid min-h-screen place-items-center bg-[#e8e8e8] p-5 [--font-display:var(--font-sans)]';
 const actionGroup = 'flex flex-wrap items-center gap-2';
 const workspaceNav = ({ isActive }: { isActive: boolean }) =>
   `flex min-h-11 items-center gap-2 rounded-xl px-3 py-2 text-sm no-underline hover:bg-white/12 focus-visible:outline-2 focus-visible:outline-offset-2 ${isActive ? 'bg-white/16 font-semibold text-white' : 'text-neutral-300'}`;
 const mobileNav = ({ isActive }: { isActive: boolean }) =>
-  `grid min-h-12 min-w-0 flex-1 place-content-center justify-items-center gap-1 rounded-md px-1 text-center text-xs no-underline ${isActive ? 'bg-[#eee7dc] font-semibold text-neutral-950' : 'text-neutral-700 hover:bg-neutral-100'}`;
+  `grid min-h-12 min-w-0 flex-1 place-content-center justify-items-center gap-1 rounded-md px-1 text-center text-xs no-underline ${isActive ? 'bg-[#e8e8e8] font-semibold text-neutral-950' : 'text-neutral-700 hover:bg-neutral-100'}`;
 const primaryResources = [
   { id: 'products', title: 'Products', Icon: Package },
   { id: 'orders', title: 'Orders', Icon: ClipboardList },
@@ -46,9 +46,9 @@ export default function Admin() {
   const visible = Object.entries(resources).filter(([, value]) => value.roles.includes(user.role));
   const headerActionClass = 'max-[760px]:size-11 max-[760px]:px-0';
 
-  return <div className="min-h-screen bg-[#f4f2ee] pb-[calc(3.6rem+env(safe-area-inset-bottom))] text-neutral-950 [--font-display:var(--font-sans)] min-[761px]:pb-0 print:bg-white">
+  return <div className="min-h-screen bg-[#f2f2f2] pb-[calc(3.6rem+env(safe-area-inset-bottom))] text-neutral-950 [--font-display:var(--font-sans)] min-[761px]:pb-0 print:bg-white">
     <a className="sr-only z-10 bg-white p-2 focus:not-sr-only focus:absolute focus:top-2 focus:left-2" href="#admin-content">Skip to workspace</a>
-    <header className="sticky top-0 z-30 flex min-h-[68px] items-center gap-2 border-b border-[#dedbd5] bg-white/95 px-3 py-2 backdrop-blur-md min-[761px]:justify-between min-[761px]:gap-4 min-[761px]:px-[clamp(1.125rem,3.1vw,3.375rem)] min-[761px]:py-3 print:hidden">
+    <header className="sticky top-0 z-30 flex min-h-[68px] items-center gap-2 border-b border-[#dbdbdb] bg-white/95 px-3 py-2 backdrop-blur-md min-[761px]:justify-between min-[761px]:gap-4 min-[761px]:px-[clamp(1.125rem,3.1vw,3.375rem)] min-[761px]:py-3 print:hidden">
       <AdminButton size="icon" className="min-[761px]:hidden" aria-label="Toggle workspace navigation" aria-expanded={menu} aria-controls="admin-navigation" onClick={() => setMenu(open => !open)}>
         {menu ? <X size={19} aria-hidden="true" /> : <Menu size={19} aria-hidden="true" />}
       </AdminButton>
@@ -61,7 +61,7 @@ export default function Admin() {
         }}><LogOut size={16} aria-hidden="true" /><span className="max-[760px]:sr-only">Sign out</span></AdminButton>
       </div>
     </header>
-    <nav className="fixed inset-x-0 bottom-0 z-30 flex gap-1 border-t border-[#ddd5c8] bg-white/95 px-2 pt-1 pb-[calc(.25rem+env(safe-area-inset-bottom))] backdrop-blur-md min-[761px]:hidden print:hidden" aria-label="Quick navigation">
+    <nav className="fixed inset-x-0 bottom-0 z-30 flex gap-1 border-t border-[#d6d6d6] bg-white/95 px-2 pt-1 pb-[calc(.25rem+env(safe-area-inset-bottom))] backdrop-blur-md min-[761px]:hidden print:hidden" aria-label="Quick navigation">
       <NavLink className={mobileNav} end to="/admin" onClick={() => setMenu(false)}><Layers3 size={18} aria-hidden="true" />Overview</NavLink>
       {primaryResources.filter(({ id }) => resources[id].roles.includes(user.role)).map(({ id, title, Icon }) =>
         <NavLink className={mobileNav} key={id} to={`/admin/${id}`} onClick={() => setMenu(false)}><Icon size={18} aria-hidden="true" />{title}</NavLink>)}
@@ -128,7 +128,7 @@ function SignIn({ notice, onSignIn }: { notice: string; onSignIn: (user: User) =
           <label htmlFor="staff-password">Password</label>
           <div className="relative">
             <input className={`${controlClass} pr-12`} id="staff-password" name="password" type={passwordVisible ? 'text' : 'password'} required autoComplete="current-password" />
-            <button className="absolute inset-y-1 right-1 grid w-10 place-items-center rounded-md hover:bg-[#f1ebe1]" type="button" aria-label={passwordVisible ? 'Hide password' : 'Show password'} onClick={() => setPasswordVisible(!passwordVisible)}>{passwordVisible ? <EyeOff size={17} /> : <Eye size={17} />}</button>
+            <button className="absolute inset-y-1 right-1 grid w-10 place-items-center rounded-md hover:bg-[#ececec]" type="button" aria-label={passwordVisible ? 'Hide password' : 'Show password'} onClick={() => setPasswordVisible(!passwordVisible)}>{passwordVisible ? <EyeOff size={17} /> : <Eye size={17} />}</button>
           </div>
         </div>
         {error && <AdminNotice error>{error}</AdminNotice>}
@@ -154,8 +154,8 @@ function Dashboard({ user }: { user: User }) {
   return <>
     <AdminPageHeading title="Overview" />
     {quickLinks.length > 0 && <div className="mb-5 grid gap-2 sm:grid-cols-3 sm:gap-3" aria-label="Quick actions">
-      {quickLinks.map(({ id, title, Icon }) => <Link to={`/admin/${id}`} key={id} className="group flex min-h-16 min-w-0 items-center gap-3 rounded-2xl border border-[#e3dfd8] bg-white px-4 py-3 text-sm font-semibold no-underline hover:border-neutral-400 focus-visible:outline-2 motion-safe:transition-colors">
-        <span className="grid size-9 shrink-0 place-items-center rounded-xl bg-[#efede8]" aria-hidden="true"><Icon size={18} /></span>
+      {quickLinks.map(({ id, title, Icon }) => <Link to={`/admin/${id}`} key={id} className="group flex min-h-16 min-w-0 items-center gap-3 rounded-2xl border border-[#dfdfdf] bg-white px-4 py-3 text-sm font-semibold no-underline hover:border-neutral-400 focus-visible:outline-2 motion-safe:transition-colors">
+        <span className="grid size-9 shrink-0 place-items-center rounded-xl bg-[#ededed]" aria-hidden="true"><Icon size={18} /></span>
         <span className="min-w-0 wrap-anywhere">Manage {title.toLowerCase()}</span><ArrowRight size={16} className="ml-auto shrink-0" aria-hidden="true" />
       </Link>)}
     </div>}
@@ -202,7 +202,6 @@ function ResourcePage({ resource, role }: { resource: Resource; role: Role }) {
   const [search, setSearch] = useState('');
   const [status, setStatus] = useState('');
   const [failure, setFailure] = useState('');
-  const [catalogAction, setCatalogAction] = useState<'import' | 'publish'>();
   const actionPanel = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
@@ -214,7 +213,7 @@ function ResourcePage({ resource, role }: { resource: Resource; role: Role }) {
   }, [resource.path, version]);
 
   const editable = resource.fields && (!resource.writers || resource.writers.includes(role));
-  const canImportDrafts = resource === resources.products && (role === 'admin' || role === 'inventory');
+  const canManageCatalog = resource === resources.products && (role === 'admin' || role === 'inventory');
   const inProductSection = resource === resources.products;
   const productFilter = resource === resources.variants ? params.get('product') : null;
   const loading = rows === undefined;
@@ -235,27 +234,6 @@ function ResourcePage({ resource, role }: { resource: Resource; role: Role }) {
     setPreview(undefined);
     setVersion(value => value + 1);
   };
-
-  async function updateCatalog(action: 'import' | 'publish') {
-    setCatalogAction(action);
-    setFailure('');
-    setStatus('');
-    try {
-      const route = action === 'publish' ? 'publish-catalog-preview' : 'import-photographed-drafts';
-      const { created, published } = await api<{ created: number; published?: number }>(`/admin/products/${route}`, { method: 'POST' });
-      if (created || published) {
-        setSearch('');
-        setVersion(value => value + 1);
-      }
-      setStatus(action === 'publish'
-        ? (published ? `${published} catalog previews are visible in the shop. Add photos and confirm sizes before offering them for sale.` : 'There are no new catalog previews to publish.')
-        : (created ? `${created} product ${created === 1 ? 'draft imported' : 'drafts imported'}. Confirm sizes and opening stock before publishing.` : 'All available product drafts are already in the catalog.'));
-    } catch (error) {
-      setFailure(error instanceof Error ? error.message : 'Unable to update the catalog.');
-    } finally {
-      setCatalogAction(undefined);
-    }
-  }
 
   function edit(row: Row) {
     setSelected(undefined);
@@ -288,20 +266,13 @@ function ResourcePage({ resource, role }: { resource: Resource; role: Role }) {
         {resource.path === '/admin/media' && <AssetUpload onUpload={() => refresh('Image uploaded.')} />}
       </div>
     </AdminPageHeading>
-    {canImportDrafts && <AdminPanel className="mb-5 bg-[#fdfcf9]">
-      <div className="grid items-center gap-4 lg:grid-cols-[minmax(0,1fr)_auto]">
+    {canManageCatalog && <AdminPanel className="mb-5">
+      <div className="flex flex-wrap items-center justify-between gap-3">
         <div>
-          <h2 className="font-display text-lg font-bold tracking-tight">Launch catalog</h2>
-          <p className="mt-1 max-w-[64ch] text-sm leading-relaxed text-neutral-600">Show the 26 identified styles with single and three-piece prices. Activate sizes and packs when they’re ready to sell.</p>
+          <h2 className="font-display text-lg font-bold tracking-tight">Manage the shop catalog</h2>
+          <p className="mt-1 text-sm text-neutral-700">Edit a product to manage its gallery. Open its variants to update colours, sizes, packs, and prices.</p>
         </div>
-        <div className={actionGroup}>
-          <AdminButton tone="primary" disabled={Boolean(catalogAction || editor)} onClick={() => void updateCatalog('publish')}>
-            {catalogAction === 'publish' ? 'Publishing…' : 'Publish catalog previews'}
-          </AdminButton>
-          <AdminButton disabled={Boolean(catalogAction || editor)} onClick={() => void updateCatalog('import')}>
-            {catalogAction === 'import' ? 'Importing drafts…' : 'Import photographed styles'}
-          </AdminButton>
-        </div>
+        <Link className={adminActionClass()} to="/shop">View storefront <ArrowRight size={16} /></Link>
       </div>
     </AdminPanel>}
     {status && <AdminNotice>{status}</AdminNotice>}
@@ -357,12 +328,12 @@ function ResourcePage({ resource, role }: { resource: Resource; role: Role }) {
 function TableValue({ name, row }: { name: string; row: Row }) {
   const value = display(name, row[name]);
   return /status/i.test(name) && row[name]
-    ? <span className={`inline-block rounded-full border border-[#dfdbd4] px-2.5 py-1 text-xs font-semibold ${['Published', 'Preview'].includes(value) ? 'bg-[#e9e6df]' : 'bg-white'}`}>{value}</span>
+    ? <span className={`inline-block rounded-full border border-[#dbdbdb] px-2.5 py-1 text-xs font-semibold ${['Published', 'Preview'].includes(value) ? 'bg-[#e6e6e6]' : 'bg-white'}`}>{value}</span>
     : <>{value}</>;
 }
 
 function Table({ rows, columns, onOpen, onEdit }: { rows: Row[]; columns: string[]; onOpen?: (row: Row) => void; onEdit?: (row: Row) => void }) {
-  const cellClass = 'border-t border-[#eeeae4] px-4 py-3 align-middle wrap-anywhere';
+  const cellClass = 'border-t border-[#eaeaea] px-4 py-3 align-middle wrap-anywhere';
   const headings = onOpen || onEdit ? [...columns, 'Actions'] : columns;
   const [title, ...details] = columns;
   const actions = (row: Row) => <div className={actionGroup}>
@@ -372,16 +343,16 @@ function Table({ rows, columns, onOpen, onEdit }: { rows: Row[]; columns: string
   return <>
     <div className="hidden overflow-x-auto focus-visible:outline-2 focus-visible:outline-offset-[-2px] min-[761px]:block" tabIndex={0}>
       <table className="w-full border-collapse text-left text-sm">
-        <thead className="bg-[#f5f3ef]"><tr>{headings.map(key =>
+        <thead className="bg-[#f3f3f3]"><tr>{headings.map(key =>
           <th key={key} className={`${cellClass} text-xs font-semibold text-neutral-700`} scope="col">{label(key)}</th>,
         )}</tr></thead>
-        <tbody>{rows.map((row, index) => <tr className="hover:bg-[#fcfbf8]" key={rowId(row) + ':' + index}>
+        <tbody>{rows.map((row, index) => <tr className="hover:bg-[#fbfbfb]" key={rowId(row) + ':' + index}>
           {columns.map(key => <td className={`${cellClass} ${key === title ? 'min-w-[11rem] font-semibold' : ''}`} key={key}><TableValue name={key} row={row} /></td>)}
           {(onOpen || onEdit) && <td className={`${cellClass} min-w-28`}>{actions(row)}</td>}
         </tr>)}</tbody>
       </table>
     </div>
-    <ul className="divide-y divide-[#e7e3dd] border-t border-[#e7e3dd] min-[761px]:hidden">
+    <ul className="divide-y divide-[#e3e3e3] border-t border-[#e3e3e3] min-[761px]:hidden">
       {rows.map((row, index) => <li className="grid gap-3 p-4 text-sm" key={rowId(row) + ':' + index}>
         <p className="font-semibold wrap-anywhere"><TableValue name={title} row={row} /></p>
         {details.length > 0 && <dl className="grid min-w-0 grid-cols-2 gap-x-3 gap-y-2">

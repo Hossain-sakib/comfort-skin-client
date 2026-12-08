@@ -2,7 +2,7 @@ import type { ComponentPropsWithoutRef, ReactNode } from 'react';
 
 const focusRing = 'focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-neutral-950';
 
-export const controlClass = `block min-h-12 w-full min-w-0 max-w-full rounded-md border border-[#b7aea2] bg-white px-3 py-2.5 text-base font-normal text-neutral-950 sm:text-sm ${focusRing}`;
+export const controlClass = `block min-h-12 w-full min-w-0 max-w-full rounded-md border border-[#afafaf] bg-white px-3 py-2.5 text-base font-normal text-neutral-950 sm:text-sm ${focusRing}`;
 export const fieldLabelClass = 'grid gap-1 text-sm font-semibold';
 export const formGridClass = 'grid grid-cols-[repeat(auto-fit,minmax(min(100%,13.75rem),1fr))] items-end gap-3';
 
@@ -30,7 +30,7 @@ type PanelProps = ComponentPropsWithoutRef<'section'> & { flush?: boolean };
 
 export function AdminPanel({ flush = false, className = '', ...props }: PanelProps) {
   const inset = flush ? 'overflow-hidden' : 'p-4 min-[761px]:p-5';
-  return <section className={`min-w-0 rounded-2xl border border-[#e3dfd8] bg-white shadow-[0_1px_2px_#1a191808] ${inset} ${className}`} {...props} />;
+  return <section className={`min-w-0 rounded-2xl border border-[#dfdfdf] bg-white shadow-[0_1px_2px_#1a191808] ${inset} ${className}`} {...props} />;
 }
 
 export function AdminPanelHeading({ children, close, id }: { children: ReactNode; close: () => void; id?: string }) {

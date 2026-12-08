@@ -62,21 +62,21 @@ function FieldInput({ item, value, onValue }: { item: Field; value: unknown; onV
         {fields.map(child => <FieldInput key={child.key} item={child} value={row[child.key]} onValue={next => onValue(rows.map((current, i) => i === index ? { ...current, [child.key]: next } : current))} />)}
         <AdminButton size="icon" aria-label={`Remove entry ${index + 1}`} onClick={() => onValue(rows.filter((_, i) => i !== index))}><Trash2 size={17} aria-hidden="true" /></AdminButton>
       </div>)}
-      <AdminButton onClick={() => onValue([...rows, init(fields)])}><Plus size={15} aria-hidden="true" /> Add entry</AdminButton>
+      <AdminButton onClick={() => onValue([...rows, init(fields)])}><Plus size={15} aria-hidden="true" /> {item.key === 'images' ? 'Add gallery photo' : 'Add entry'}</AdminButton>
     </fieldset>;
   }
   const allowedValues = (Array.isArray(value) ? value : []).map(String);
   if (item.kind === 'many') return <div className={`min-w-0 ${fieldLabelClass}`}>
     <span id={id}>{item.label}</span>
-    <details className="group rounded-md border border-[#b7aea2] bg-white">
+    <details className="group rounded-md border border-[#afafaf] bg-white">
       <summary className="flex min-h-12 cursor-pointer list-none items-center justify-between gap-2 px-3 py-2.5 text-sm font-medium [&::-webkit-details-marker]:hidden" aria-describedby={id}>
         {allowedValues.length ? `${allowedValues.length} selected` : 'Choose options'}<ChevronDown className="shrink-0 motion-safe:transition-transform group-open:rotate-180" size={16} aria-hidden="true" />
       </summary>
-      <ul className="max-h-52 overflow-y-auto border-t border-[#e4ddd3] p-1" aria-labelledby={id}>
+      <ul className="max-h-52 overflow-y-auto border-t border-[#dedede] p-1" aria-labelledby={id}>
         {options.map((option) => {
           const key = rowId(option);
           const checked = allowedValues.includes(key);
-          return <li key={key}><label className="flex min-h-11 cursor-pointer items-center gap-2 rounded-md px-2 text-sm font-normal hover:bg-[#f2eee7]">
+          return <li key={key}><label className="flex min-h-11 cursor-pointer items-center gap-2 rounded-md px-2 text-sm font-normal hover:bg-[#eeeeee]">
             <input type="checkbox" className="size-4 shrink-0 accent-neutral-900" checked={checked} onChange={() => onValue((checked ? allowedValues.filter((id) => id !== key) : [...allowedValues, key]).map(Number))} />
             <span className="wrap-anywhere">{labelFor(option)}</span>
           </label></li>;
@@ -96,7 +96,7 @@ function FieldInput({ item, value, onValue }: { item: Field; value: unknown; onV
       : item.kind === 'select' ? <SelectControl className={controlClass} {...basic} onChange={onChange}><option value="">Select an option</option>{item.options?.map(option => <option value={option} key={option}>{titleCase(option)}</option>)}</SelectControl>
       : item.kind === 'lookup' ? <SelectControl className={controlClass} {...basic} onChange={onChange}><option value="">Select an option</option>{options.map(option => <option value={rowId(option)} key={rowId(option)}>{labelFor(option)}</option>)}</SelectControl>
       : item.kind === 'image' ? <>
-        {basic.value && <img className="max-h-40 w-full rounded-md bg-[#f3efe8] object-contain" src={basic.value} alt="" loading="lazy" />}
+        {basic.value && <img className="max-h-40 w-full rounded-md bg-[#efefef] object-contain" src={basic.value} alt="" loading="lazy" />}
         <input className={controlClass} {...basic} onChange={onChange} list={id + '-library'} placeholder="Choose an uploaded image" />
         <datalist id={id + '-library'}>{options.map(asset => <option key={rowId(asset)} value={string(asset.src)} label={string(asset.originalName)} />)}</datalist>
         <AssetUpload onUpload={onValue} />
