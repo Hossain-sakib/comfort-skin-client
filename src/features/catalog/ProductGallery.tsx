@@ -48,7 +48,7 @@ export function ProductGallery({ product, color, pack }: { product: Product; col
         <button type="button" className={`pointer-events-auto ${galleryButton}`} aria-label="Next photo" onClick={() => navigate(1)}><ChevronRight size={20} /></button>
       </div>}
     </div>
-    {gallery.length > 1 && <div className="flex gap-2 overflow-x-auto p-1" role="group" aria-label="Select a photo">
+    {gallery.length > 1 && <div className="flex gap-2 overflow-x-auto p-1 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden" role="group" aria-label="Select a photo">
       {gallery.map((entry) => <button key={entry.url} type="button" aria-pressed={entry.url === photo.url} aria-label={entry.alt}
         className="size-16 shrink-0 overflow-hidden rounded border border-neutral-300 bg-white aria-pressed:border-black aria-pressed:ring-1 aria-pressed:ring-black sm:size-20"
         onClick={() => setSelected(entry.url)}>
