@@ -128,7 +128,7 @@ const questions = [
 
 function ShoppingGuide() {
   return <>
-    <section className="snap-start scroll-mt-20 bg-[#191919] text-[#f2f2f2]" aria-labelledby="fit-title">
+    <section className="scroll-mt-20 bg-[#191919] text-[#f2f2f2]" aria-labelledby="fit-title">
       <div className="grid w-full md:grid-cols-2">
         <div className="relative order-2 min-h-[15rem] overflow-hidden bg-[#272727] md:order-1 md:min-h-[25rem]">
           <img className="absolute inset-0 size-full object-cover" src="/brand/comfort-skin-fabric.webp" srcSet="/brand/comfort-skin-fabric-small.webp 640w, /brand/comfort-skin-fabric.webp 1440w" sizes="(max-width: 767px) 100vw, 50vw" alt="" loading="lazy" />
