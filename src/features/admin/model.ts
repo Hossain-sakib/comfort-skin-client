@@ -30,6 +30,7 @@ export function display(key: string, value: unknown): string {
 export function init(fields: Field[], initial: Row = {}): Row {
   return Object.fromEntries(fields.map(item => {
     let value = initial[item.key] ?? item.defaultValue;
+    if (item.key === 'colors' && Array.isArray(value)) value = value.join('\n');
     if (item.kind === 'amount' && typeof value === 'number') value /= 100;
     if (item.kind === 'time' && typeof value === 'string' && Number.isFinite(Date.parse(value))) {
       value = new Date(Date.parse(value) + 6 * 60 * 60 * 1000).toISOString().slice(0, 16);
@@ -47,7 +48,8 @@ export function encode(fields: Field[], values: Row): Row {
       if (item.nullable) result[item.key] = null;
       continue;
     }
-    if (item.kind === 'amount') result[item.key] = Math.round(Number(value) * 100);
+    if (item.key === 'colors') result[item.key] = String(value).split(/\r?\n/).map(color => color.trim()).filter(Boolean);
+    else if (item.kind === 'amount') result[item.key] = Math.round(Number(value) * 100);
     else if (item.kind === 'number' || item.kind === 'lookup') result[item.key] = Number(value);
     else if (item.kind === 'time') result[item.key] = new Date(`${value}:00+06:00`).toISOString();
     else if (item.kind === 'array') result[item.key] = asRows(value).map(row => encode(item.fields ?? [], row));
