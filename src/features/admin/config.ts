@@ -56,7 +56,7 @@ export const resources: Record<string, Resource> = {
   locations: { title: 'Locations', group: 'Operations', path: '/admin/locations', columns: ['code','name','lowStockThreshold','active'], roles: i, fields: [
     required('code','Location code'),required('name','Location name'),field('lowStockThreshold','Low-stock threshold','number'),active,
   ] },
-  products: { title: 'Products', group: 'Catalog', path: '/admin/products', columns: ['name','slug','productType','featured','demo','active'], roles: catalog, fields: [
+  products: { title: 'Products', group: 'Catalog', path: '/admin/products', columns: ['name','storefrontStatus','featured'], roles: catalog, fields: [
     required('name','Name'),required('slug','URL slug'),lookup('categoryId','Category','categories'),many('collectionIds','Collections','collections'),
     field('productType','Product type'),field('description','Description','area'),field('fabric','Fabric'),field('care','Care','area'),field('sizeGuide','Size guide','area'),
     rows('images','Product gallery',[field('src','Image','image',{required:true}),required('alt','Alt text')],false),

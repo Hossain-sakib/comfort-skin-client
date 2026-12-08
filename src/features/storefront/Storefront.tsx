@@ -4,7 +4,8 @@ import { Menu, Search, ShoppingBag, UserRound, X } from 'lucide-react';
 import { api, type User } from '../../lib/api';
 import { Brand } from '../../components/Brand';
 import { AccountContext, CartContext, bannerLink, loadCart, useCart, useResource, type Banner, type CartItem } from './model';
-import { CatalogPage, HomePage, ProductPage, SizeGuide, StoreInfo } from '../catalog/Catalog';
+import { CatalogPage, ProductPage, SizeGuide, StoreInfo } from '../catalog/Catalog';
+import { HomePage } from './HomePage';
 import { Page } from '../../components/Page';
 import { AccountPage } from '../account/AccountPage';
 import { CartPage } from '../cart/CartPage';
@@ -33,7 +34,7 @@ function Header({ announcement }: { announcement?: Banner }) {
         ? <a className="underline underline-offset-3" href={bannerLink(announcement.destination, '/shop')}>{announcement.headline}</a>
         : 'Delivery across Bangladesh'}
     </div>
-    <header className="border-b border-[#d9d9d9] bg-white" onKeyDown={(event) => {
+    <header className="sticky top-0 z-30 border-b border-[#d8d3ca] bg-[#fcfaf7]/95 backdrop-blur-md" onKeyDown={(event) => {
       if (event.key === 'Escape' && menu) {
         setMenu(false);
         menuButton.current?.focus();
@@ -55,7 +56,7 @@ function Header({ announcement }: { announcement?: Banner }) {
           </Link>
         </nav>
       </div>
-      <nav className={`${contentWidth} hidden border-t border-[#d9d9d9] pt-1 pb-[.6rem] ${menu ? 'max-[880px]:grid' : ''}`} id="shop-mobile-links" aria-label="Mobile navigation" key={navigation.pathname}>
+      <nav className={`${contentWidth} hidden border-t border-[#d8d3ca] pt-1 pb-[.6rem] ${menu ? 'max-[880px]:grid' : ''}`} id="shop-mobile-links" aria-label="Mobile navigation" key={navigation.pathname}>
         {links.map((link) => <NavLink className="flex min-h-[43px] items-center no-underline" key={link.to} to={link.to} onClick={() => setMenu(false)}>{link.name}</NavLink>)}
       </nav>
     </header>
@@ -70,12 +71,13 @@ function FooterNavigation({ title, label, links }: { title: string; label: strin
 }
 
 function Footer() {
-  return <footer className="bg-[#111] py-[2.6rem] text-white">
+  return <footer className="bg-[#171717] py-[clamp(2.6rem,6vw,5rem)] text-white">
     <div className={contentWidth}>
       <div className="grid grid-cols-[1.7fr_1fr_1fr] gap-8 max-[620px]:grid-cols-2 max-[620px]:gap-[1.35rem]">
         <div className="max-[620px]:col-span-full">
           <Link className="inline-flex items-center no-underline" to="/"><Brand inverse className="w-[153px] max-[880px]:w-[126px]" /></Link>
-          <p className="mt-[.6rem] max-w-[35ch] leading-[1.55] text-[#d0d0d0]">Underwear for your everyday rotation.</p>
+          <p className="mt-3 max-w-[35ch] leading-[1.55] text-[#d0d0d0]">Men’s trunks in single pairs and boxes of three.</p>
+          <a className="mt-3 inline-flex min-h-11 items-center text-sm underline underline-offset-4" href="mailto:shop@comfortskinbd.com">shop@comfortskinbd.com</a>
         </div>
         <FooterNavigation title="Shop" label="Shop and account" links={[
           { to: '/shop', text: 'All underwear' }, { to: '/size-guide', text: 'Size guide' }, { to: '/wholesale', text: 'Wholesale' },
@@ -145,7 +147,7 @@ export default function Storefront() {
   return <AccountContext.Provider value={{ user, setUser }}>
     <CartContext.Provider value={{ items, add, update, clear: () => setItems([]) }}>
       <div className="bg-white text-[#141414] [&_button:disabled]:cursor-default [&_button:disabled]:opacity-50 [&_button:enabled]:cursor-pointer">
-        <a className="fixed -top-40 left-4 z-10 bg-white p-4 underline focus:top-4" href="#shop-main">Skip to content</a>
+        <a className="fixed -top-40 left-4 z-40 bg-white p-4 underline focus:top-4" href="#shop-main">Skip to content</a>
         <Header announcement={banners.find((banner) => banner.placement === 'announcement')} />
         <main id="shop-main" tabIndex={-1}>
           <Routes>

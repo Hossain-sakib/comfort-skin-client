@@ -37,7 +37,8 @@ npm run build
 ## Assets
 
 - `public/brand/` contains the original black and white SVG wordmarks and the CS monogram favicon.
-- The home hero uses published campaign artwork, a listed product photo, or responsive fabric artwork from `public/brand/`. The animation respects the visitor’s reduced motion setting.
+- The home hero uses published campaign artwork or responsive ribbon artwork from `public/brand/`. Collection cards, a product carousel, pack selectors and a fit guide support shopping. Motion respects the visitor’s reduced motion setting.
+- Catalog previews use pack prices from the API and display a contact action until their variants are activated. Uploaded item photos populate the galleries.
 - `public/media/` contains legacy demo artwork for local development. The generated models are fictional adults. Use real merchandise photos for customer listings and configure campaign photography explicitly in the CMS.
 - The generated campaign assets contain no marketing copy. Edit the headline, call to action, destination, schedule, and alt text in **Campaign banners**.
 - Each included image has a 480 px WebP counterpart. Product and campaign artwork use descriptive paths and image alt text.

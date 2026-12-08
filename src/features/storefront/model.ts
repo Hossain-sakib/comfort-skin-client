@@ -31,6 +31,9 @@ export interface Product {
   care?: string;
   sizeGuide?: string;
   demo?: boolean;
+  featured?: boolean;
+  preview?: boolean;
+  packOptions?: { pack: number; price: number }[];
   price?: number;
   variants?: Variant[];
 }
@@ -133,9 +136,14 @@ export function responsiveMedia(url: string): string | undefined {
   return `${url.replace('.webp', '-480.webp')} 480w, ${url} ${width}w`;
 }
 
-export function itemPrice(product: Product): number | undefined {
-  if (typeof product.price === 'number') return product.price;
-  const values = (product.variants ?? []).map((variant) => variant.price).filter(Number.isFinite);
+export function productPacks(product: Product) {
+  return product.preview ? product.packOptions ?? [] : product.variants ?? [];
+}
+
+export function itemPrice(product: Product, pack?: number): number | undefined {
+  if (pack === undefined && typeof product.price === 'number') return product.price;
+  const values = productPacks(product).filter((option) => pack === undefined || option.pack === pack)
+    .map((variant) => variant.price).filter(Number.isFinite);
   return values.length ? Math.min(...values) : undefined;
 }
 

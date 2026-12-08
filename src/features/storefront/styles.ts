@@ -1,7 +1,7 @@
 export const contentWidth = 'mx-auto w-full max-w-[1500px] px-[clamp(1rem,3.8vw,4.5rem)]';
-export const pageSection = `${contentWidth} min-h-[48vh] py-[clamp(1.9rem,4.6vw,4.5rem)]`;
+export const pageSection = `${contentWidth} min-h-[48vh] min-w-0 py-[clamp(2rem,4.8vw,4.75rem)]`;
 
-const buttonBase = 'inline-flex min-h-[47px] min-w-[110px] items-center justify-center border px-[1.1rem] py-[.7rem] text-center font-[670] no-underline';
+const buttonBase = 'inline-flex min-h-12 min-w-0 max-w-full items-center justify-center rounded-full border px-5 py-2.5 text-center text-sm leading-snug font-[670] wrap-anywhere no-underline motion-safe:transition-colors';
 
 export const buttonPrimary = `${buttonBase} border-[#111] bg-[#111] text-white hover:bg-[#333] disabled:hover:bg-[#111]`;
 export const buttonOutline = `${buttonBase} border-[#111] text-[#111] hover:bg-[#ebebeb] disabled:hover:bg-transparent`;
@@ -10,17 +10,17 @@ export const underlinedLink = 'inline-flex min-h-10 items-center underline under
 
 export const kicker = 'text-[.78rem] font-bold tracking-[.19em] uppercase';
 export const copy = 'grid max-w-[72ch] gap-4 leading-[1.6] [&_p+p]:mt-3';
-export const blank = 'space-y-3 bg-[#f6f6f6] px-5 py-8';
-export const notice = 'border border-[#d9d9d9] bg-[#f7f7f7] px-4 py-[.85rem] leading-[1.45] [&_svg]:inline [&_svg]:align-[-.15em]';
+export const blank = 'space-y-3 rounded-2xl bg-[#f3f0eb] px-5 py-8';
+export const notice = 'rounded-xl border border-[#d9d4cb] bg-[#f7f4ef] px-4 py-3 leading-snug wrap-anywhere [&_svg]:inline [&_svg]:align-[-.15em]';
 export const field = 'grid min-w-0 gap-[.35rem] text-[.92rem] font-[630] text-[#232323]';
-export const fieldControl = 'min-h-11 w-full border border-[#888] bg-white px-[.65rem] py-[.55rem] font-[450] text-[#141414]';
+export const fieldControl = 'min-h-11 w-full min-w-0 max-w-full rounded-xl border border-[#aaa299] bg-white px-3 py-2 text-base font-[450] text-[#141414] placeholder:text-[#726a61] focus-visible:border-[#262320] sm:text-sm';
 
-export const shoppingColumns = 'grid items-start gap-[clamp(1.2rem,5vw,5rem)] min-[621px]:grid-cols-[minmax(0,1.4fr)_minmax(240px,.85fr)]';
+export const shoppingColumns = 'grid min-w-0 grid-cols-[minmax(0,1fr)] items-start gap-[clamp(1.2rem,5vw,5rem)] md:grid-cols-[minmax(0,1.4fr)_minmax(0,.9fr)]';
 export const stacked = 'grid gap-4';
 export const narrowStack = `${stacked} max-w-[580px]`;
-export const outlinedPanel = `${stacked} border border-neutral-300 p-[1.2rem]`;
-export const inlineActions = 'flex flex-wrap items-center gap-3';
-export const fieldSet = 'grid m-0 min-w-0 gap-[.9rem] border border-neutral-300 p-[1.15rem]';
+export const outlinedPanel = `${stacked} min-w-0 rounded-2xl border border-neutral-300 p-[clamp(.9rem,3vw,1.25rem)]`;
+export const inlineActions = 'flex min-w-0 flex-wrap items-center gap-2.5';
+export const fieldSet = 'grid m-0 min-w-0 gap-[.9rem] rounded-2xl border border-neutral-300 p-[clamp(.8rem,3vw,1.2rem)]';
 export const fieldLegend = 'px-[.35rem] text-[1.05rem] font-[760]';
 export const optionalLabel = 'font-normal leading-[1.45] text-neutral-600';
 export const primarySubmit = `${buttonPrimary} disabled:cursor-not-allowed disabled:opacity-50`;

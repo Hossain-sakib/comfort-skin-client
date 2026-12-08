@@ -10,7 +10,7 @@ interface SummaryLine {
 }
 
 export function OrderSummary({ children }: { children: ReactNode }) {
-  return <aside className="grid min-w-0 gap-4 border border-neutral-200 bg-neutral-100 p-5" aria-label="Order summary">
+  return <aside className="grid min-w-0 gap-4 rounded-2xl border border-[#ded8ce] bg-[#f3f0eb] p-[clamp(1rem,3.4vw,1.5rem)]" aria-label="Order summary">
     <h2 className="font-display text-xl font-bold tracking-tight">Order summary</h2>
     {children}
   </aside>;
@@ -25,7 +25,7 @@ export function SummaryTotals({ subtotal, shipping, discount, total, lines }: {
 }) {
   return <dl className="grid gap-3 text-sm [&>div]:flex [&>div]:items-start [&>div]:justify-between [&>div]:gap-3 [&_dd]:text-right [&_dd]:whitespace-nowrap [&_dd]:tabular-nums">
     {lines?.map((line) => <div className="border-b border-neutral-200 pb-3" key={line.id}>
-      <dt className="min-w-0">
+      <dt className="min-w-0 wrap-anywhere">
         <span className="block font-semibold">{line.name}</span>
         <span className="block text-neutral-600">{line.detail}</span>
       </dt>
