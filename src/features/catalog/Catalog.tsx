@@ -95,9 +95,9 @@ function ProductContent({ product, initialColor }: { product: Product; initialCo
   const [pack, setPack] = useState(available?.pack ?? 1);
   const [quantity, setQuantity] = useState(1);
   const [message, setMessage] = useState('');
-  const colors = [...new Set(variants.map((variant) => variant.color))];
+  const colors = [...new Set(variants.filter((variant) => variant.pack === pack).map((variant) => variant.color))];
   const colorVariants = variants.filter((variant) => variant.color === color);
-  const packs = [...new Set(colorVariants.map((variant) => variant.pack))].sort((a,b) => a-b);
+  const packs = [...new Set(variants.map((variant) => variant.pack))].sort((a, b) => a - b);
   const sizes = [...new Set(colorVariants.filter((variant) => variant.pack === pack).map((variant) => variant.size))];
   const chosen = colorVariants.find((variant) => variant.size === size && variant.pack === pack);
   const packPrices = colorVariants.filter((variant) => variant.pack === pack).map((variant) => variant.price);
@@ -136,7 +136,20 @@ function ProductContent({ product, initialColor }: { product: Product; initialCo
         <h1 className="font-display text-[clamp(2rem,4.4vw,4.85rem)] leading-[.97] font-[710] tracking-[-.055em] text-balance wrap-anywhere">{product.name}</h1>
         {!product.preview && typeof price === 'number' && <p className="text-[1.22rem] font-[750] tabular-nums">{from ? 'From ' : ''}{money(price)}</p>}
         {product.description && <p className="max-w-[58ch] text-[#444]">{product.description}</p>}
-        {colors.length > 0 && <ProductChoices title={`Colour · ${color}`}>
+        {packs.length > 0 && <ProductChoices title="Pack">
+          {packs.map((value) => <button className={option} key={value} type="button" aria-pressed={pack === value} onClick={() => {
+            if (value === pack) return;
+            const choices = variants.filter((variant) => variant.pack === value);
+            const nextColor = choices.find((variant) => variant.color === color)?.color
+              ?? choices.find((variant) => variant.availability > 0)?.color ?? choices[0]?.color ?? '';
+            setPack(value);
+            setColor(nextColor);
+            setQuantity(1);
+            setMessage('');
+            if (!choices.some((variant) => variant.color === nextColor && variant.size === size)) setSize('');
+          }}>{value === 1 ? 'Single pair' : `${value}-piece box`}</button>)}
+        </ProductChoices>}
+        {colors.length > 0 && <ProductChoices title={pack === 3 ? `Colour set · ${color}` : `Colour · ${color}`}>
           {colors.map((value) => <button type="button" key={value} aria-label={value} title={value} aria-pressed={color === value}
             className="inline-flex min-h-11 max-w-full items-center gap-2 rounded border border-neutral-300 bg-white px-2.5 py-1.5 text-left text-xs font-semibold hover:border-black aria-pressed:border-black aria-pressed:bg-black aria-pressed:text-white"
             onClick={() => chooseColor(value)}>
@@ -144,15 +157,14 @@ function ProductContent({ product, initialColor }: { product: Product; initialCo
             <span>{value.replace(" with ", " · ").replace(/ Waistband$/, "")}</span>
           </button>)}
         </ProductChoices>}
-        {packs.length > 0 && <ProductChoices title="Pack">
-          {packs.map((value) => <button className={option} key={value} type="button" aria-pressed={pack === value} onClick={() => {
-            setPack(value);
-            setQuantity(1);
-            setMessage('');
-            if (!colorVariants.some((variant) => variant.pack === value && variant.size === size)) setSize('');
-          }}>{value === 1 ? 'Single pair' : `${value}-piece box`}</button>)}
-        </ProductChoices>}
-        {sizes.length > 0 && <ProductChoices title="Size" link={<Link className={underlinedLink} to={`/size-guide?product=${encodeURIComponent(product.slug)}`}>View size guide</Link>}>
+        {pack === 3 && colors.length > 0 && <p className="text-xs text-neutral-600">Each set contains three pairs in the selected colour.</p>}
+        {sizes.length > 0 && <ProductChoices title="Size" link={<details className="relative mt-1 w-fit max-w-full">
+          <summary className={`${underlinedLink} cursor-pointer text-sm`}>Size guide</summary>
+          <div className="absolute left-0 z-20 w-72 max-w-[calc(100vw-3rem)] rounded-md border border-neutral-300 bg-white p-3 text-sm leading-relaxed shadow-lg">
+            <p className="max-h-40 overflow-y-auto whitespace-pre-wrap">{product.sizeGuide?.trim() || 'Measure around your waist where the waistband sits. Keep the tape level and snug. Sizing can vary by brand.'}</p>
+            <Link className="mt-2 inline-block underline underline-offset-4" to={`/size-guide?product=${encodeURIComponent(product.slug)}`}>Full size guide</Link>
+          </div>
+        </details>}>
           {sizes.map((value) => <button className={option} key={value} type="button" aria-pressed={size === value} onClick={() => { setSize(value); setQuantity(1); setMessage(''); }}>{value}</button>)}
         </ProductChoices>}
         {product.preview && <div className="grid gap-2 rounded-2xl bg-[#f0f0f0] p-4">
