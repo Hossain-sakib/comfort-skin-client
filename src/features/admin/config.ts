@@ -3,7 +3,7 @@ import type { Role } from '../../lib/api';
 export interface Field {
   key: string;
   label: string;
-  kind?: 'number' | 'amount' | 'area' | 'check' | 'select' | 'lookup' | 'array' | 'many' | 'time' | 'image' | 'email' | 'password' | 'url';
+  kind?: 'number' | 'amount' | 'area' | 'check' | 'select' | 'lookup' | 'array' | 'many' | 'time' | 'image' | 'email' | 'password' | 'url' | 'color';
   required?: boolean;
   options?: readonly string[];
   resource?: string;
@@ -63,7 +63,7 @@ export const resources: Record<string, Resource> = {
     field('featured','Featured','check'),field('demo','Demo product','check'),field('active','Publish on storefront','check'),
   ] },
   variants: { title: 'Variants', group: 'Catalog', path: '/admin/variants', columns: ['sku','color','size','packSize','price','active'], roles: catalog, writers: i, fields: [
-    lookup('productId','Product','products'),required('sku','SKU'),required('color','Color'),required('size','Size'),field('packSize','Pack size','number',{defaultValue:1}),required('price','Price in BDT','amount'),active,
+    lookup('productId','Product','products'),required('sku','SKU'),required('color','Colour'),field('swatchBody','Body swatch','color',{nullable:true}),field('swatchBand','Waistband swatch','color',{nullable:true}),required('size','Size'),field('packSize','Pack size','number',{defaultValue:1}),required('price','Price in BDT','amount'),active,
   ] },
   categories: { title: 'Categories', group: 'Catalog', path: '/admin/categories', columns: ['name','slug','active'], roles: catalog, fields: named },
   collections: { title: 'Collections', group: 'Catalog', path: '/admin/collections', columns: ['name','slug','active'], roles: catalog, fields: named },

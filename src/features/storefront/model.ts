@@ -11,6 +11,8 @@ export interface Variant {
   pack: number;
   price: number;
   availability: number;
+  swatchBody?: string | null;
+  swatchBand?: string | null;
 }
 
 export interface ProductImage {

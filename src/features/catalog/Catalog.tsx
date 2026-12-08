@@ -87,11 +87,11 @@ function swatch(value: string) {
   return shades.find(([label]) => body.includes(label))?.[1] ?? 'bg-neutral-950';
 }
 
-function SwatchSample({ color, className }: { color: string; className: string }) {
+function SwatchSample({ color, className, bodyColor, bandColor }: { color: string; className: string; bodyColor?: string | null; bandColor?: string | null }) {
   const [body, detail] = color.toLowerCase().split(' with ');
   const band = detail?.includes('tonal') ? body : detail?.includes('outline') ? detail.split(' outline')[0] : detail;
-  return <span className={`relative block shrink-0 overflow-hidden rounded-sm border border-neutral-400 ${className} ${swatch(color)}`} aria-hidden="true">
-    {band && <span className={`absolute inset-x-0 top-0 h-1/3 border-b border-black/15 ${swatch(band)}`} />}
+  return <span className={`relative block shrink-0 overflow-hidden rounded-sm border border-neutral-400 ${className} ${bodyColor ? '' : swatch(color)}`} style={bodyColor ? { backgroundColor: bodyColor } : undefined} aria-hidden="true">
+    {(band || bandColor) && <span className={`absolute inset-x-0 top-0 h-1/3 border-b border-black/15 ${bandColor ? '' : swatch(band ?? color)}`} style={bandColor ? { backgroundColor: bandColor } : undefined} />}
   </span>;
 }
 
@@ -130,6 +130,10 @@ function ProductContent({ product, initialColor }: { product: Product; initialCo
   const from = !mixed && !chosen && new Set(packPrices).size > 1;
   const quantityLimit = Math.max(1, Math.min(99, availability ?? 1));
   const orderQuantity = Math.min(quantity, quantityLimit);
+  const swatchFor = (value: string) => {
+    const variant = variants.find((item) => item.color === value);
+    return { bodyColor: variant?.swatchBody, bandColor: variant?.swatchBand };
+  };
   const category = typeof product.category === 'string' ? product.category : product.category?.name;
 
   function chooseColor(next: string) {
@@ -183,14 +187,14 @@ function ProductContent({ product, initialColor }: { product: Product; initialCo
         {pack === 3 && <ProductChoices title="Choose colours for 3 pairs">
           {slots.map((value, index) => <button key={index} className={option} type="button" aria-pressed={index === activeSlot}
             onClick={() => setActiveSlot(index)}>
-            <SwatchSample color={value} className="size-4" />Pair {index + 1}
+            <SwatchSample color={value} {...swatchFor(value)} className="size-4" />Pair {index + 1}
           </button>)}
         </ProductChoices>}
         {colors.length > 0 && <ProductChoices title={pack === 3 ? `Colour for pair ${activeSlot + 1}` : 'Colour'}>
           {colors.map((value) => <button type="button" key={value} aria-label={value} title={value} aria-pressed={(pack === 3 ? slots[activeSlot] : color) === value}
             className="grid size-11 place-items-center rounded border border-neutral-300 bg-white hover:border-black aria-pressed:border-black aria-pressed:ring-1 aria-pressed:ring-black"
             onClick={() => chooseColor(value)}>
-            <SwatchSample color={value} className="size-6" />
+            <SwatchSample color={value} {...swatchFor(value)} className="size-6" />
           </button>)}
         </ProductChoices>}
         {sizes.length > 0 && <ProductChoices title="Size" link={<details className="relative mt-1 w-fit max-w-full">

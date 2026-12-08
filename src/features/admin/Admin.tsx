@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState, type FormEvent } from 'react';
-import { Link, Navigate, NavLink, Route, Routes, useParams, useSearchParams } from 'react-router-dom';
-import { ArrowDownToLine, ArrowRight, Boxes, ChartNoAxesCombined, ClipboardList, Eye, EyeOff, Layers3, LogOut, Menu, Package, Pencil, Plus, Search, Store, X } from 'lucide-react';
+import { Link, Navigate, NavLink, Route, Routes, useLocation, useParams, useSearchParams } from 'react-router-dom';
+import { ArrowDownToLine, ArrowRight, Boxes, ChevronDown, ChartNoAxesCombined, ClipboardList, Eye, EyeOff, Layers3, LogOut, Menu, Package, Pencil, Plus, Search, Store, X } from 'lucide-react';
 import { api, ApiError, type Role, type User } from '../../lib/api';
 import { Brand } from '../../components/Brand';
 import SalesAnalytics from './SalesAnalytics';
@@ -34,6 +34,7 @@ export default function Admin() {
   const [user, setUser] = useState<User | null>();
   const [failure, setFailure] = useState('');
   const [menu, setMenu] = useState(false);
+  const location = useLocation();
   useEffect(() => {
     api<{ user: User | null }>('/auth/me').then(result => setUser(result.user)).catch(error => {
       setUser(null);
@@ -76,10 +77,16 @@ export default function Admin() {
           <NavLink className={workspaceNav} to="/admin" end onClick={() => setMenu(false)}><Layers3 size={17} aria-hidden="true" />Overview</NavLink>
           {groups.map(group => {
             const entries = visible.filter(([, definition]) => definition.group === group);
-            return entries.length > 0 && <div className="mt-4" key={group}>
-              <h2 className="mb-1 px-3 text-xs font-semibold text-neutral-400">{group}</h2>
-              {entries.map(([key, definition]) => <NavLink className={workspaceNav} key={key} to={`/admin/${key}`} onClick={() => setMenu(false)}>{definition.title}</NavLink>)}
-            </div>;
+            const active = entries.some(([key]) => location.pathname === `/admin/${key}`);
+            return entries.length > 0 && <details className="group mt-2 rounded-md border border-white/10" key={group + (active ? '-active' : '')} open={active || group === 'Catalog' || undefined}>
+              <summary className="flex min-h-11 cursor-pointer list-none items-center justify-between gap-2 px-3 text-sm font-semibold hover:bg-white/10 [&::-webkit-details-marker]:hidden">
+                {group}<ChevronDown size={15} className="transition-transform group-open:rotate-180" aria-hidden="true" />
+              </summary>
+              <div className="grid gap-1 p-1">
+                {entries.map(([key, definition]) => <NavLink className={workspaceNav} key={key} to={`/admin/${key}`} onClick={() => setMenu(false)}>{definition.title}</NavLink>)}
+              </div>
+            </details>;
+
           })}
         </nav>
       </aside>
@@ -202,6 +209,7 @@ function ResourcePage({ resource, role }: { resource: Resource; role: Role }) {
   const [search, setSearch] = useState('');
   const [checked, setChecked] = useState<string[]>([]);
   const [bulkBusy, setBulkBusy] = useState(false);
+  const [bulkIds, setBulkIds] = useState<string[]>();
   const [status, setStatus] = useState('');
   const [failure, setFailure] = useState('');
   const actionPanel = useRef<HTMLDivElement>(null);
@@ -232,33 +240,33 @@ function ResourcePage({ resource, role }: { resource: Resource; role: Role }) {
     setChecked((current) => current.includes(key) ? current.filter((id) => id !== key) : [...current, key]);
   }
 
+  const bulkKeys = inProductSection ? ['categoryId', 'fabric', 'care', 'sizeGuide'] : ['color', 'size', 'packSize', 'price', 'swatchBody', 'swatchBand'];
+  const bulkFields = (resource.fields ?? []).filter((item) => bulkKeys.includes(item.key))
+    .map((item) => ({ ...item, required: false, nullable: false, defaultValue: undefined }));
+  async function applyBulk(ids: string[], changes: Row, key: string) {
+    if (Object.keys(changes).length === 0) throw new Error('Enter at least one change.');
+    const result = await saveTo(resource.path + '/bulk', 'PATCH', { ids, changes }, key) as { updated: number };
+    setChecked([]);
+    setBulkIds(undefined);
+    refresh(`${result.updated} ${result.updated === 1 ? 'record' : 'records'} updated.`);
+  }
   async function setBulkActive(active: boolean) {
     setBulkBusy(true);
     setFailure('');
-    let updated = 0;
-    const failed: string[] = [];
-    let reason = '';
-    for (const row of visibleSelection) {
-      try {
-        await saveTo(resource.path + '/' + rowId(row), 'PATCH', { active }, crypto.randomUUID());
-        updated += 1;
-      } catch (error) {
-        failed.push(rowId(row));
-        reason ||= error instanceof Error ? error.message : 'Unable to update the selected records.';
-      }
+    try {
+      await applyBulk(visibleSelection.map(rowId), { active }, crypto.randomUUID());
+    } catch (error) {
+      setFailure(error instanceof Error ? error.message : 'Unable to update the selection.');
+    } finally {
+      setBulkBusy(false);
     }
-    setChecked(failed);
-    setStatus(`${updated} ${updated === 1 ? 'record' : 'records'} ${active ? 'activated' : 'marked inactive'}.`);
-    if (failed.length) setFailure(`${failed.length} could not be updated. ${reason}`);
-    setVersion(value => value + 1);
-    setBulkBusy(false);
   }
 
   const selectedId = selected ? rowId(selected) : undefined;
 
   useEffect(() => {
-    if (editor || selectedId) actionPanel.current?.focus();
-  }, [editor, selectedId]);
+    if (editor || selectedId || bulkIds) actionPanel.current?.focus();
+  }, [editor, selectedId, bulkIds]);
   const refresh = (message: string) => {
     setFailure('');
     setStatus(message);
@@ -311,6 +319,9 @@ function ResourcePage({ resource, role }: { resource: Resource; role: Role }) {
     {status && <AdminNotice>{status}</AdminNotice>}
     {failure && <AdminNotice error>{failure}</AdminNotice>}
     <div ref={actionPanel} tabIndex={-1} className="scroll-mt-24 outline-none">
+    {bulkIds && <Editor title={`Bulk edit ${bulkIds.length} selected`} fields={bulkFields}
+      description="Fill in only the fields you want to change. Save to apply them to every selected row."
+      onClose={() => setBulkIds(undefined)} onSave={(data, key) => applyBulk(bulkIds, data, key)} />}
     {editor && <Editor key={editor.path + ':' + editor.title} title={editor.title} fields={editor.fields} initial={editor.initial} onClose={() => setEditor(undefined)} onSave={async (data, key) => {
       await saveTo(editor.path, editor.method ?? 'POST', data, key);
       refresh('Changes saved.');
@@ -360,8 +371,13 @@ function ResourcePage({ resource, role }: { resource: Resource; role: Role }) {
         </label>
         {visibleSelection.length > 0 && <>
           <span className="text-sm font-semibold" role="status">{visibleSelection.length} selected</span>
-          <AdminButton size="small" disabled={bulkBusy} onClick={() => void setBulkActive(true)}>Activate</AdminButton>
-          <AdminButton size="small" disabled={bulkBusy} onClick={() => void setBulkActive(false)}>Mark inactive</AdminButton>
+          <AdminButton size="small" tone="primary" disabled={bulkBusy || !!bulkIds} onClick={() => {
+            setEditor(undefined);
+            setSelected(undefined);
+            setBulkIds(visibleSelection.map(rowId));
+          }}>Bulk edit</AdminButton>
+          <AdminButton size="small" disabled={bulkBusy || !!bulkIds} onClick={() => void setBulkActive(true)}>Activate</AdminButton>
+          <AdminButton size="small" disabled={bulkBusy || !!bulkIds} onClick={() => void setBulkActive(false)}>Mark inactive</AdminButton>
         </>}
       </div>}
       {loading ? <p className="p-4" role="status">Loading records…</p> : matching.length === 0 ? <p className="p-4">No records found.</p> :

@@ -88,6 +88,15 @@ function FieldInput({ item, value, onValue }: { item: Field; value: unknown; onV
   </div>;
   const basic = { id, required: item.required, value: string(value) };
   const onChange = (event: { target: { value: string } }) => onValue(event.target.value);
+  if (item.kind === 'color') return <div className={fieldLabelClass}>
+    <label htmlFor={id}>{item.label}</label>
+    <div className="flex min-w-0 items-center gap-2">
+      <input id={id} type="color" className="h-11 w-12 shrink-0 cursor-pointer rounded border border-neutral-300 bg-white p-1"
+        value={/^#[0-9a-f]{6}$/i.test(basic.value) ? basic.value : '#171717'} onChange={onChange} />
+      <input className={controlClass} aria-label={item.label + ' hex'} placeholder="Automatic" value={basic.value} pattern="#[0-9a-fA-F]{6}" onChange={onChange} />
+      {item.nullable && basic.value && <AdminButton size="small" onClick={() => onValue('')}>Reset</AdminButton>}
+    </div>
+  </div>;
   const inputType = item.kind === 'time' ? 'datetime-local' : item.kind === 'number' || item.kind === 'amount' ? 'number' : item.kind === 'password' || item.kind === 'email' || item.kind === 'url' ? item.kind : 'text';
 
   return <div className={`min-w-0 ${fieldLabelClass} ${item.kind === 'area' ? 'col-span-full' : ''}`}>
@@ -105,10 +114,11 @@ function FieldInput({ item, value, onValue }: { item: Field; value: unknown; onV
   </div>;
 }
 
-export function Editor({ title, fields, initial, onSave, onClose }: {
+export function Editor({ title, fields, initial, onSave, onClose, description }: {
   title: string;
   fields: Field[];
   initial?: Row;
+  description?: string;
   onSave: (data: Row, key: string) => Promise<void>;
   onClose: () => void;
 }) {
@@ -141,6 +151,7 @@ export function Editor({ title, fields, initial, onSave, onClose }: {
 
   return <AdminPanel className="mb-4 print:hidden" aria-labelledby={heading}>
     <AdminPanelHeading id={heading} close={onClose}>{title}</AdminPanelHeading>
+    {description && <p className="mb-3 text-sm text-neutral-700">{description}</p>}
     <form onSubmit={submit}>
       <div className={`mb-4 ${formGridClass}`}>{fields.map(item =>
         <FieldInput key={item.key} item={item} value={values[item.key]} onValue={value => setValues(current => ({ ...current, [item.key]: value }))} />,
