@@ -1,6 +1,6 @@
 @import "tailwindcss";
 
 @theme {
-  --font-sans: "DM Sans Variable", Arial, sans-serif;
-  --font-display: "Instrument Serif", Georgia, serif;
+  --font-sans: "Montserrat Variable", Arial, sans-serif;
+  --font-display: "Montserrat Variable", Arial, sans-serif;
 }

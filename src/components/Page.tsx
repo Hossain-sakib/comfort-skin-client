@@ -12,7 +12,7 @@ export function Failure({ message, retry }: { message: string; retry?: () => voi
 export function Page({ title, children, summary }: { title: string; children: ReactNode; summary?: string }) {
   return <section className={pageSection}>
     <header className="mb-6">
-      <h1 className="font-display text-[clamp(3rem,7vw,7.3rem)] leading-[.93] tracking-[-.035em] text-balance wrap-anywhere">{title}</h1>
+      <h1 className="font-display text-[clamp(2.4rem,6vw,6rem)] leading-[.98] font-[730] tracking-[-.064em] text-balance wrap-anywhere">{title}</h1>
       {summary && <p className="mt-3 max-w-[65ch] leading-relaxed wrap-anywhere text-[#554f48]">{summary}</p>}
     </header>
     {children}

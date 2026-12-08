@@ -1,10 +1,9 @@
 import { useEffect, useId, useRef, useState, type ReactNode } from 'react';
-import { ArrowLeft, ArrowRight, Pause, Play } from 'lucide-react';
+import { Pause, Play } from 'lucide-react';
 import { CampaignBanner } from './CampaignBanner';
 import type { Banner } from './model';
-import { contentWidth } from './styles';
 
-const control = 'grid size-11 shrink-0 place-items-center rounded-md border border-[#d3c9bc] bg-[#fffdf8] text-[#211f1b] hover:bg-[#ebe3d8] motion-safe:transition-colors';
+const control = 'grid min-h-10 w-8 shrink-0 place-items-center rounded-sm text-[#211f1b] hover:bg-[#ebe3d8] focus-visible:outline-offset-[-3px] motion-safe:transition-colors';
 
 export function BannerCarousel({ slides, label, featured = false, renderSlide }: {
   slides: Banner[]; label: string; featured?: boolean; renderSlide?: (slide: Banner) => ReactNode;
@@ -73,13 +72,11 @@ export function BannerCarousel({ slides, label, featured = false, renderSlide }:
         {renderSlide ? renderSlide(slide) : <CampaignBanner banner={slide} />}
       </div>
     </div>
-    {count > 1 && <div className={`${featured ? `${contentWidth} md:absolute md:bottom-3 md:left-0 md:z-10 md:w-1/2 md:px-[clamp(1rem,5vw,6rem)]` : ''} flex min-h-14 flex-wrap items-center justify-between gap-2 py-2 text-sm text-[#554b40]`}>
-      <p className="tabular-nums">{index + 1} / {count}</p>
-      <div className="flex items-center gap-2">
-        {featured && motionAllowed && <button className={control} type="button" aria-label={paused ? 'Play banners' : 'Pause banners'} aria-controls={id} onClick={() => setPaused(!paused)}>{paused ? <Play size={17} /> : <Pause size={17} />}</button>}
-        <button className={control} type="button" aria-label="Previous banner" aria-controls={id} onClick={() => move(-1)}><ArrowLeft size={19} /></button>
-        <button className={control} type="button" aria-label="Next banner" aria-controls={id} onClick={() => move(1)}><ArrowRight size={19} /></button>
-      </div>
+    {count > 1 && <div role="group" aria-label="Banner navigation" className="absolute right-3 bottom-3 z-10 flex max-w-[calc(100%-1.5rem)] items-center overflow-x-auto rounded-md border border-white/65 bg-[#fffdf8]/95 shadow-sm backdrop-blur-sm">
+      {slides.map((item, itemIndex) => <button key={item.id} className={control} type="button" aria-label={`Show banner ${itemIndex + 1}`} aria-current={index === itemIndex ? 'true' : undefined} aria-controls={id} onClick={() => setPosition(itemIndex)}>
+        <span className={`size-2 rounded-full border border-[#302a23] motion-safe:transition-colors ${index === itemIndex ? 'bg-[#302a23]' : 'bg-transparent'}`} aria-hidden="true" />
+      </button>)}
+      {featured && motionAllowed && <button className={`${control} w-10 border-s border-[#e0d8cc]`} type="button" aria-label={paused ? 'Play banners' : 'Pause banners'} aria-controls={id} onClick={() => setPaused(!paused)}>{paused ? <Play size={14} /> : <Pause size={14} />}</button>}
     </div>}
   </section>;
 }

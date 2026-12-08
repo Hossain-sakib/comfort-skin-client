@@ -30,12 +30,12 @@ export function BannerImage({ banner, hero = false }: { banner?: Banner; hero?: 
 export function CampaignBanner({ banner }: { banner: Banner }) {
   const label = banner.cta || banner.ctaLabel || banner.ctaText;
   const hasArtwork = !!bannerArtwork(banner);
-  return <section className="relative isolate grid min-h-[clamp(225px,27vw,380px)] content-center overflow-hidden rounded-[.8rem] bg-[#211d19] p-[clamp(1.25rem,4.8vw,4.5rem)] text-white">
+  return <section className="relative isolate grid min-h-[clamp(225px,27vw,380px)] content-center overflow-hidden rounded-[.8rem] bg-[#211d19] p-[clamp(1.25rem,4.8vw,4.5rem)] pb-[max(3.5rem,4.8vw)] text-white">
     {hasArtwork && <div className="absolute inset-0 -z-10 after:absolute after:inset-0 after:bg-linear-to-tr after:from-black/90 after:via-black/55 after:to-black/15">
       <BannerImage banner={banner} />
     </div>}
     <div className="min-w-0 max-w-[42rem]">
-      <h2 className="font-display text-[clamp(2.25rem,5.2vw,4.85rem)] leading-[.99] tracking-[-.028em] text-balance wrap-anywhere">{banner.headline}</h2>
+      <h2 className="font-display text-[clamp(2rem,4.8vw,4.5rem)] leading-none font-[700] tracking-[-.055em] text-balance wrap-anywhere">{banner.headline}</h2>
       {banner.body && <p className="mt-3 max-w-[40ch] leading-relaxed wrap-anywhere text-white/90">{banner.body}</p>}
       {label && <Link className={`${buttonWhite} mt-5`} to={bannerLink(banner.destination, '/shop')}>{label}</Link>}
     </div>

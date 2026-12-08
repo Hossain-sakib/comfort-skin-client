@@ -10,7 +10,7 @@ import { Reveal } from './Reveal';
 import { bannerLink, useResource, type Banner, type Collection, type Product } from './model';
 import { contentWidth, underlinedLink } from './styles';
 
-const title = 'font-display text-[clamp(2.35rem,5.5vw,5rem)] leading-[.98] tracking-[-.037em] text-balance';
+const title = 'font-display text-[clamp(2.2rem,5vw,4.75rem)] leading-none font-[720] tracking-[-.06em] text-balance';
 const section = `${contentWidth} snap-start scroll-mt-20 py-[clamp(3.5rem,8vw,7.5rem)]`;
 const actionLink = 'group inline-flex min-h-12 w-fit items-center justify-center gap-3 rounded-md border border-transparent px-5 py-3 text-sm font-semibold no-underline motion-safe:transition-colors';
 const darkLink = `${actionLink} bg-[#171717] text-white hover:bg-[#363330]`;
@@ -21,9 +21,9 @@ const slideButton = 'grid size-11 shrink-0 cursor-pointer place-items-center rou
 function HomeHero({ banner }: { banner: Banner }) {
   const cta = banner.cta || banner.ctaLabel || banner.ctaText;
   return <div className="grid w-full overflow-hidden bg-[#eee7db] md:min-h-[calc(100svh-6.9rem)] md:grid-cols-2">
-    <div className="grid min-w-0 content-center justify-items-start px-[clamp(1rem,5vw,6rem)] py-[clamp(2.8rem,7vw,7rem)] md:pb-[max(5.25rem,7vw)]">
+    <div className="grid min-w-0 content-center justify-items-start px-[clamp(1rem,5vw,6rem)] py-[clamp(2.8rem,7vw,7rem)]">
       {banner.id === 'export-quality' && <p className="mb-3 text-xs font-semibold tracking-[.14em] text-[#685847] uppercase">Export quality</p>}
-      <h1 className="max-w-[12ch] font-display text-[clamp(3.25rem,11vw,6rem)] leading-[.93] tracking-[-.035em] text-balance wrap-anywhere motion-safe:transition-[opacity,translate] motion-safe:duration-700 motion-safe:starting:translate-y-4 motion-safe:starting:opacity-0 md:text-[clamp(4rem,7.55vw,9rem)]">
+      <h1 className="max-w-[12ch] font-display text-[clamp(3rem,10vw,5.75rem)] leading-[.94] font-[720] tracking-[-.067em] text-balance wrap-anywhere motion-safe:transition-[opacity,translate] motion-safe:duration-700 motion-safe:starting:translate-y-4 motion-safe:starting:opacity-0 md:text-[clamp(3.6rem,7vw,8rem)]">
         {banner.headline}
       </h1>
       {banner.body && <p className="mt-5 max-w-[35ch] text-base leading-relaxed wrap-anywhere text-[#52483d] motion-safe:transition-[opacity,translate] motion-safe:delay-150 motion-safe:duration-500 motion-safe:starting:translate-y-4 motion-safe:starting:opacity-0 lg:text-lg">

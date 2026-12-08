@@ -36,7 +36,7 @@ npm run build
 
 ## Assets
 
-- `public/brand/` contains the original stitched ribbon logo and its site icon. The site uses Instrument Serif for storefront headings and DM Sans for navigation, forms and the staff workspace.
+- `public/brand/` contains the original stitched ribbon logo and its site icon. The storefront and staff workspace use Montserrat.
 - The split-screen hero uses published campaign artwork or responsive ribbon artwork. The home, shop, product, wholesale and help pages use shared banner controls. Scrolling and banner motion respect the visitor’s reduced motion setting.
 - Catalog previews use pack prices from the API and display a contact action until their variants are activated. Uploaded item photos populate the galleries.
 - `public/media/` contains legacy demo artwork for local development. The generated models are fictional adults. Use real merchandise photos for customer listings and configure campaign photography explicitly in the CMS.

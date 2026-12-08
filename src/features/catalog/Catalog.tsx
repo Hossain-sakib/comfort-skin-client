@@ -125,7 +125,7 @@ function ProductContent({ product }: { product: Product }) {
       </div> : <div className="relative aspect-[5/3] overflow-hidden rounded-2xl min-[621px]:aspect-square"><ProductArtworkPlaceholder name={product.name} /></div>}
       <div className="grid gap-4 leading-[1.55] max-[620px]:gap-[.9rem]">
         {category && <p className={`${kicker} text-[#555]`}>{category}</p>}
-        <h1 className="font-display text-[clamp(2.65rem,5.15vw,5.75rem)] leading-[.95] tracking-[-.032em] text-balance wrap-anywhere">{product.name}</h1>
+        <h1 className="font-display text-[clamp(2rem,4.4vw,4.85rem)] leading-[.97] font-[710] tracking-[-.055em] text-balance wrap-anywhere">{product.name}</h1>
         {!product.preview && typeof price === 'number' && <p className="text-[1.22rem] font-[750] tabular-nums">{from ? 'From ' : ''}{money(price)}</p>}
         {product.description && <p className="max-w-[58ch] text-[#444]">{product.description}</p>}
         {colors.length > 0 && <ProductChoices title="Color">
