@@ -2,9 +2,9 @@ import type { ComponentPropsWithoutRef } from 'react';
 import { ChevronDown } from 'lucide-react';
 
 const picker = [
-  'supports-[appearance:base-select]:appearance-[base-select]',
+  'supports-[appearance:base-select]:[appearance:base-select]',
   'supports-[appearance:base-select]:[&::picker-icon]:hidden',
-  '[&::picker(select)]:appearance-[base-select]',
+  '[&::picker(select)]:[appearance:base-select]',
   '[&::picker(select)]:my-1.5 [&::picker(select)]:max-h-72',
   '[&::picker(select)]:max-w-[calc(100vw-2rem)] [&::picker(select)]:overflow-auto',
   '[&::picker(select)]:rounded-md [&::picker(select)]:border [&::picker(select)]:border-neutral-300',
