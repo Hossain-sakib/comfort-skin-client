@@ -175,6 +175,7 @@ function ResourcePage({ resource, role }: { resource: Resource; role: Role }) {
   const [search, setSearch] = useState('');
   const [status, setStatus] = useState('');
   const [failure, setFailure] = useState('');
+  const [importingDrafts, setImportingDrafts] = useState(false);
 
   useEffect(() => {
     const abort = new AbortController();
@@ -185,6 +186,7 @@ function ResourcePage({ resource, role }: { resource: Resource; role: Role }) {
   }, [resource.path, version]);
 
   const editable = resource.fields && (!resource.writers || resource.writers.includes(role));
+  const canImportDrafts = resource === resources.products && (role === 'admin' || role === 'inventory');
   const loading = rows === undefined;
   const columns = resource.columns.length ? resource.columns : Object.keys(rows?.[0] ?? {});
   const query = search.trim().toLowerCase();
@@ -197,6 +199,24 @@ function ResourcePage({ resource, role }: { resource: Resource; role: Role }) {
     setPreview(undefined);
     setVersion(value => value + 1);
   };
+
+  async function importDrafts() {
+    setImportingDrafts(true);
+    setFailure('');
+    setStatus('');
+    try {
+      const { created } = await api<{ created: number }>('/admin/products/import-photographed-drafts', { method: 'POST' });
+      if (created) {
+        setSearch('');
+        setVersion(value => value + 1);
+      }
+      setStatus(created ? `${created} product ${created === 1 ? 'draft imported' : 'drafts imported'}. Confirm sizes and opening stock before publishing.` : 'All available product drafts are already in the catalog.');
+    } catch (error) {
+      setFailure(error instanceof Error ? error.message : 'Unable to import product drafts.');
+    } finally {
+      setImportingDrafts(false);
+    }
+  }
 
   async function open(row: Row) {
     setSelected(row);
@@ -217,12 +237,19 @@ function ResourcePage({ resource, role }: { resource: Resource; role: Role }) {
     <AdminPageHeading group={resource.group} title={resource.title}>
       <div className={actionGroup}>
         {editable && <AdminButton tone="primary" onClick={() => setEditor({ title: resource === resources.users ? 'Create staff account' : 'Create ' + resource.title.toLowerCase().replace(/s$/, ''), path: resource.path, fields: resource.fields ?? [] })}><Plus size={17} aria-hidden="true" /> {resource === resources.users ? 'Add staff' : 'Create'}</AdminButton>}
+        {canImportDrafts && <AdminButton disabled={importingDrafts || Boolean(editor)} onClick={() => void importDrafts()}>
+          {importingDrafts ? 'Importing drafts…' : 'Import photographed styles'}
+        </AdminButton>}
         {resource.path === '/admin/inventory' && ['admin', 'inventory'].includes(role) && <AdminButton tone="primary" onClick={() => setEditor({ title: 'Adjust stock', path: '/admin/inventory/adjust', fields: adjustFields })}><Plus size={17} aria-hidden="true" /> Adjust stock</AdminButton>}
         {resource.group === 'Reports' && <a className={adminActionClass()} href={'/api' + resource.path + '.csv'}><ArrowDownToLine size={17} aria-hidden="true" /> Download CSV</a>}
         {resource === resources.sales && <Link to="/admin" className={adminActionClass()}><ChartNoAxesCombined size={17} aria-hidden="true" /> Revenue chart</Link>}
         {resource.path === '/admin/media' && <AssetUpload onUpload={() => refresh('Image uploaded.')} />}
       </div>
     </AdminPageHeading>
+    {canImportDrafts && rows?.length === 0 && <div className="mb-4 max-w-prose space-y-1.5 text-sm leading-relaxed text-neutral-700">
+      <p>Import the photographed styles as drafts with ৳100 singles and ৳300 three-piece boxes.</p>
+      <p>Each new style starts with 5,002 singles and 1,666 boxes, totaling 10,000 pieces. Add the real product photos, confirm sizes, and review the stock allocation before publishing.</p>
+    </div>}
     {status && <AdminNotice>{status}</AdminNotice>}
     {failure && <AdminNotice error>{failure}</AdminNotice>}
     {editor && <Editor key={editor.path + ':' + editor.title} title={editor.title} fields={editor.fields} initial={editor.initial} onClose={() => setEditor(undefined)} onSave={async (data, key) => {

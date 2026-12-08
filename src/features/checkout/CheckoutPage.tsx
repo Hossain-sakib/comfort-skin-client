@@ -1,16 +1,17 @@
-import { useRef, useState, type FormEvent } from 'react';
+import { useId, useMemo, useRef, useState, type FormEvent } from 'react';
 import { Link, Navigate, useNavigate } from 'react-router-dom';
 import { CheckCircle2 } from 'lucide-react';
 import { ApiError, api, type User } from '../../lib/api';
 import { Failure, Page } from '../../components/Page';
-import { Summary } from '../cart/CartPage';
+import { OrderSummary, SummaryTotals } from '../cart/OrderSummary';
 import { AddressFields, readAddress } from './AddressFields';
+import { useCheckoutQuote } from './useCheckoutQuote';
 import { formText } from '../../lib/forms';
 import { orderReference, persistedKey, readOrderResponse, type CheckoutPayload, type Order } from '../orders/model';
 import { ContactCode, ContactMethodPicker } from '../identity/ContactControls';
 import { contactMatches, isContactValid, normalizeContact, profileContact, type ContactKind, type VerificationSettings, type VerifiedContact } from '../identity/contact';
 import { errorMessage, jsonBody, useAccount, useCart, useResource } from '../storefront/model';
-import { field, fieldControl, fieldLegend as legend, fieldSet as formSection, inlineActions as inline, optionalLabel as optional, primarySubmit as submitButton, shoppingColumns as columns, stacked as stack, underlinedLink } from '../storefront/styles';
+import { buttonOutline, field, fieldControl, fieldLegend as legend, fieldSet as formSection, inlineActions as inline, primarySubmit as submitButton, shoppingColumns as columns, stacked as stack, underlinedLink } from '../storefront/styles';
 
 export function CheckoutPage() {
   const { items } = useCart();
@@ -26,6 +27,34 @@ export function CheckoutPage() {
   return <CheckoutForm settings={settings.data} initialProof={proof.data?.verified ?? null} onOrderPlaced={() => { completed.current = true; }} />;
 }
 
+function CheckoutDiscount({ pricing, busy }: { pricing: ReturnType<typeof useCheckoutQuote>; busy: boolean }) {
+  const id = useId();
+  const [draft, setDraft] = useState('');
+  const code = draft.trim().toUpperCase();
+  const selected = pricing.appliedCode || pricing.pendingCode;
+  const canApply = !busy && Boolean(code && code !== selected);
+
+  function apply(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    if (canApply) pricing.apply(code);
+  }
+
+  return <form className="grid gap-2 border-t border-neutral-300 pt-4" onSubmit={apply}>
+    <label className={field} htmlFor={id}>Discount code</label>
+    <div className="grid grid-cols-[minmax(0,1fr)_auto] gap-2">
+      <input id={id} className={fieldControl} value={draft} onChange={event => setDraft(event.currentTarget.value)} maxLength={40} autoComplete="off" disabled={busy} />
+      <button className={`${buttonOutline} min-w-0 px-3 text-sm`} type="submit" disabled={!canApply}>Apply</button>
+    </div>
+    {selected && <div className="flex flex-wrap items-center justify-between gap-x-2 text-sm">
+      <span role="status">{pricing.appliedCode ? <><strong>{pricing.appliedCode}</strong> applied</> : <>Checking <strong>{pricing.pendingCode}</strong>…</>}</span>
+      <button className={underlinedLink} type="button" disabled={busy} onClick={() => { setDraft(''); pricing.apply(''); }}>
+        {pricing.appliedCode ? 'Remove code' : 'Cancel'}
+      </button>
+    </div>}
+    {pricing.discountError && <Failure message={pricing.discountError} />}
+  </form>;
+}
+
 function CheckoutForm({ settings, initialProof, onOrderPlaced }: {
   settings: VerificationSettings;
   initialProof: VerifiedContact | null;
@@ -33,6 +62,9 @@ function CheckoutForm({ settings, initialProof, onOrderPlaced }: {
 }) {
   const { items, clear } = useCart();
   const { user, setUser } = useAccount();
+  const orderFormId = useId();
+  const orderItems = useMemo(() => items.map(({ variantId, quantity }) => ({ variantId, quantity })), [items]);
+  const pricing = useCheckoutQuote(orderItems);
   const verificationRequired = Boolean(settings.verificationRequired);
   const providers = settings.verificationMethods ?? [];
   const profile = profileContact(user);
@@ -52,6 +84,14 @@ function CheckoutForm({ settings, initialProof, onOrderPlaced }: {
   const methods = profile ? [profile.kind] : Array.from(new Set([...providers, ...(proof ? [proof.kind] : [])]));
   const staff = Boolean(user && user.role !== 'customer');
   const profileMismatch = Boolean(user && !contactMatches(profile, method, destination));
+  const canOrder = verified && Boolean(pricing.quote) && !(verificationRequired && staff);
+  const bagItems = new Map(items.map(item => [String(item.variantId), item]));
+  const quotedLines = pricing.quote?.items.map(({ variantId, quantity, productName, unitPrice }) => {
+    const item = bagItems.get(String(variantId));
+    const pack = item?.pack && (item.pack === 1 ? 'Single' : `${item.pack} pack`);
+    const details = [item?.color, item?.size, pack, `Qty ${quantity}`].filter(Boolean);
+    return { id: variantId, name: productName, detail: details.join(' · '), total: unitPrice * quantity };
+  });
 
   function changeMethod(next: ContactKind) {
     setMethod(next);
@@ -78,7 +118,8 @@ function CheckoutForm({ settings, initialProof, onOrderPlaced }: {
 
   async function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
-    if (submitGuard.current || !items.length || !verified) return;
+    const quote = pricing.quote;
+    if (submitGuard.current || !items.length || !canOrder || !quote) return;
     const data = new FormData(event.currentTarget);
     const address = readAddress(data);
     if (!isContactValid('phone', address.phone)) {
@@ -90,10 +131,10 @@ function CheckoutForm({ settings, initialProof, onOrderPlaced }: {
       address.email = method === 'email' ? normalizeContact('email', address.email) : '';
     }
     const payload: CheckoutPayload = {
-      items: items.map(({ variantId, quantity }) => ({ variantId, quantity })),
+      items: orderItems,
       address,
       paymentMethod: formText(data,'paymentMethod') === 'manual' ? 'manual' : 'cod',
-      discountCode: formText(data,'discountCode') || undefined,
+      discountCode: pricing.appliedCode || undefined,
     };
     submitGuard.current = true;
     setBusy(true);
@@ -102,7 +143,7 @@ function CheckoutForm({ settings, initialProof, onOrderPlaced }: {
       const fingerprint = JSON.stringify(payload);
       if (current.current?.payload !== fingerprint) current.current = { payload: fingerprint, key: await persistedKey(payload) };
       const result = await api<Order | { order: Order; user?: User; accessToken?: string; guestToken?: string }>('/orders', {
-        ...jsonBody('POST',payload), headers: { 'Idempotency-Key': current.current.key },
+        ...jsonBody('POST', { ...payload, expectedTotal: quote.total }), headers: { 'Idempotency-Key': current.current.key },
       });
       const order = readOrderResponse(result);
       if ('order' in result && result.user) setUser(result.user);
@@ -115,9 +156,12 @@ function CheckoutForm({ settings, initialProof, onOrderPlaced }: {
       clear();
       navigate(`/orders/${encodeURIComponent(orderReference(order))}`, { replace: true, state: { order } });
     } catch (error) {
-      if (verificationRequired && error instanceof ApiError && error.status === 428) {
-        setProof(null);
-        setRetryAccountVerification(true);
+      if (error instanceof ApiError) {
+        if (verificationRequired && error.status === 428) {
+          setProof(null);
+          setRetryAccountVerification(true);
+        }
+        if (error.status === 409) pricing.retry();
       }
       setProblem(errorMessage(error));
       submitGuard.current = false;
@@ -127,7 +171,7 @@ function CheckoutForm({ settings, initialProof, onOrderPlaced }: {
 
   return <Page title="Checkout" summary="Delivery within Bangladesh. All amounts are in BDT.">
     <div className={columns}>
-      <form className={stack} onSubmit={(event) => void submit(event)}>
+      <form id={orderFormId} className={stack} onSubmit={(event) => void submit(event)}>
         {user === null && (verificationRequired
           ? <p className="text-sm">Verify one contact to place your order. We’ll sign you in when your order is placed.</p>
           : <p>Checking out as a guest. <Link className={underlinedLink} to="/account?next=%2Fcheckout">Sign in</Link></p>)}
@@ -138,12 +182,18 @@ function CheckoutForm({ settings, initialProof, onOrderPlaced }: {
           <legend className={legend}>Payment</legend>
           <label className={inline}><input className="size-4 accent-neutral-950" type="radio" name="paymentMethod" value="cod" defaultChecked /> Cash on delivery</label>
           <label className={inline}><input className="size-4 accent-neutral-950" type="radio" name="paymentMethod" value="manual" /> Arrange manual payment with staff</label>
-          <label className={field}>Discount code <small className={optional}>Optional</small><input className={fieldControl} name="discountCode" maxLength={40} autoComplete="off" /></label>
         </fieldset>
-        {problem && <Failure message={problem} />}
-        <button className={submitButton} type="submit" disabled={busy || !verified}>{busy ? 'Placing order…' : 'Place order'}</button>
       </form>
-      <Summary items={items} checkout shipping={settings.shippingFee} />
+      <OrderSummary>
+        {pricing.quote ? <SummaryTotals subtotal={pricing.quote.subtotal} shipping={pricing.quote.shipping}
+          discount={pricing.quote.discount} total={pricing.quote.total} lines={quotedLines} />
+          : pricing.error ? <Failure message={pricing.error} retry={pricing.retry} />
+          : <p className="text-sm text-neutral-600" role="status">Checking current prices and availability…</p>}
+        <CheckoutDiscount pricing={pricing} busy={busy} />
+        {problem && <Failure message={problem} />}
+        <button className={submitButton} form={orderFormId} type="submit" disabled={busy || !canOrder}>{busy ? 'Placing order…' : 'Place order'}</button>
+        <Link className={`${underlinedLink} justify-center text-sm`} to="/cart">Edit bag</Link>
+      </OrderSummary>
     </div>
   </Page>;
 }

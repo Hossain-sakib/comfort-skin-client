@@ -60,7 +60,7 @@ export const resources: Record<string, Resource> = {
     required('name','Name'),required('slug','URL slug'),lookup('categoryId','Category','categories'),many('collectionIds','Collections','collections'),
     field('productType','Product type'),field('description','Description','area'),field('fabric','Fabric'),field('care','Care','area'),field('sizeGuide','Size guide','area'),
     rows('images','Product gallery',[field('src','Image','image',{required:true}),required('alt','Alt text')],false),
-    field('featured','Featured','check'),field('demo','Demo product','check',{defaultValue:true}),active,
+    field('featured','Featured','check'),field('demo','Demo product','check'),field('active','Publish on storefront','check'),
   ] },
   variants: { title: 'Variants', group: 'Catalog', path: '/admin/variants', columns: ['sku','color','size','packSize','price','active'], roles: catalog, writers: i, fields: [
     lookup('productId','Product','products'),required('sku','SKU'),required('color','Color'),required('size','Size'),field('packSize','Pack size','number',{defaultValue:1}),required('price','Price in BDT','amount'),active,
@@ -84,7 +84,7 @@ export const resources: Record<string, Resource> = {
     required('value','Value (percent or paisa)','number'),field('redemptionLimit','Redemption limit','number',{nullable:true}),
     time('startsAt','Starts in Dhaka'),time('endsAt','Ends in Dhaka'),many('productIds','Eligible products','products'),many('collectionIds','Eligible collections','collections'),active,
   ] },
-  media: { title: 'Media library', group: 'Marketing', path: '/admin/media', columns: ['originalName','src','mimeType','createdAt'], roles: m },
+  media: { title: 'Media library', group: 'Catalog', path: '/admin/media', columns: ['originalName','src','mimeType','createdAt'], roles: catalog },
   sales: { title:'Sales report', group:'Reports', path:'/admin/reports/sales', columns:[],roles:commerce },
   'inventory-report': { title:'Inventory report', group:'Reports',path:'/admin/reports/inventory',columns:[],roles:i },
   'wholesale-report': { title:'Wholesale report',group:'Reports',path:'/admin/reports/wholesale',columns:[],roles:commerce },

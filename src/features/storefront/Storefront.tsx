@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { Link, NavLink, Route, Routes, useLocation } from 'react-router-dom';
 import { Menu, Search, ShoppingBag, UserRound, X } from 'lucide-react';
 import { api, type User } from '../../lib/api';
@@ -14,12 +14,13 @@ import WholesalePage from '../wholesale/Wholesale';
 import { contentWidth, underlinedLink } from './styles';
 
 const headerLink = 'inline-flex min-h-11 items-center gap-1.5 whitespace-nowrap text-[.87rem] no-underline underline-offset-4 hover:underline';
-const headerAction = `${headerLink} [&>svg]:shrink-0 max-[620px]:min-w-[29px] max-[620px]:justify-center`;
+const headerAction = `${headerLink} [&>svg]:shrink-0 max-[620px]:min-w-11 max-[620px]:justify-center`;
 
 function Header({ announcement }: { announcement?: Banner }) {
   const { items } = useCart();
   const count = items.reduce((sum, item) => sum + item.quantity, 0);
   const [menu, setMenu] = useState(false);
+  const menuButton = useRef<HTMLButtonElement>(null);
   const navigation = useLocation();
   const links = [
     { name: 'Shop', to: '/shop' },
@@ -32,16 +33,21 @@ function Header({ announcement }: { announcement?: Banner }) {
         ? <a className="underline underline-offset-3" href={bannerLink(announcement.destination, '/shop')}>{announcement.headline}</a>
         : 'Delivery across Bangladesh'}
     </div>
-    <header className="border-b border-[#d9d9d9] bg-white">
-      <div className={`${contentWidth} grid min-h-[72px] grid-cols-[1fr_auto_1fr] items-center gap-x-6 max-[880px]:min-h-[61px] max-[880px]:grid-cols-[auto_1fr_auto] max-[880px]:gap-3`}>
-        <button type="button" className="hidden min-h-11 min-w-[42px] place-items-center p-1 max-[880px]:inline-grid" aria-expanded={menu} aria-controls="shop-mobile-links" aria-label={menu ? 'Close menu' : 'Open menu'} onClick={() => setMenu((value) => !value)}>
+    <header className="border-b border-[#d9d9d9] bg-white" onKeyDown={(event) => {
+      if (event.key === 'Escape' && menu) {
+        setMenu(false);
+        menuButton.current?.focus();
+      }
+    }}>
+      <div className={`${contentWidth} grid min-h-[72px] grid-cols-[1fr_auto_1fr] items-center gap-x-6 max-[880px]:min-h-[61px] max-[880px]:grid-cols-[auto_1fr_auto] max-[880px]:gap-2 max-[370px]:gap-1`}>
+        <button ref={menuButton} type="button" className="hidden min-h-11 min-w-11 place-items-center p-1 max-[880px]:inline-grid" aria-expanded={menu} aria-controls="shop-mobile-links" aria-label={menu ? 'Close menu' : 'Open menu'} onClick={() => setMenu((value) => !value)}>
           {menu ? <X size={23} /> : <Menu size={23} />}
         </button>
         <nav className="flex items-center gap-[clamp(.8rem,2.3vw,2rem)] max-[880px]:hidden" aria-label="Main navigation">
           {links.map((link) => <NavLink className={headerLink} key={link.to} to={link.to}>{link.name}</NavLink>)}
         </nav>
-        <Link className="inline-flex items-center no-underline max-[880px]:justify-self-center" to="/" onClick={() => setMenu(false)}><Brand className="w-[153px] max-[880px]:w-[126px]" /></Link>
-        <nav className="flex items-center justify-end gap-4 max-[880px]:gap-[.6rem]" aria-label="Shop tools">
+        <Link className="inline-flex items-center no-underline max-[880px]:justify-self-center" to="/" onClick={() => setMenu(false)}><Brand className="w-[153px] max-[880px]:w-[126px] max-[370px]:w-[104px]" /></Link>
+        <nav className="flex items-center justify-end gap-4 max-[880px]:gap-2 max-[620px]:gap-0" aria-label="Shop tools">
           <Link className={headerAction} to="/shop#shop-search" aria-label="Search products" onClick={() => setMenu(false)}><Search size={19} /><span className="max-[620px]:hidden">Search</span></Link>
           <Link className={headerAction} to="/account" aria-label="Account" onClick={() => setMenu(false)}><UserRound size={19} /><span className="max-[620px]:hidden">Account</span></Link>
           <Link className={headerAction} to="/cart" aria-label={`Bag, ${count} ${count === 1 ? 'item' : 'items'}`} onClick={() => setMenu(false)}>
@@ -49,9 +55,9 @@ function Header({ announcement }: { announcement?: Banner }) {
           </Link>
         </nav>
       </div>
-      {menu && <nav className={`${contentWidth} hidden border-t border-[#d9d9d9] pt-1 pb-[.6rem] max-[880px]:grid`} id="shop-mobile-links" aria-label="Mobile navigation" key={navigation.pathname}>
+      <nav className={`${contentWidth} hidden border-t border-[#d9d9d9] pt-1 pb-[.6rem] ${menu ? 'max-[880px]:grid' : ''}`} id="shop-mobile-links" aria-label="Mobile navigation" key={navigation.pathname}>
         {links.map((link) => <NavLink className="flex min-h-[43px] items-center no-underline" key={link.to} to={link.to} onClick={() => setMenu(false)}>{link.name}</NavLink>)}
-      </nav>}
+      </nav>
     </header>
   </>;
 }
@@ -141,7 +147,7 @@ export default function Storefront() {
       <div className="bg-white text-[#141414] [&_button:disabled]:cursor-default [&_button:disabled]:opacity-50 [&_button:enabled]:cursor-pointer">
         <a className="fixed -top-40 left-4 z-10 bg-white p-4 underline focus:top-4" href="#shop-main">Skip to content</a>
         <Header announcement={banners.find((banner) => banner.placement === 'announcement')} />
-        <main id="shop-main">
+        <main id="shop-main" tabIndex={-1}>
           <Routes>
             <Route index element={<HomePage banners={banners} />} />
             <Route path="shop" element={<CatalogPage banners={banners} />} />
