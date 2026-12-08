@@ -1,9 +1,9 @@
 import { useEffect, useRef, useState } from 'react';
 import { Link, NavLink, Route, Routes, useLocation } from 'react-router-dom';
-import { House, Menu, ShoppingBag, Store, UserRound, X } from 'lucide-react';
+import { House, LayoutDashboard, Menu, ShoppingBag, Store, UserRound, X } from 'lucide-react';
 import { api, type User } from '../../lib/api';
 import { Brand } from '../../components/Brand';
-import { AccountContext, CartContext, bannerLink, loadCart, useCart, useResource, type Banner, type CartItem } from './model';
+import { AccountContext, CartContext, bannerLink, loadCart, useAccount, useCart, useResource, type Banner, type CartItem } from './model';
 import { CatalogPage, ProductPage, SizeGuide, StoreInfo } from '../catalog/Catalog';
 import { HomePage } from './HomePage';
 import { HeaderSearch } from "./HeaderSearch";
@@ -20,12 +20,14 @@ const headerAction = `${headerLink} [&>svg]:shrink-0 max-[620px]:min-w-11 max-[6
 
 function ShopQuickAccess() {
   const { items } = useCart();
+  const { user } = useAccount();
+  const staff = Boolean(user && user.role !== 'customer');
   const count = items.reduce((sum, item) => sum + item.quantity, 0);
   const links = [
     { title: 'Home', route: '/', Icon: House },
     { title: 'Shop', route: '/shop', Icon: Store },
     { title: 'Bag', route: '/cart', Icon: ShoppingBag },
-    { title: 'Account', route: '/account', Icon: UserRound },
+    staff ? { title: 'Dashboard', route: '/admin', Icon: LayoutDashboard } : { title: 'Account', route: '/account', Icon: UserRound },
   ];
   return <nav aria-label="Shop quick access" className="fixed inset-x-0 bottom-0 z-30 grid grid-cols-4 gap-0.5 border-t border-[#d2d2d2] bg-[#fafafa]/95 px-2 pt-1 pb-[calc(.25rem+env(safe-area-inset-bottom))] backdrop-blur-md md:hidden print:hidden">
     {links.map(({ title, route, Icon }) => <NavLink key={route} to={route} end={route === '/'}
@@ -38,6 +40,8 @@ function ShopQuickAccess() {
 
 function Header({ announcement }: { announcement?: Banner }) {
   const { items } = useCart();
+  const { user } = useAccount();
+  const staff = Boolean(user && user.role !== 'customer');
   const count = items.reduce((sum, item) => sum + item.quantity, 0);
   const [menu, setMenu] = useState(false);
   const menuButton = useRef<HTMLButtonElement>(null);
@@ -69,13 +73,15 @@ function Header({ announcement }: { announcement?: Banner }) {
         <Link className="inline-flex items-center no-underline max-[880px]:justify-self-center" to="/" onClick={() => setMenu(false)}><Brand className="w-[153px] max-[880px]:w-[126px] max-[370px]:w-[104px]" /></Link>
         <nav className="flex items-center justify-end gap-4 max-[880px]:gap-2 max-[620px]:gap-0" aria-label="Shop tools">
           <HeaderSearch />
-          <Link className={`${headerAction} max-md:hidden`} to="/account" aria-label="Account" onClick={() => setMenu(false)}><UserRound size={19} /><span>Account</span></Link>
+          {staff && <Link className={`${headerAction} max-md:hidden`} to="/admin" onClick={() => setMenu(false)}><LayoutDashboard size={18} aria-hidden="true" /><span>Dashboard</span></Link>}
+          <Link className={`${headerAction} max-md:hidden`} to="/account" aria-label="Account" onClick={() => setMenu(false)}><UserRound size={19} /><span className={staff ? "max-lg:sr-only" : ""}>Account</span></Link>
           <Link className={`${headerAction} max-md:hidden`} to="/cart" aria-label={`Bag, ${count} ${count === 1 ? 'item' : 'items'}`} onClick={() => setMenu(false)}>
             <ShoppingBag size={19} /><span className="-ml-[.15rem] tabular-nums">{count}</span>
           </Link>
         </nav>
       </div>
       <nav className={`${contentWidth} hidden border-t border-[#d3d3d3] pt-1 pb-[.6rem] ${menu ? 'max-[880px]:grid' : ''}`} id="shop-mobile-links" aria-label="Mobile navigation" key={navigation.pathname}>
+        {staff && <NavLink className="flex min-h-11 items-center" to="/account" onClick={() => setMenu(false)}>My account</NavLink>}
         {links.map((link) => <NavLink className="flex min-h-[43px] items-center no-underline" key={link.to} to={link.to} onClick={() => setMenu(false)}>{link.name}</NavLink>)}
       </nav>
     </header>

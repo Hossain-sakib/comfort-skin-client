@@ -74,9 +74,9 @@ export function AccountPage() {
     </Routes>;
   }
   return <Page title="Your account" summary={`Signed in as ${user.name}`}>
+    {user.role !== 'customer' && <Link className={`${buttonOutline} mb-4 w-fit`} to="/admin">Open dashboard</Link>}
     <nav className="mb-4 flex flex-wrap gap-[.9rem] border-b border-neutral-300" aria-label="Account">
       <NavLink className={tab} to="/account" end>Profile</NavLink><NavLink className={tab} to="/account/orders">Orders</NavLink><NavLink className={tab} to="/wholesale/portal">Wholesale portal</NavLink>
-      {user.role !== 'customer' && <Link className={tab} to="/admin">Staff dashboard</Link>}
     </nav>
     <Routes>
       <Route path="orders" element={<AccountHistory />} />

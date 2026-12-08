@@ -36,9 +36,6 @@ function HomeHero({ banner }: { banner: Banner }) {
         <source media="(max-width: 767px)" srcSet="/brand/comfort-skin-ribbon-mobile.webp" />
         <img className="absolute inset-0 size-full object-cover object-[83%_center] motion-safe:transition-[scale] motion-safe:duration-1000 motion-safe:starting:scale-[1.06]" src="/brand/comfort-skin-ribbon.webp" alt="" fetchPriority="high" />
       </picture>}
-      {banner.id === 'export-quality' && <div className="pointer-events-none absolute inset-0 grid place-items-center">
-        <img src="/brand/comfort-skin-logo.webp" alt="Comfort Skin" width={256} height={256} className="aspect-square w-[36%] max-w-[22rem] object-contain sm:w-[40%]" fetchPriority="high" />
-      </div>}
     </div>
   </div>;
 }
@@ -47,7 +44,7 @@ const exportBanner: Banner = {
   id: 'export-quality', placement: 'hero', headline: 'Men’s trunks',
   body: 'Jockey, Tommy Hilfiger and Calvin Klein. Single pairs and boxes of three.',
   cta: 'Shop the collection', destination: '/shop',
-  desktopImage: '/catalog/comfort-skin-fabric-campaign.webp', mobileImage: '/catalog/comfort-skin-fabric-campaign-mobile.webp',
+  desktopImage: '/catalog/comfort-skin-textile-editorial.webp', mobileImage: '/catalog/comfort-skin-textile-editorial-mobile.webp',
   alt: '',
 };
 
