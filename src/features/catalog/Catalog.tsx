@@ -1,4 +1,4 @@
-import { useState, type ReactNode } from 'react';
+import { useId, useState, type ReactNode } from 'react';
 import { Link, NavLink, useParams, useSearchParams } from 'react-router-dom';
 import { Minus, PackageCheck, Plus } from 'lucide-react';
 import { money } from '../../lib/api';
@@ -75,6 +75,7 @@ function ProductDetails({ title, children }: { title: string; children: ReactNod
 
 function ProductContent({ product, initialColor }: { product: Product; initialColor: string | null }) {
   const { add } = useCart();
+  const colourId = useId();
   const variants = product.variants ?? [];
   const available = variants.find((variant) => variant.availability > 0) ?? variants[0];
   const [color, setColor] = useState(() => variants.find((variant) => variant.color === (initialColor ?? imageAt(product, 0)?.color))?.color ?? available?.color ?? '');
@@ -123,11 +124,12 @@ function ProductContent({ product, initialColor }: { product: Product; initialCo
         <h1 className="font-display text-[clamp(2rem,4.4vw,4.85rem)] leading-[.97] font-[710] tracking-[-.055em] text-balance wrap-anywhere">{product.name}</h1>
         {!product.preview && typeof price === 'number' && <p className="text-[1.22rem] font-[750] tabular-nums">{from ? 'From ' : ''}{money(price)}</p>}
         {product.description && <p className="max-w-[58ch] text-[#444]">{product.description}</p>}
-        {colors.length > 0 && <label className={field}>Colour
-          <SelectControl className={fieldControl} value={color} onChange={(event) => chooseColor(event.currentTarget.value)}>
+        {colors.length > 0 && <div className={field}>
+          <label htmlFor={colourId}>Colour</label>
+          <SelectControl id={colourId} className={fieldControl} value={color} onChange={(event) => chooseColor(event.currentTarget.value)}>
             {colors.map((value) => <option key={value} value={value}>{value}</option>)}
           </SelectControl>
-        </label>}
+        </div>}
         {packs.length > 0 && <ProductChoices title="Pack">
           {packs.map((value) => <button className={option} key={value} type="button" aria-pressed={pack === value} onClick={() => {
             setPack(value);
