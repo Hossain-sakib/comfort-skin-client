@@ -44,8 +44,8 @@ const exportBanner: Banner = {
   id: 'export-quality', placement: 'hero', headline: 'Men’s trunks',
   body: 'Jockey, Tommy Hilfiger and Calvin Klein. Single pairs and boxes of three.',
   cta: 'Shop the collection', destination: '/shop',
-  desktopImage: '/catalog/jockey-editorial.webp', mobileImage: '/catalog/jockey-editorial-mobile.webp',
-  alt: 'Jockey trunks in navy, heather gray and black with contrast waistbands',
+  desktopImage: '/catalog/comfort-skin-fabric-campaign.webp', mobileImage: '/catalog/comfort-skin-fabric-campaign-mobile.webp',
+  alt: 'Abstract charcoal fabric sculpture on an ivory background',
 };
 
 const featuredBrands = [

@@ -1,11 +1,24 @@
 import type { ComponentPropsWithoutRef } from 'react';
 import { ChevronDown } from 'lucide-react';
 
+const picker = [
+  'supports-[appearance:base-select]:appearance-[base-select]',
+  'supports-[appearance:base-select]:[&::picker-icon]:hidden',
+  '[&::picker(select)]:appearance-[base-select]',
+  '[&::picker(select)]:my-1.5 [&::picker(select)]:max-h-72',
+  '[&::picker(select)]:max-w-[calc(100vw-2rem)] [&::picker(select)]:overflow-auto',
+  '[&::picker(select)]:rounded-md [&::picker(select)]:border [&::picker(select)]:border-neutral-300',
+  '[&::picker(select)]:bg-white [&::picker(select)]:p-1 [&::picker(select)]:text-neutral-950 [&::picker(select)]:shadow-xl',
+  '[&_option]:min-h-10 [&_option]:rounded-sm [&_option]:px-3 [&_option]:py-2',
+  '[&_option:hover]:bg-neutral-100 [&_option:focus-visible]:bg-neutral-100 [&_option:checked]:bg-neutral-950 [&_option:checked]:text-white',
+  '[&_option:disabled]:opacity-45',
+].join(' ');
+
 export function SelectControl({ className = '', ...props }: ComponentPropsWithoutRef<'select'>) {
-  return <span className="relative block min-w-0">
-    <select {...props} className={`${className} block w-full min-w-0 cursor-pointer appearance-none pr-10 text-ellipsis disabled:cursor-default disabled:opacity-65`} />
+  return <span className="group relative block min-w-0">
+    <select {...props} className={`${className} ${picker} block w-full min-w-0 cursor-pointer appearance-none pr-10 text-ellipsis disabled:cursor-default disabled:opacity-65`} />
     <span className="pointer-events-none absolute inset-y-0 right-0 grid w-10 place-items-center text-neutral-700" aria-hidden="true">
-      <ChevronDown size={16} strokeWidth={1.7} />
+      <ChevronDown className="motion-safe:transition-transform group-has-[select:open]:rotate-180" size={16} strokeWidth={1.7} />
     </span>
   </span>;
 }
