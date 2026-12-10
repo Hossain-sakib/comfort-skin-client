@@ -1,5 +1,6 @@
-import { useRef, useState, type FormEvent, type ReactNode } from 'react';
-import { Link, Route, Routes, useNavigate } from 'react-router-dom';
+import { Mail, MessageCircle, Phone, X } from 'lucide-react';
+import { useEffect, useRef, useState, type FormEvent, type ReactNode } from 'react';
+import { Link, Route, Routes, useNavigate, useSearchParams } from 'react-router-dom';
 import { api, money, type User } from '../../lib/api';
 import { BannerCarousel, packBanner, wholesaleBanner } from '../storefront/BannerCarousel';
 import { Failure, Page } from '../../components/Page';
@@ -7,7 +8,7 @@ import { AddressFields, readAddress } from '../checkout/AddressFields';
 import { formText } from '../../lib/forms';
 import { freshKey, orderReference, readOrderResponse, type CheckoutPayload, type Order } from '../orders/model';
 import { errorMessage, jsonBody, useAccount, useResource, type Banner, type EntityId } from '../storefront/model';
-import { blank, buttonOutline, buttonPrimary, copy, field, fieldControl, notice as noticeStyles } from '../storefront/styles';
+import { blank, buttonOutline, buttonPrimary, field, fieldControl, notice as noticeStyles } from '../storefront/styles';
 
 interface BuyerProfile {
   id: EntityId;
@@ -56,10 +57,42 @@ function WholesaleTable({ label, columns, children }: { label: string; columns: 
 }
 
 function WholesaleLanding({ banners }: { banners: Banner[] }) {
-  return <Page title="Wholesale" summary="Apply for a business account to view wholesale prices and order by size and SKU.">
-    <div className={copy}>
-      <div><Link className={buttonPrimary} to="/wholesale/portal">Apply or sign in</Link></div>
-    </div>
+  const dialog = useRef<HTMLDialogElement>(null);
+  const [search, setSearch] = useSearchParams();
+  useEffect(() => {
+    if (search.get('contact') === '1' && !dialog.current?.open) dialog.current?.showModal();
+  }, [search]);
+  const contact = useResource<{ facebookUrl?: string }>('/store-contact');
+  const message = encodeURIComponent('Hello Comfort Skin, I would like to place a wholesale order.');
+  const channels = [
+    { label: 'WhatsApp', href: `https://wa.me/8801887531210?text=${message}`, Icon: MessageCircle },
+    { label: 'Facebook', href: contact.data?.facebookUrl, Icon: MessageCircle },
+    { label: 'Call', href: 'tel:+8801887531210', Icon: Phone },
+    { label: 'Email', href: 'mailto:shop@comfortskinbd.com?subject=Wholesale%20order', Icon: Mail },
+  ];
+  return <Page title="Wholesale" summary="Contact our team about bulk quantities, available sizes, and trade pricing.">
+    <section className="grid overflow-hidden rounded-lg border border-neutral-200 bg-white md:grid-cols-2">
+      <div className="grid content-center justify-items-start gap-4 p-[clamp(1.25rem,5vw,4rem)]">
+        <h2 className="text-balance font-display text-3xl font-bold tracking-tight sm:text-5xl">Order for your business</h2>
+        <p className="max-w-md text-neutral-700">Tell us the brands, sizes, and quantities you need. We’ll confirm availability and pricing with you.</p>
+        <div className="flex flex-wrap gap-3">
+          <button className={buttonPrimary} type="button" onClick={() => dialog.current?.showModal()}>Buy wholesale</button>
+          <Link className={buttonOutline} to="/wholesale/portal">Trade account</Link>
+        </div>
+      </div>
+      <img src="/catalog/comfort-skin-textile-editorial.webp" alt="" className="aspect-[2/1] w-full object-cover motion-safe:transition-opacity motion-safe:duration-500 motion-safe:starting:opacity-0 md:aspect-auto md:h-full" />
+    </section>
+    <dialog ref={dialog} onClose={() => { if (search.has('contact')) setSearch({}, { replace: true }); }} aria-labelledby="wholesale-contact-title" className="m-auto w-[min(94vw,28rem)] rounded-lg border border-neutral-200 bg-white p-5 shadow-xl backdrop:bg-black/60">
+      <div className="flex items-start justify-between gap-3">
+        <h2 id="wholesale-contact-title" className="text-xl font-bold">Contact us for wholesale</h2>
+        <button type="button" className="grid size-10 shrink-0 place-items-center rounded border border-neutral-200" aria-label="Close contact options" onClick={() => dialog.current?.close()}><X size={18} /></button>
+      </div>
+      <div className="mt-4 grid gap-2">
+        {channels.map(({ label, href, Icon }) => href
+          ? <a key={label} className={`${buttonOutline} justify-start`} href={href} target={href.startsWith('https:') ? '_blank' : undefined} rel={href.startsWith('https:') ? 'noopener noreferrer' : undefined}><Icon size={17} aria-hidden="true" />{label}</a>
+          : <span key={label} className="flex min-h-11 items-center gap-2 rounded border border-neutral-200 px-3 text-sm text-neutral-600"><Icon size={17} aria-hidden="true" /> Facebook · unavailable</span>)}
+      </div>
+    </dialog>
     <div className="mt-8"><BannerCarousel slides={[...banners, wholesaleBanner, packBanner]} label="Wholesale campaigns" /></div>
   </Page>;
 }

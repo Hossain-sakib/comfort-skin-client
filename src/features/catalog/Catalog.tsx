@@ -87,12 +87,9 @@ function swatch(value: string) {
   return shades.find(([label]) => body.includes(label))?.[1] ?? 'bg-neutral-950';
 }
 
-function SwatchSample({ color, className, bodyColor, bandColor }: { color: string; className: string; bodyColor?: string | null; bandColor?: string | null }) {
-  const [body, detail] = color.toLowerCase().split(' with ');
-  const band = detail?.includes('tonal') ? body : detail?.includes('outline') ? detail.split(' outline')[0] : detail;
-  return <span className={`relative block shrink-0 overflow-hidden rounded-sm border border-neutral-400 ${className} ${bodyColor ? '' : swatch(color)}`} style={bodyColor ? { backgroundColor: bodyColor } : undefined} aria-hidden="true">
-    {(band || bandColor) && <span className={`absolute inset-x-0 top-0 h-1/3 border-b border-black/15 ${bandColor ? '' : swatch(band ?? color)}`} style={bandColor ? { backgroundColor: bandColor } : undefined} />}
-  </span>;
+function SwatchSample({ color, className, bodyColor }: { color: string; className: string; bodyColor?: string | null }) {
+  return <span className={`block shrink-0 rounded-sm border border-neutral-400 ${className} ${bodyColor ? '' : swatch(color)}`}
+    style={bodyColor ? { backgroundColor: bodyColor } : undefined} aria-hidden="true" />;
 }
 
 function ProductContent({ product, initialColor }: { product: Product; initialColor: string | null }) {
@@ -132,7 +129,7 @@ function ProductContent({ product, initialColor }: { product: Product; initialCo
   const orderQuantity = Math.min(quantity, quantityLimit);
   const swatchFor = (value: string) => {
     const variant = variants.find((item) => item.color === value);
-    return { bodyColor: variant?.swatchBody, bandColor: variant?.swatchBand };
+    return { bodyColor: variant?.swatchBody };
   };
   const category = typeof product.category === 'string' ? product.category : product.category?.name;
 
@@ -229,6 +226,7 @@ function ProductContent({ product, initialColor }: { product: Product; initialCo
           </div>
         </div>}
         {message && <p role="status" className={notice}>{message} <Link className="underline underline-offset-[.2em]" to="/cart">View bag</Link></p>}
+        <Link className={`${underlinedLink} w-fit text-sm font-semibold`} to="/wholesale?contact=1">Buy wholesale</Link>
         <div>
           {product.material && <ProductDetails title="Fabric">{product.material}</ProductDetails>}
           {product.care && <ProductDetails title="Care">{product.care}</ProductDetails>}

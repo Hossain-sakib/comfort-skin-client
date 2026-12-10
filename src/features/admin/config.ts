@@ -63,7 +63,7 @@ export const resources: Record<string, Resource> = {
     field('featured','Featured','check'),field('demo','Demo product','check'),field('active','Publish on storefront','check'),
   ] },
   variants: { title: 'Variants', group: 'Catalog', path: '/admin/variants', columns: ['sku','color','size','packSize','price','active'], roles: catalog, writers: i, fields: [
-    lookup('productId','Product','products'),required('sku','SKU'),required('color','Colour'),field('swatchBody','Body swatch','color',{nullable:true}),field('swatchBand','Waistband swatch','color',{nullable:true}),required('size','Size'),field('packSize','Pack size','number',{defaultValue:1}),required('price','Price in BDT','amount'),active,
+    lookup('productId','Product','products'),required('sku','SKU'),required('color','Colour'),field('swatchBody','Swatch colour','color',{nullable:true}),required('size','Size'),field('packSize','Pack size','number',{defaultValue:1}),required('price','Price in BDT','amount'),active,
   ] },
   categories: { title: 'Categories', group: 'Catalog', path: '/admin/categories', columns: ['name','slug','active'], roles: catalog, fields: named },
   collections: { title: 'Collections', group: 'Catalog', path: '/admin/collections', columns: ['name','slug','active'], roles: catalog, fields: named },
@@ -89,7 +89,7 @@ export const resources: Record<string, Resource> = {
   'inventory-report': { title:'Inventory report', group:'Reports',path:'/admin/reports/inventory',columns:[],roles:i },
   'wholesale-report': { title:'Wholesale report',group:'Reports',path:'/admin/reports/wholesale',columns:[],roles:commerce },
   receivables: { title:'Receivables',group:'Reports',path:'/admin/reports/receivables',columns:[],roles:f },
-  users: { title: 'Staff and access', group: 'Settings', path: '/admin/users', columns: ['name','email','role','active'], roles: ['admin'], fields: [
+  users: { title: 'Users and access', group: 'Settings', path: '/admin/users', columns: ['name','email','phone','role','active'], roles: ['admin'], fields: [
     required('name','Staff name'), required('email','Email address','email'),
     required('password','Initial password (at least 12 characters)','password'),
     choose('role','Role',['admin','inventory','orders','finance','marketing']),

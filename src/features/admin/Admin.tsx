@@ -6,6 +6,7 @@ import { Brand } from '../../components/Brand';
 import SalesAnalytics from './SalesAnalytics';
 import { adjustFields, resources, titleCase, type Resource } from './config';
 import { rowActions, type Action } from './actions';
+import { SelectControl } from '../../components/SelectControl';
 import { AssetUpload, Editor } from './fields';
 import { asRow, dataRows, display, rowId, string, type Row } from './model';
 import { AdminButton, AdminNotice, AdminPageHeading, AdminPanel, AdminPanelHeading, adminActionClass, controlClass, fieldLabelClass } from './ui';
@@ -34,6 +35,7 @@ export default function Admin() {
   const [user, setUser] = useState<User | null>();
   const [failure, setFailure] = useState('');
   const [menu, setMenu] = useState(false);
+  const [pageSearch, setPageSearch] = useState('');
   const location = useLocation();
   useEffect(() => {
     api<{ user: User | null }>('/auth/me').then(result => setUser(result.user)).catch(error => {
@@ -45,6 +47,11 @@ export default function Admin() {
   if (!staff(user)) return <SignIn notice={failure || (user ? 'Sign in with a staff account.' : '')} onSignIn={setUser} />;
 
   const visible = Object.entries(resources).filter(([, value]) => value.roles.includes(user.role));
+  const pageQuery = pageSearch.trim().toLowerCase();
+  const matchedPages = visible.filter(([key, page]) => {
+    const terms = key === 'variants' ? ' price size colour color swatches pack' : key === 'inventory' ? ' stock quantity' : '';
+    return `${page.title} ${page.group}${terms}`.toLowerCase().includes(pageQuery);
+  });
   const headerActionClass = 'max-[760px]:size-11 max-[760px]:px-0';
 
   return <div className="min-h-screen bg-[#f2f2f2] pb-[calc(3.6rem+env(safe-area-inset-bottom))] text-neutral-950 [--font-display:var(--font-sans)] min-[761px]:pb-0 print:bg-white">
@@ -75,15 +82,21 @@ export default function Admin() {
         </div>
         <nav aria-label="Workspace">
           <NavLink className={workspaceNav} to="/admin" end onClick={() => setMenu(false)}><Layers3 size={17} aria-hidden="true" />Overview</NavLink>
+          <label className="relative mt-3 block">
+            <Search size={15} aria-hidden="true" className="pointer-events-none absolute top-3.5 left-3 text-neutral-400" />
+            <input type="search" aria-label="Find a dashboard page" value={pageSearch} onChange={(event) => setPageSearch(event.target.value)}
+              placeholder="Find a page" className="min-h-11 w-full rounded border border-white/25 bg-white/10 py-2 pr-2 pl-9 text-sm text-white placeholder:text-neutral-300" />
+          </label>
+          {pageQuery && matchedPages.length === 0 && <p className="px-2 py-3 text-sm text-neutral-300" role="status">No pages match.</p>}
           {groups.map(group => {
-            const entries = visible.filter(([, definition]) => definition.group === group);
+            const entries = matchedPages.filter(([, definition]) => definition.group === group);
             const active = entries.some(([key]) => location.pathname === `/admin/${key}`);
-            return entries.length > 0 && <details className="group mt-2 rounded-md border border-white/10" key={group + (active ? '-active' : '')} open={active || group === 'Catalog' || undefined}>
+            return entries.length > 0 && <details className="group mt-2 rounded-md border border-white/10" key={group + (active ? '-active' : '')} open={Boolean(pageQuery) || active || group === 'Catalog' || undefined}>
               <summary className="flex min-h-11 cursor-pointer list-none items-center justify-between gap-2 px-3 text-sm font-semibold hover:bg-white/10 [&::-webkit-details-marker]:hidden">
                 {group}<ChevronDown size={15} className="transition-transform group-open:rotate-180" aria-hidden="true" />
               </summary>
               <div className="grid gap-1 p-1">
-                {entries.map(([key, definition]) => <NavLink className={workspaceNav} key={key} to={`/admin/${key}`} onClick={() => setMenu(false)}>{definition.title}</NavLink>)}
+                {entries.map(([key, definition]) => <NavLink className={workspaceNav} key={key} to={`/admin/${key}`} onClick={() => { setMenu(false); setPageSearch(''); }}>{definition.title}</NavLink>)}
               </div>
             </details>;
 
@@ -157,10 +170,10 @@ function Dashboard({ user }: { user: User }) {
     return () => abort.abort();
   }, []);
   const cards = Object.entries(asRow(summary?.counts ?? summary)).filter(([, value]) => typeof value === 'number');
-  const quickLinks = primaryResources.filter(({ id }) => resources[id].roles.includes(user.role));
+  const quickLinks = [...primaryResources, { id: 'variants', title: 'Variants', Icon: Layers3 }].filter(({ id }) => resources[id].roles.includes(user.role));
   return <>
     <AdminPageHeading title="Overview" />
-    {quickLinks.length > 0 && <div className="mb-5 grid gap-2 sm:grid-cols-3 sm:gap-3" aria-label="Quick actions">
+    {quickLinks.length > 0 && <div className="mb-5 grid gap-2 sm:grid-cols-2 sm:gap-3 xl:grid-cols-4" aria-label="Quick actions">
       {quickLinks.map(({ id, title, Icon }) => <Link to={`/admin/${id}`} key={id} className="group flex min-h-16 min-w-0 items-center gap-3 rounded-2xl border border-[#dfdfdf] bg-white px-4 py-3 text-sm font-semibold no-underline hover:border-neutral-400 focus-visible:outline-2 motion-safe:transition-colors">
         <span className="grid size-9 shrink-0 place-items-center rounded-xl bg-[#ededed]" aria-hidden="true"><Icon size={18} /></span>
         <span className="min-w-0 wrap-anywhere">Manage {title.toLowerCase()}</span><ArrowRight size={16} className="ml-auto shrink-0" aria-hidden="true" />
@@ -202,6 +215,7 @@ function Section({ role }: { role: Role }) {
 function ResourcePage({ resource, role }: { resource: Resource; role: Role }) {
   const [params, setParams] = useSearchParams();
   const [rows, setRows] = useState<Row[]>();
+  const [catalogProducts, setCatalogProducts] = useState<Row[]>([]);
   const [selected, setSelected] = useState<Row>();
   const [editor, setEditor] = useState<Action>();
   const [preview, setPreview] = useState<Row>();
@@ -222,14 +236,36 @@ function ResourcePage({ resource, role }: { resource: Resource; role: Role }) {
     return () => abort.abort();
   }, [resource.path, version]);
 
+  useEffect(() => {
+    if (resource !== resources.variants) return;
+    const abort = new AbortController();
+    api<unknown>('/admin/products', { signal: abort.signal }).then(value => setCatalogProducts(dataRows(value))).catch(() => {});
+    return () => abort.abort();
+  }, [resource]);
+
   const editable = resource.fields && (!resource.writers || resource.writers.includes(role));
   const canManageCatalog = resource === resources.products && (role === 'admin' || role === 'inventory');
   const inProductSection = resource === resources.products;
   const productFilter = resource === resources.variants ? params.get('product') : null;
+  const colourFilter = resource === resources.variants ? params.get('colour') : null;
+  const sizeFilter = resource === resources.variants ? params.get('size') : null;
+  const productRows = (rows ?? []).filter((row) => !productFilter || string(row.productId) === productFilter);
+  const variantFilters = [
+    { key: 'colour', label: 'Colour', value: colourFilter, choices: [...new Set(productRows.map((row) => string(row.color)).filter(Boolean))].sort() },
+    { key: 'size', label: 'Size', value: sizeFilter, choices: [...new Set(productRows.map((row) => string(row.size)).filter(Boolean))] },
+  ];
+  function filterVariants(key: string, value: string) {
+    const next = new URLSearchParams(params);
+    if (key === 'product') { next.delete('colour'); next.delete('size'); }
+    if (value) next.set(key, value);
+    else next.delete(key);
+    setChecked([]);
+    setParams(next);
+  }
   const loading = rows === undefined;
   const columns = resource.columns.length ? resource.columns : Object.keys(rows?.[0] ?? {});
   const query = search.trim().toLowerCase();
-  const matching = (rows ?? []).filter(row => (!productFilter || string(row.productId) === productFilter) &&
+  const matching = productRows.filter(row => (!colourFilter || string(row.color) === colourFilter) && (!sizeFilter || string(row.size) === sizeFilter) &&
     (!query || Object.values(row).some(value => string(value).toLowerCase().includes(query))));
   const canBulkEdit = Boolean(editable && (resource === resources.products || resource === resources.variants) && ['admin', 'inventory'].includes(role));
   const visibleSelection = matching.filter((row) => checked.includes(rowId(row)));
@@ -240,7 +276,7 @@ function ResourcePage({ resource, role }: { resource: Resource; role: Role }) {
     setChecked((current) => current.includes(key) ? current.filter((id) => id !== key) : [...current, key]);
   }
 
-  const bulkKeys = inProductSection ? ['categoryId', 'fabric', 'care', 'sizeGuide'] : ['color', 'size', 'packSize', 'price', 'swatchBody', 'swatchBand'];
+  const bulkKeys = inProductSection ? ['categoryId', 'fabric', 'care', 'sizeGuide'] : ['color', 'size', 'packSize', 'price', 'swatchBody'];
   const bulkFields = (resource.fields ?? []).filter((item) => bulkKeys.includes(item.key))
     .map((item) => ({ ...item, required: false, nullable: false, defaultValue: undefined }));
   async function applyBulk(ids: string[], changes: Row, key: string) {
@@ -316,8 +352,15 @@ function ResourcePage({ resource, role }: { resource: Resource; role: Role }) {
         <Link className={adminActionClass()} to="/shop">View storefront <ArrowRight size={16} /></Link>
       </div>
     </AdminPanel>}
-    {status && <AdminNotice>{status}</AdminNotice>}
-    {failure && <AdminNotice error>{failure}</AdminNotice>}
+    {(status || failure) && <div className="fixed right-3 bottom-17 z-40 w-[min(calc(100vw-1.5rem),25rem)] rounded-md border border-neutral-300 bg-white p-2 shadow-xl motion-safe:transition-[opacity,translate] motion-safe:starting:translate-y-2 motion-safe:starting:opacity-0 md:right-5 md:bottom-5 print:hidden">
+      <div className="flex items-start gap-2">
+        <div className="min-w-0 flex-1">
+          {status && <AdminNotice>{status}</AdminNotice>}
+          {failure && <AdminNotice error>{failure}</AdminNotice>}
+        </div>
+        <AdminButton size="icon" aria-label="Dismiss notification" onClick={() => { setStatus(''); setFailure(''); }}><X size={17} /></AdminButton>
+      </div>
+    </div>}
     <div ref={actionPanel} tabIndex={-1} className="scroll-mt-24 outline-none">
     {bulkIds && <Editor title={`Bulk edit ${bulkIds.length} selected`} fields={bulkFields}
       description="Fill in only the fields you want to change. Save to apply them to every selected row."
@@ -360,7 +403,17 @@ function ResourcePage({ resource, role }: { resource: Resource; role: Role }) {
           <Search size={17} aria-hidden="true" className="shrink-0" />
           <input className={controlClass} type="search" aria-label={`Search ${resource.title.toLowerCase()}`} placeholder={`Search ${resource.title.toLowerCase()}`} value={search} onChange={event => setSearch(event.target.value)} />
         </label>
-        {productFilter && <AdminButton size="small" onClick={() => setParams({})}>Show all variants</AdminButton>}
+        {resource === resources.variants && catalogProducts.length > 0 && <SelectControl className={`${controlClass} sm:w-52`} aria-label="Filter variants by product" value={productFilter ?? ''}
+          onChange={(event) => filterVariants('product', event.currentTarget.value)}>
+          <option value="">All products</option>
+          {catalogProducts.map((product) => <option key={rowId(product)} value={rowId(product)}>{string(product.name)}</option>)}
+        </SelectControl>}
+        {resource === resources.variants && variantFilters.map(({ key, label: name, value, choices }) => choices.length > 0 && <SelectControl
+          key={key} className={`${controlClass} sm:w-40`} aria-label={`Filter variants by ${name.toLowerCase()}`} value={value ?? ''}
+          onChange={(event) => filterVariants(key, event.currentTarget.value)}>
+          <option value="">All {name.toLowerCase()}s</option>
+          {choices.map((entry) => <option key={entry} value={entry}>{entry}</option>)}
+        </SelectControl>)}
         <span role="status">{loading ? 'Loading…' : `${matching.length} ${matching.length === 1 ? 'record' : 'records'}`}</span>
       </div>
       {canBulkEdit && matching.length > 0 && <div className="flex flex-wrap items-center gap-3 border-t border-neutral-200 px-4 py-2">
@@ -381,7 +434,7 @@ function ResourcePage({ resource, role }: { resource: Resource; role: Role }) {
         </>}
       </div>}
       {loading ? <p className="p-4" role="status">Loading records…</p> : matching.length === 0 ? <p className="p-4">No records found.</p> :
-        <Table rows={matching} columns={columns} selection={canBulkEdit ? { checked, toggle: toggleRow, disabled: bulkBusy } : undefined} onOpen={open} onEdit={inProductSection && editable ? edit : undefined} />}
+        <Table rows={matching} columns={columns} selection={canBulkEdit ? { checked, toggle: toggleRow, disabled: bulkBusy } : undefined} onOpen={open} onEdit={(inProductSection || resource === resources.variants) && editable ? edit : undefined} />}
     </AdminPanel>
   </>;
 }

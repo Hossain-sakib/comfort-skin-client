@@ -5,6 +5,7 @@ import { api, type User } from '../../lib/api';
 import { Brand } from '../../components/Brand';
 import { AccountContext, CartContext, bannerLink, loadCart, canOpenOwnerDashboard, useAccount, useCart, useResource, type Banner, type CartItem } from './model';
 import { CatalogPage, ProductPage, SizeGuide, StoreInfo } from '../catalog/Catalog';
+import { CookieNotice, StorePolicy } from './StorePolicies';
 import { HomePage } from './HomePage';
 import { HeaderSearch } from "./HeaderSearch";
 import { Page } from '../../components/Page';
@@ -108,7 +109,7 @@ function Footer() {
           { to: '/shop', text: 'All underwear' }, { to: '/size-guide', text: 'Size guide' }, { to: '/wholesale', text: 'Wholesale' },
         ]} />
         <FooterNavigation title="Help" label="Order help" links={[
-          { to: '/track', text: 'Track an order' }, { to: '/help', text: 'Delivery and returns' }, { to: '/account', text: 'My account' },
+          { to: '/track', text: 'Track an order' }, { to: '/shipping', text: 'Shipping' }, { to: '/returns', text: 'Returns' }, { to: '/privacy', text: 'Privacy' }, { to: '/terms', text: 'Terms' }, { to: '/account', text: 'My account' },
         ]} />
       </div>
       <div className="mt-8 flex justify-between gap-4 border-t border-[#444] pt-4 text-[.86rem] text-[#ccc] max-[620px]:flex-wrap">
@@ -187,12 +188,17 @@ export default function Storefront() {
             <Route path="account/*" element={<AccountPage />} />
             <Route path="track" element={<TrackPage />} />
             <Route path="wholesale/*" element={<WholesalePage banners={banners.filter((banner) => banner.placement === 'wholesale')} />} />
+            <Route path="privacy" element={<StorePolicy kind="privacy" />} />
+            <Route path="returns" element={<StorePolicy kind="returns" />} />
+            <Route path="shipping" element={<StorePolicy kind="shipping" />} />
+            <Route path="terms" element={<StorePolicy kind="terms" />} />
             <Route path="help" element={<StoreInfo />} />
             <Route path="*" element={<Page title="Page unavailable"><Link className={underlinedLink} to="/shop">Browse underwear</Link></Page>} />
           </Routes>
         </main>
         <Footer />
         <ShopQuickAccess />
+        <CookieNotice />
       </div>
     </CartContext.Provider>
   </AccountContext.Provider>;

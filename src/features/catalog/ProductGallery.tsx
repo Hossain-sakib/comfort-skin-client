@@ -41,6 +41,23 @@ export function ProductGallery({ product, color, pack, setColors }: { product: P
       className={pair === 2 ? 'col-span-2 mx-auto max-w-1/2 object-contain' : 'object-contain'} sizes="(max-width: 550px) 45vw, 260px" />)}
   </div>;
 
+  const boxPairs = (pack === 3 ? setPhotos : matchingPhotos.slice(0, 1));
+  const boxWindow = photo.url === '/catalog/calvin-solid-retail-box.webp' ? 'left-[50%] top-[31.3%] h-[43.4%] w-[18%]'
+    : photo.url === '/catalog/calvin-print-retail-box.webp' ? 'left-[48.2%] top-[29.6%] h-[49.2%] w-[21.5%]' : '';
+  const boxPreview = currentKind === 'packaging' && boxPairs.length > 0 && (
+    boxWindow ? <div role="img" aria-label="Box preview with the selected colours" className="relative mx-auto aspect-square h-full max-h-[75vh] w-auto max-w-full">
+      <CatalogImage image={{ ...photo, alt: '' }} className="size-full object-contain" />
+      <div className={`absolute grid overflow-hidden rounded-[8%] bg-neutral-100 ${boxWindow}`} aria-hidden="true">
+        {boxPairs.map((pair, i) => <div className="relative min-h-0 overflow-hidden" key={i}>
+          <img src={pair.url} alt="" className="absolute top-1/2 left-1/2 w-[275%] max-w-none -translate-x-1/2 -translate-y-[42%]" />
+        </div>)}
+      </div>
+    </div> : <div role="img" aria-label="Retail box and selected colour" className="grid w-full grid-cols-2 items-center px-2">
+      <CatalogImage image={{ ...photo, alt: '' }} className="object-contain" />
+      <CatalogImage image={{ ...boxPairs[0], alt: '' }} className="object-contain" />
+    </div>
+  );
+
   return <div className="grid w-full min-w-0 self-start gap-3 md:sticky md:top-24">
     {photos.length > 0 && boxes.length > 0 && <div className="flex gap-4 border-b border-neutral-200" role="group" aria-label="Gallery type">
       {([['product', pack === 3 && matchingPhotos.length ? 'Set preview' : 'Product photos'], ['packaging', 'Box photos']] as const).map(([value, label]) => <button
@@ -49,7 +66,7 @@ export function ProductGallery({ product, color, pack, setColors }: { product: P
     </div>}
     <div className="relative aspect-square overflow-hidden rounded-sm border border-neutral-200 bg-white md:aspect-auto md:h-[clamp(14rem,calc(100dvh-15rem),52rem)]">
       <button type="button" className="grid size-full cursor-zoom-in place-items-center" aria-label="Enlarge photo" onClick={() => dialog.current?.showModal()}>
-        {setPreview || <CatalogImage key={photo.url} image={photo} sizes="(max-width: 767px) 94vw, 52vw" className="size-full object-contain motion-safe:transition-opacity motion-safe:duration-300 motion-safe:starting:opacity-70" priority />}
+        {boxPreview || setPreview || <CatalogImage key={photo.url} image={photo} sizes="(max-width: 767px) 94vw, 52vw" className="size-full object-contain motion-safe:transition-opacity motion-safe:duration-300 motion-safe:starting:opacity-70" priority />}
         <span className={`absolute right-3 bottom-3 ${galleryButton}`} aria-hidden="true"><Maximize2 size={17} /></span>
       </button>
       {shown.length > 1 && <div className="pointer-events-none absolute inset-x-2 top-1/2 flex -translate-y-1/2 justify-between sm:inset-x-3">
@@ -66,7 +83,7 @@ export function ProductGallery({ product, color, pack, setColors }: { product: P
     </div>}
     <dialog ref={dialog} aria-label={photo.alt} className="m-auto w-full max-h-[92dvh] max-w-[min(96vw,900px)] bg-white p-1 backdrop:bg-black/75">
       <button type="button" className={`absolute top-2 right-2 ${galleryButton}`} aria-label="Close enlarged photo" onClick={() => dialog.current?.close()}><X size={19} /></button>
-      {setPreview || <CatalogImage image={photo} className="max-h-[89dvh] object-contain" sizes="min(96vw, 900px)" />}
+      {boxPreview || setPreview || <CatalogImage image={photo} className="max-h-[89dvh] object-contain" sizes="min(96vw, 900px)" />}
     </dialog>
   </div>;
 }
