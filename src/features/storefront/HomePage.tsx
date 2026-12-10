@@ -16,30 +16,30 @@ const lightLink = `${actionLink} bg-[#fafafa] text-[#171717] hover:bg-white`;
 const arrow = 'shrink-0 motion-safe:transition-transform motion-safe:group-hover:translate-x-0.5';
 function HomeHero({ banner }: { banner: Banner }) {
   const cta = banner.cta || banner.ctaLabel || banner.ctaText;
-  return <section className="bg-white">
-    <div className={`${contentWidth} grid gap-4 pt-8 pb-6 md:grid-cols-[minmax(0,1.5fr)_minmax(0,1fr)] md:items-end md:gap-10 md:pt-12 md:pb-8`}>
+  return <section className="grid bg-neutral-950 text-white md:min-h-[calc(100svh-6rem)] md:grid-cols-2">
+    <div className="flex flex-col justify-center gap-6 px-[clamp(1.25rem,6vw,7rem)] py-10 md:gap-8 md:py-16">
       <h1 className="max-w-[15ch] font-display text-[clamp(2.7rem,6.4vw,7.2rem)] leading-[.9] font-[760] tracking-[-.075em] text-balance wrap-anywhere motion-safe:transition-[opacity,translate] motion-safe:duration-500 motion-safe:starting:translate-y-2 motion-safe:starting:opacity-0">{banner.headline}</h1>
       <div className="grid justify-items-start gap-3">
-        {banner.body && <p className="max-w-[37ch] text-sm leading-relaxed text-neutral-700 sm:text-base">{banner.body}</p>}
+        {banner.body && <p className="max-w-[37ch] text-sm leading-relaxed text-neutral-300 sm:text-base">{banner.body}</p>}
         <div className="flex flex-wrap items-center gap-x-4 gap-y-2">
-          <Link className={`${actionLink} bg-black text-white hover:bg-neutral-800`} to={bannerLink(banner.destination, '/shop')}>
+          <Link className={`${lightLink}`} to={bannerLink(banner.destination, '/shop')}>
             {cta || 'Shop trunks'}<ArrowUpRight size={17} aria-hidden="true" />
           </Link>
-          {banner.destination !== '/size-guide' && <Link className={`${underlinedLink} gap-1.5 text-sm font-semibold`} to="/size-guide">Size guide</Link>}
+          {banner.destination !== '/size-guide' && <Link className={`${underlinedLink} gap-1.5 text-sm font-semibold text-white hover:text-neutral-300`} to="/size-guide">Size guide</Link>}
         </div>
       </div>
     </div>
-    <div className="relative aspect-[1.55] overflow-hidden bg-neutral-100 md:aspect-[3.3]">
+    <div className="relative aspect-[1.55] overflow-hidden bg-neutral-200 md:aspect-auto">
       <BannerImage banner={bannerArtwork(banner) ? banner : exportBanner} hero />
     </div>
   </section>;
 }
 
 const exportBanner: Banner = {
-  id: 'export-quality', placement: 'hero', headline: 'Men’s trunks',
+  id: 'export-quality', placement: 'hero', headline: 'Men’s trunks for every day',
   body: 'Jockey, Tommy Hilfiger and Calvin Klein. Single pairs and boxes of three.',
   cta: 'Shop the collection', destination: '/shop',
-  desktopImage: '/catalog/comfort-skin-catalog-editorial.webp', mobileImage: '/catalog/comfort-skin-catalog-editorial-mobile.webp',
+  desktopImage: '/catalog/comfort-skin-textile-campaign.webp', mobileImage: '/catalog/comfort-skin-textile-campaign-mobile.webp',
   alt: '',
 };
 
