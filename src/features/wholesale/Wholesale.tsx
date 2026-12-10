@@ -2,14 +2,14 @@ import { Mail, MessageCircle, Phone, X } from 'lucide-react';
 import { useEffect, useRef, useState, type FormEvent, type ReactNode } from 'react';
 import { Link, Route, Routes, useNavigate, useSearchParams } from 'react-router-dom';
 import { api, money, type User } from '../../lib/api';
-import { BannerCarousel, packBanner, wholesaleBanner } from '../storefront/BannerCarousel';
+import { BannerCarousel } from '../storefront/BannerCarousel';
 import { Failure, Page } from '../../components/Page';
 import type { VerificationSettings } from '../identity/contact';
 import { AddressFields, readAddress } from '../checkout/AddressFields';
 import { formText } from '../../lib/forms';
 import { freshKey, orderReference, readOrderResponse, type CheckoutPayload, type Order } from '../orders/model';
 import { errorMessage, jsonBody, useAccount, useResource, type Banner, type EntityId } from '../storefront/model';
-import { blank, buttonOutline, buttonPrimary, field, fieldControl, notice as noticeStyles } from '../storefront/styles';
+import { blank, buttonOutline, buttonPrimary, buttonWhite, contentWidth, field, fieldControl, notice as noticeStyles } from '../storefront/styles';
 
 interface BuyerProfile {
   id: EntityId;
@@ -71,17 +71,17 @@ function WholesaleLanding({ banners }: { banners: Banner[] }) {
     { label: 'Call', href: 'tel:+8801887531210', Icon: Phone },
     { label: 'Email', href: 'mailto:shop@comfortskinbd.com?subject=Wholesale%20order', Icon: Mail },
   ];
-  return <Page title="Wholesale" summary="Contact our team about bulk quantities, available sizes, and trade pricing.">
-    <section className="grid overflow-hidden rounded-lg border border-neutral-200 bg-white md:grid-cols-2">
+  return <>
+    <section className="grid min-w-0 overflow-hidden bg-neutral-950 text-white md:grid-cols-2">
       <div className="grid content-center justify-items-start gap-4 p-[clamp(1.25rem,5vw,4rem)]">
-        <h2 className="text-balance font-display text-3xl font-bold tracking-tight sm:text-5xl">Order for your business</h2>
-        <p className="max-w-md text-neutral-700">Tell us the brands, sizes, and quantities you need. We’ll confirm availability and pricing with you.</p>
+        <h1 className="text-balance font-display text-[clamp(2.8rem,6vw,6.5rem)] leading-[.95] font-bold tracking-[-.06em]">Wholesale for your business</h1>
+        <p className="max-w-md text-neutral-300">Tell us the brands, sizes, and quantities you need. We’ll confirm availability and pricing with you.</p>
         <div className="flex flex-wrap gap-3">
-          <button className={buttonPrimary} type="button" onClick={() => dialog.current?.showModal()}>Buy wholesale</button>
-          <Link className={buttonOutline} to="/wholesale/portal">Wholesale sign in</Link>
+          <button className={buttonWhite} type="button" onClick={() => dialog.current?.showModal()}>Buy wholesale</button>
+          <Link className={`${buttonOutline} border-white text-white hover:bg-white/15`} to="/wholesale/portal">Wholesale sign in</Link>
         </div>
       </div>
-      <img src="/catalog/comfort-skin-textile-editorial.webp" alt="" className="aspect-[2/1] w-full object-cover motion-safe:transition-opacity motion-safe:duration-500 motion-safe:starting:opacity-0 md:aspect-auto md:h-full" />
+      <img src="/catalog/comfort-skin-trade-studio.webp" alt="" className="aspect-[2/1] w-full object-cover motion-safe:transition-opacity motion-safe:duration-500 motion-safe:starting:opacity-0 md:aspect-auto md:min-h-[28rem] md:h-full" />
     </section>
     <dialog ref={dialog} onClose={() => { if (search.has('contact')) setSearch({}, { replace: true }); }} aria-labelledby="wholesale-contact-title" className="m-auto w-[min(94vw,28rem)] rounded-lg border border-neutral-200 bg-white p-5 shadow-xl backdrop:bg-black/60">
       <div className="flex items-start justify-between gap-3">
@@ -94,8 +94,17 @@ function WholesaleLanding({ banners }: { banners: Banner[] }) {
           : <span key={label} className="flex min-h-11 items-center gap-2 rounded border border-neutral-200 px-3 text-sm text-neutral-600"><Icon size={17} aria-hidden="true" /> Facebook · unavailable</span>)}
       </div>
     </dialog>
-    <div className="mt-8"><BannerCarousel slides={[...banners, wholesaleBanner, packBanner]} label="Wholesale campaigns" /></div>
-  </Page>;
+    <section className={`${contentWidth} grid gap-3 py-8 sm:grid-cols-3 lg:py-12`} aria-label="How to order wholesale">
+      {[
+        ['Send your requirements', 'Share the brand, sizes and quantities you need.'],
+        ['Review your quote', 'We confirm stock, trade pricing and delivery details.'],
+        ['Confirm your order', 'Approve the quote with our team to proceed.'],
+      ].map(([title, detail]) => <div key={title} className="rounded-sm border border-neutral-200 bg-white p-4 sm:p-6">
+        <h2 className="font-bold">{title}</h2><p className="mt-2 text-sm text-neutral-700">{detail}</p>
+      </div>)}
+    </section>
+    {banners.length > 0 && <div className={`${contentWidth} pb-8`}><BannerCarousel slides={banners} label="Wholesale campaigns" /></div>}
+  </>;
 }
 
 function BuyerApplication({ user, refresh }: { user: User; refresh: () => void }) {

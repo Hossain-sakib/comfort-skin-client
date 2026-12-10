@@ -162,9 +162,9 @@ function ProductContent({ product, initialColor }: { product: Product; initialCo
     <nav className="mb-5 flex flex-wrap items-center gap-[.6rem] text-[.88rem] text-[#555] [&_a]:underline [&_a]:underline-offset-[.2em]" aria-label="Breadcrumb"><Link to="/">Home</Link><span>/</span><Link to="/shop">Men’s underwear</Link><span>/</span><span aria-current="page">{product.name}</span></nav>
     <div className="grid w-full items-start gap-[clamp(1rem,4vw,5rem)] md:grid-cols-[minmax(0,1.15fr)_minmax(0,1fr)]">
       <ProductGallery key={color + pack} product={product} color={color} pack={pack} setColors={slots} />
-      <div className="grid gap-4 leading-[1.55] max-[620px]:gap-[.9rem]">
+      <div className="grid gap-4 rounded-md border border-neutral-200 bg-white p-[clamp(1rem,2.8vw,2.5rem)] leading-[1.55]">
         {category && <p className={`${kicker} text-[#555]`}>{category}</p>}
-        <h1 className="font-display text-[clamp(2rem,4.4vw,4.85rem)] leading-[.97] font-[710] tracking-[-.055em] text-balance wrap-anywhere">{product.name}</h1>
+        <h1 className="font-display text-[clamp(2rem,3.6vw,4rem)] leading-[.97] font-[710] tracking-[-.055em] text-balance wrap-anywhere">{product.name}</h1>
         {!product.preview && typeof price === 'number' && <p className="text-[1.22rem] font-[750] tabular-nums">{from ? 'From ' : ''}{money(price)}</p>}
         {product.description && <p className="max-w-[58ch] text-[#444]">{product.description}</p>}
         {packs.length > 0 && <ProductChoices title="Pack">

@@ -12,39 +12,33 @@ import { contentWidth, underlinedLink } from './styles';
 const title = 'font-display text-[clamp(2.2rem,5vw,4.75rem)] leading-none font-[720] tracking-[-.06em] text-balance';
 const section = `${contentWidth} scroll-mt-20 py-[clamp(3.5rem,8vw,7.5rem)]`;
 const actionLink = 'group inline-flex min-h-12 w-fit items-center justify-center gap-3 rounded-md border border-transparent px-5 py-3 text-sm font-semibold no-underline motion-safe:transition-colors';
-const darkLink = `${actionLink} bg-[#171717] text-white hover:bg-[#333333]`;
 const lightLink = `${actionLink} bg-[#fafafa] text-[#171717] hover:bg-white`;
 const arrow = 'shrink-0 motion-safe:transition-transform motion-safe:group-hover:translate-x-0.5';
 function HomeHero({ banner }: { banner: Banner }) {
   const cta = banner.cta || banner.ctaLabel || banner.ctaText;
-  return <div className="grid w-full overflow-hidden bg-[#e8e8e8] md:min-h-[calc(100svh-6.9rem)] md:grid-cols-2">
-    <div className="grid min-w-0 content-center justify-items-start px-[clamp(1rem,5vw,6rem)] py-[clamp(2.8rem,7vw,7rem)]">
-      {banner.id === 'export-quality' && <p className="mb-3 text-xs font-semibold tracking-[.14em] text-[#5a5a5a] uppercase">Export quality</p>}
-      <h1 className="max-w-[12ch] font-display text-[clamp(3rem,10vw,5.75rem)] leading-[.94] font-[720] tracking-[-.067em] text-balance wrap-anywhere motion-safe:transition-[opacity,translate] motion-safe:duration-700 motion-safe:starting:translate-y-4 motion-safe:starting:opacity-0 md:text-[clamp(3.6rem,7vw,8rem)]">
+  return <div className="relative isolate grid min-h-[min(580px,81svh)] w-full items-end overflow-hidden bg-neutral-950 text-white md:min-h-[calc(100svh-7rem)] md:items-center">
+    <div className="absolute inset-0 -z-20">
+      <BannerImage banner={bannerArtwork(banner) ? banner : exportBanner} hero />
+    </div>
+    <div className="absolute inset-0 -z-10 bg-linear-to-t from-black via-black/65 to-black/15 md:bg-linear-to-r md:from-black/95 md:via-black/55 md:to-black/5" />
+    <div className="min-w-0 px-[clamp(1.25rem,7vw,8rem)] pt-28 pb-14 md:py-24">
+      <h1 className="max-w-[12ch] font-display text-[clamp(3rem,8vw,8rem)] leading-[.92] font-[760] tracking-[-.07em] text-balance wrap-anywhere motion-safe:transition-[opacity,translate] motion-safe:duration-500 motion-safe:starting:translate-y-3 motion-safe:starting:opacity-0">
         {banner.headline}
       </h1>
-      {banner.body && <p className="mt-5 max-w-[35ch] text-base leading-relaxed wrap-anywhere text-[#494949] motion-safe:transition-[opacity,translate] motion-safe:delay-150 motion-safe:duration-500 motion-safe:starting:translate-y-4 motion-safe:starting:opacity-0 lg:text-lg">
-        {banner.body}
-      </p>}
-      <div className="mt-7 flex flex-wrap items-center gap-x-5 gap-y-2 motion-safe:transition-[opacity,translate] motion-safe:delay-200 motion-safe:duration-500 motion-safe:starting:translate-y-3 motion-safe:starting:opacity-0">
-        <Link className={darkLink} to={bannerLink(banner.destination, '/shop')}>{cta || 'Shop trunks'} <ArrowUpRight size={17} aria-hidden="true" /></Link>
+      {banner.body && <p className="mt-5 max-w-[34ch] text-base leading-relaxed text-neutral-200 md:text-lg">{banner.body}</p>}
+      <div className="mt-6 flex flex-wrap items-center gap-x-5 gap-y-2">
+        <Link className={lightLink} to={bannerLink(banner.destination, '/shop')}>{cta || 'Shop trunks'} <ArrowUpRight size={17} aria-hidden="true" /></Link>
         {banner.destination !== '/size-guide' && <Link className={`${underlinedLink} gap-1.5 text-sm font-semibold`} to="/size-guide">Size guide <ArrowRight size={14} aria-hidden="true" /></Link>}
       </div>
-    </div>
-    <div className="relative min-h-[min(76vw,24rem)] overflow-hidden bg-[#cccccc] md:min-h-0">
-      {bannerArtwork(banner) ? <BannerImage banner={banner} hero /> : <picture>
-        <source media="(max-width: 767px)" srcSet="/brand/comfort-skin-ribbon-mobile.webp" />
-        <img className="absolute inset-0 size-full object-cover object-[83%_center] motion-safe:transition-[scale] motion-safe:duration-1000 motion-safe:starting:scale-[1.06]" src="/brand/comfort-skin-ribbon.webp" alt="" fetchPriority="high" />
-      </picture>}
     </div>
   </div>;
 }
 
 const exportBanner: Banner = {
-  id: 'export-quality', placement: 'hero', headline: 'Men’s trunks',
+  id: 'export-quality', placement: 'hero', headline: 'Everyday essentials',
   body: 'Jockey, Tommy Hilfiger and Calvin Klein. Single pairs and boxes of three.',
   cta: 'Shop the collection', destination: '/shop',
-  desktopImage: '/catalog/comfort-skin-textile-editorial.webp', mobileImage: '/catalog/comfort-skin-textile-editorial-mobile.webp',
+  desktopImage: '/catalog/comfort-skin-home-studio.webp', mobileImage: '/catalog/comfort-skin-home-studio-mobile.webp',
   alt: '',
 };
 

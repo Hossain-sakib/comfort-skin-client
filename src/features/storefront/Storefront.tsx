@@ -58,7 +58,7 @@ function Header({ announcement }: { announcement?: Banner }) {
         ? <a className="underline underline-offset-3" href={bannerLink(announcement.destination, '/shop')}>{announcement.headline}</a>
         : 'Delivery across Bangladesh'}
     </div>
-    <header className="sticky top-0 z-30 border-b border-[#d3d3d3] bg-[#fafafa]/95 backdrop-blur-md" onKeyDown={(event) => {
+    <header className="sticky top-0 z-30 border-b border-[#d3d3d3] bg-white/95 backdrop-blur-md" onKeyDown={(event) => {
       if (event.key === 'Escape' && menu) {
         setMenu(false);
         menuButton.current?.focus();
@@ -172,7 +172,7 @@ export default function Storefront() {
 
   return <AccountContext.Provider value={{ user, setUser }}>
     <CartContext.Provider value={{ items, add, update, clear: () => setItems([]) }}>
-      <div className="bg-[#fafafa] pb-[calc(3.85rem+env(safe-area-inset-bottom))] text-[#141414] [font-synthesis:none] md:pb-0 [&_button:disabled]:cursor-default [&_button:disabled]:opacity-50 [&_button:enabled]:cursor-pointer">
+      <div className="bg-white pb-[calc(3.85rem+env(safe-area-inset-bottom))] text-[#141414] [font-synthesis:none] md:pb-0 [&_button:disabled]:cursor-default [&_button:disabled]:opacity-50 [&_button:enabled]:cursor-pointer">
         <a className="fixed -top-40 left-4 z-40 bg-white p-4 underline focus:top-4" href="#shop-main">Skip to content</a>
         <Header announcement={banners.find((banner) => banner.placement === 'announcement')} />
         <main id="shop-main" tabIndex={-1}>
