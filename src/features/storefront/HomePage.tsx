@@ -43,6 +43,22 @@ const exportBanner: Banner = {
   alt: '',
 };
 
+const homeCampaigns: Banner[] = [
+  {
+    id: 'home-fit-guide', placement: 'hero', headline: 'Find your fit',
+    body: 'Use your waist measurement to find the right size before you order.',
+    cta: 'View size guide', destination: '/size-guide',
+    desktopImage: '/catalog/comfort-skin-home-studio.webp',
+    mobileImage: '/catalog/comfort-skin-home-studio-mobile.webp',
+  },
+  {
+    id: 'home-trade', placement: 'hero', headline: 'Shop wholesale',
+    body: 'Get in touch about bulk orders, available sizes, and trade pricing.',
+    cta: 'Explore wholesale', destination: '/wholesale',
+    desktopImage: '/catalog/comfort-skin-trade-editorial.webp',
+  },
+];
+
 const featuredBrands = [
   { key: 'jockey', name: 'Jockey', logo: 'jockey.png', caption: 'Heather tones and contrast waistbands.' },
   { key: 'tommy-hilfiger', name: 'Tommy Hilfiger', logo: 'tommy-hilfiger.svg', caption: 'Classic colours with signature flag waistbands.' },
@@ -62,7 +78,7 @@ function BrandCollection({ collections, products }: { collections: Collection[];
         {featuredBrands.map(({ name, key, logo, caption }) => {
           const collection = collections.find((entry) => (entry.slug === key || entry.slug === `brand-${key}`) && products.some((product) => inCollection(product, entry)));
           return <Link key={key} aria-label={`Shop ${name}`} to={collection ? `/collections/${encodeURIComponent(collection.slug)}` : `/shop?q=${encodeURIComponent(name)}`}
-            className="group grid min-h-40 grid-cols-[1fr_auto] content-between items-end gap-4 rounded-sm border border-neutral-200 bg-white px-5 py-5 no-underline hover:border-neutral-950 motion-safe:transition-colors">
+            className="group grid min-h-40 grid-cols-[1fr_auto] content-between items-end gap-4 rounded-sm border border-neutral-200 bg-white px-5 py-5 no-underline hover:border-neutral-950 hover:bg-neutral-50 motion-safe:transition-[background-color,border-color,translate] motion-safe:hover:-translate-y-0.5">
             <img className="col-span-2 h-12 w-40 object-contain object-left" src={`/brand/retail/${logo}`} alt={name} loading="lazy" />
             <p className="text-sm text-neutral-700">{caption}</p>
             <ArrowUpRight className={arrow} size={19} aria-hidden="true" />
@@ -95,7 +111,7 @@ function PackOptions() {
       <h2 id="pack-options-heading" className={`${title} mb-7 lg:mb-10`}>Choose your pack</h2>
       <div className="grid gap-3 sm:grid-cols-2 lg:gap-4">
         {options.map((option) => <Link to={`/shop?pack=${option.pairs}`} key={option.pairs}
-          className={`group relative isolate flex min-h-[12rem] overflow-hidden rounded-[1.2rem] p-5 no-underline sm:p-7 lg:min-h-[15rem] lg:p-8 ${option.className}`}>
+          className={`group relative isolate flex min-h-[12rem] overflow-hidden rounded-md border border-black/10 p-5 no-underline hover:border-black motion-safe:transition-[border-color,translate] motion-safe:hover:-translate-y-0.5 sm:p-7 lg:min-h-[15rem] lg:p-8 ${option.className}`}>
           <div className="pointer-events-none absolute right-5 bottom-4 text-neutral-400 sm:right-8" aria-hidden="true">
             {option.pairs === 1 ? <Layers size={56} strokeWidth={1} /> : <Package size={56} strokeWidth={1} />}
           </div>
@@ -178,7 +194,7 @@ export function HomePage({ banners }: { banners: Banner[] }) {
   const collections = useResource<Collection[]>('/collections');
   const products = catalog.data ?? [];
   const featured = products.filter((product) => product.featured);
-  const hero = [exportBanner, ...banners.filter((banner) => ['hero', 'home'].includes(banner.placement))];
+  const hero = [exportBanner, ...homeCampaigns, ...banners.filter((banner) => ['hero', 'home'].includes(banner.placement))];
   return <div className="bg-white text-[#171717]">
     <BannerCarousel slides={hero} label="Shop campaigns" featured renderSlide={(slide) => <HomeHero banner={slide} />} />
     {catalog.error && <section className={`${contentWidth} py-6`} aria-label="Catalog status"><Failure message={catalog.error} retry={catalog.retry} /></section>}
