@@ -4,6 +4,7 @@ import { Link, Route, Routes, useNavigate, useSearchParams } from 'react-router-
 import { api, money, type User } from '../../lib/api';
 import { BannerCarousel, packBanner, wholesaleBanner } from '../storefront/BannerCarousel';
 import { Failure, Page } from '../../components/Page';
+import type { VerificationSettings } from '../identity/contact';
 import { AddressFields, readAddress } from '../checkout/AddressFields';
 import { formText } from '../../lib/forms';
 import { freshKey, orderReference, readOrderResponse, type CheckoutPayload, type Order } from '../orders/model';
@@ -77,7 +78,7 @@ function WholesaleLanding({ banners }: { banners: Banner[] }) {
         <p className="max-w-md text-neutral-700">Tell us the brands, sizes, and quantities you need. We’ll confirm availability and pricing with you.</p>
         <div className="flex flex-wrap gap-3">
           <button className={buttonPrimary} type="button" onClick={() => dialog.current?.showModal()}>Buy wholesale</button>
-          <Link className={buttonOutline} to="/wholesale/portal">Trade account</Link>
+          <Link className={buttonOutline} to="/wholesale/portal">Wholesale sign in</Link>
         </div>
       </div>
       <img src="/catalog/comfort-skin-textile-editorial.webp" alt="" className="aspect-[2/1] w-full object-cover motion-safe:transition-opacity motion-safe:duration-500 motion-safe:starting:opacity-0 md:aspect-auto md:h-full" />
@@ -263,9 +264,17 @@ function WholesaleCatalog({ user }: { user: User }) {
 function BuyerPortal() {
   const {user} = useAccount();
   const result = useResource<BuyerProfile | null>(user ? '/wholesale/profile' : undefined);
+  const settings = useResource<VerificationSettings>(user === null ? '/checkout/settings' : undefined);
+  const signInUnavailable = settings.data?.verificationRequired && !settings.data.verificationMethods?.length;
   return <Page title="Wholesale portal">
     {user === undefined ? <p role="status">Loading account…</p>
-      : user === null ? <div className={blank}><p>Sign in or create a customer account to apply.</p><Link className={buttonPrimary} to="/account?next=%2Fwholesale%2Fportal">Sign in</Link></div>
+      : user === null ? <div className={blank}>
+        <p>{signInUnavailable ? 'Wholesale sign-in is temporarily unavailable. You can still place a wholesale enquiry directly.' : 'Sign in or create a customer account to apply.'}</p>
+        <div className="flex flex-wrap gap-2">
+          {settings.data && !signInUnavailable && <Link className={buttonPrimary} to="/account?next=%2Fwholesale%2Fportal">Wholesale sign in</Link>}
+          <Link className={signInUnavailable ? buttonPrimary : buttonOutline} to="/wholesale?contact=1">Contact us for wholesale</Link>
+        </div>
+      </div>
       : result.error ? <Failure message={result.error} retry={result.retry} />
       : result.data === undefined ? <p role="status">Loading business profile…</p>
       : result.data === null ? <BuyerApplication user={user} refresh={result.retry} />
