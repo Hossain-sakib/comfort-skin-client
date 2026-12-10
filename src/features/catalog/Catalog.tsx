@@ -43,9 +43,11 @@ export function CatalogPage({ banners }: { banners: Banner[] }) {
   const summary = selectedPack === 1 ? 'Single pairs' : selectedPack === 3 ? 'Boxes of three' : collection?.description || 'Export-quality men’s trunks.';
 
   return <Page title={collection?.name ?? 'Shop trunks'} summary={summary}>
-    {publishedCollections.length > 0 && <nav className="mb-5 flex min-w-0 items-center gap-5 overflow-x-auto border-b border-[#d4d4d4] sm:gap-7" aria-label="Collections">
-      {[{ name: 'All styles', to: '/shop' }, ...publishedCollections.map((entry) => ({ name: entry.name, to: `/collections/${encodeURIComponent(entry.slug)}` }))].map(({ name, to }) => <NavLink className="inline-flex min-h-11 shrink-0 items-center border-b-2 border-transparent px-1 font-medium whitespace-nowrap text-[#555555] no-underline hover:text-[#171717] aria-[current=page]:border-[#1c1c1c] aria-[current=page]:font-semibold aria-[current=page]:text-[#171717]" to={to} key={to} end>{name}</NavLink>)}
+    <div className={`grid gap-4 ${publishedCollections.length ? 'lg:grid-cols-[11rem_minmax(0,1fr)] lg:gap-8' : ''}`}>
+    {publishedCollections.length > 0 && <nav className="flex h-fit min-w-0 items-center gap-2 overflow-x-auto lg:grid lg:items-start" aria-label="Collections">
+      {[{ name: 'All styles', to: '/shop' }, ...publishedCollections.map((entry) => ({ name: entry.name, to: `/collections/${encodeURIComponent(entry.slug)}` }))].map(({ name, to }) => <NavLink className="inline-flex min-h-11 shrink-0 items-center rounded-sm border border-neutral-200 px-3 text-sm font-medium whitespace-nowrap text-neutral-700 no-underline hover:border-black aria-[current=page]:border-black aria-[current=page]:bg-black aria-[current=page]:text-white" to={to} key={to} end>{name}</NavLink>)}
     </nav>}
+    <div className="min-w-0">
     <CatalogControls search={search} apply={setSearch} count={data.data ? products.length : undefined} />
     {data.error ? <Failure message={data.error} retry={data.retry} />
       : data.data ? products.length ? <ProductGrid products={products} pack={selectedPack} /> : <div className={`${blank} rounded-2xl`}>
@@ -54,6 +56,8 @@ export function CatalogPage({ banners }: { banners: Banner[] }) {
           : slug && catalog.length > 0 ? <Link className={underlinedLink} to="/shop">Browse all underwear</Link>
             : <a className={underlinedLink} href="mailto:shop@comfortskinbd.com">Contact us about availability</a>}
       </div> : <p role="status">Loading products…</p>}
+    </div>
+    </div>
     <div className="mt-12 sm:mt-18"><BannerCarousel slides={[...collectionBanners, ...shopBanners]} label="Shop more" /></div>
   </Page>;
 }

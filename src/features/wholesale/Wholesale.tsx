@@ -9,7 +9,7 @@ import { AddressFields, readAddress } from '../checkout/AddressFields';
 import { formText } from '../../lib/forms';
 import { freshKey, orderReference, readOrderResponse, type CheckoutPayload, type Order } from '../orders/model';
 import { errorMessage, jsonBody, useAccount, useResource, type Banner, type EntityId } from '../storefront/model';
-import { blank, buttonOutline, buttonPrimary, buttonWhite, contentWidth, field, fieldControl, notice as noticeStyles } from '../storefront/styles';
+import { blank, buttonOutline, buttonPrimary, contentWidth, field, fieldControl, notice as noticeStyles } from '../storefront/styles';
 
 interface BuyerProfile {
   id: EntityId;
@@ -72,16 +72,16 @@ function WholesaleLanding({ banners }: { banners: Banner[] }) {
     { label: 'Email', href: 'mailto:shop@comfortskinbd.com?subject=Wholesale%20order', Icon: Mail },
   ];
   return <>
-    <section className="grid min-w-0 overflow-hidden bg-neutral-950 text-white md:grid-cols-2">
-      <div className="grid content-center justify-items-start gap-4 p-[clamp(1.25rem,5vw,4rem)]">
+    <section className={`${contentWidth} grid min-w-0 gap-5 bg-white py-6 md:py-10`}>
+      <div className="grid items-end gap-4 md:grid-cols-[minmax(0,1.4fr)_minmax(0,1fr)]">
         <h1 className="text-balance font-display text-[clamp(2.8rem,6vw,6.5rem)] leading-[.95] font-bold tracking-[-.06em]">Wholesale for your business</h1>
-        <p className="max-w-md text-neutral-300">Tell us the brands, sizes, and quantities you need. We’ll confirm availability and pricing with you.</p>
+        <div className="grid gap-3"><p className="max-w-md text-neutral-700">Tell us the brands, sizes, and quantities you need. We’ll confirm availability and pricing with you.</p>
         <div className="flex flex-wrap gap-3">
-          <button className={buttonWhite} type="button" onClick={() => dialog.current?.showModal()}>Buy wholesale</button>
-          <Link className={`${buttonOutline} border-white text-white hover:bg-white/15`} to="/wholesale/portal">Wholesale sign in</Link>
+          <button className={buttonPrimary} type="button" onClick={() => dialog.current?.showModal()}>Buy wholesale</button>
+          <Link className={buttonOutline} to="/wholesale/portal">Wholesale sign in</Link>
         </div>
-      </div>
-      <img src="/catalog/comfort-skin-trade-studio.webp" alt="" className="aspect-[2/1] w-full object-cover motion-safe:transition-opacity motion-safe:duration-500 motion-safe:starting:opacity-0 md:aspect-auto md:min-h-[28rem] md:h-full" />
+      </div></div>
+      <img src="/catalog/comfort-skin-trade-editorial.webp" alt="" className="aspect-[1.6] w-full rounded-sm bg-neutral-100 object-cover motion-safe:transition-opacity motion-safe:duration-500 motion-safe:starting:opacity-0 md:aspect-[3.4]" />
     </section>
     <dialog ref={dialog} onClose={() => { if (search.has('contact')) setSearch({}, { replace: true }); }} aria-labelledby="wholesale-contact-title" className="m-auto w-[min(94vw,28rem)] rounded-lg border border-neutral-200 bg-white p-5 shadow-xl backdrop:bg-black/60">
       <div className="flex items-start justify-between gap-3">

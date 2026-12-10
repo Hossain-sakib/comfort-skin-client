@@ -22,7 +22,7 @@ const saveTo = (path: string, method: string, body: Row, key: string) => api<unk
 const authLayout = 'grid min-h-screen place-items-center bg-[#e8e8e8] p-5 [--font-display:var(--font-sans)]';
 const actionGroup = 'flex flex-wrap items-center gap-2';
 const workspaceNav = ({ isActive }: { isActive: boolean }) =>
-  `flex min-h-11 items-center gap-2 rounded-xl px-3 py-2 text-sm no-underline hover:bg-white/12 focus-visible:outline-2 focus-visible:outline-offset-2 ${isActive ? 'bg-white/16 font-semibold text-white' : 'text-neutral-300'}`;
+  `flex min-h-11 items-center gap-2 rounded-sm px-3 py-2 text-sm no-underline hover:bg-neutral-100 focus-visible:outline-2 focus-visible:outline-offset-2 ${isActive ? 'bg-neutral-950 font-semibold text-white hover:bg-neutral-800' : 'text-neutral-800'}`;
 const mobileNav = ({ isActive }: { isActive: boolean }) =>
   `grid min-h-12 min-w-0 flex-1 place-content-center justify-items-center gap-1 rounded-md px-1 text-center text-xs no-underline ${isActive ? 'bg-[#e8e8e8] font-semibold text-neutral-950' : 'text-neutral-700 hover:bg-neutral-100'}`;
 const primaryResources = [
@@ -75,24 +75,24 @@ export default function Admin() {
         <NavLink className={mobileNav} key={id} to={`/admin/${id}`} onClick={() => setMenu(false)}><Icon size={18} aria-hidden="true" />{title}</NavLink>)}
     </nav>
     <div className="min-h-[calc(100vh-70px)] min-[761px]:grid min-[761px]:grid-cols-[13.875rem_minmax(0,1fr)] print:block">
-      <aside id="admin-navigation" className={`${menu ? 'block' : 'hidden'} max-h-[65vh] overflow-y-auto bg-[#202020] px-3 pt-4 pb-8 text-white min-[761px]:sticky min-[761px]:top-[68px] min-[761px]:block min-[761px]:max-h-[calc(100dvh-68px)] min-[761px]:self-start print:hidden`}>
+      <aside id="admin-navigation" className={`${menu ? 'block' : 'hidden'} max-h-[65vh] overflow-y-auto border-r border-neutral-200 bg-white px-3 pt-4 pb-8 text-neutral-950 min-[761px]:sticky min-[761px]:top-[68px] min-[761px]:block min-[761px]:max-h-[calc(100dvh-68px)] min-[761px]:self-start print:hidden`}>
         <div className="flex items-center gap-3 px-2 pt-1 pb-5">
-          <span aria-hidden="true" className="grid size-10 shrink-0 place-items-center rounded-full bg-white/14 font-semibold text-white">{user.name.slice(0, 1).toUpperCase()}</span>
-          <div className="min-w-0 wrap-anywhere"><strong className="block text-sm">{user.name}</strong><small className="block text-xs text-neutral-300">{titleCase(user.role)}</small></div>
+          <span aria-hidden="true" className="grid size-10 shrink-0 place-items-center rounded-full bg-neutral-950 font-semibold text-white">{user.name.slice(0, 1).toUpperCase()}</span>
+          <div className="min-w-0 wrap-anywhere"><strong className="block text-sm">{user.name}</strong><small className="block text-xs text-neutral-600">{titleCase(user.role)}</small></div>
         </div>
         <nav aria-label="Workspace">
           <NavLink className={workspaceNav} to="/admin" end onClick={() => setMenu(false)}><Layers3 size={17} aria-hidden="true" />Overview</NavLink>
           <label className="relative mt-3 block">
             <Search size={15} aria-hidden="true" className="pointer-events-none absolute top-3.5 left-3 text-neutral-400" />
             <input type="search" aria-label="Find a dashboard page" value={pageSearch} onChange={(event) => setPageSearch(event.target.value)}
-              placeholder="Find a page" className="min-h-11 w-full rounded border border-white/25 bg-white/10 py-2 pr-2 pl-9 text-sm text-white placeholder:text-neutral-300" />
+              placeholder="Find a page" className="min-h-11 w-full rounded border border-neutral-300 bg-neutral-50 py-2 pr-2 pl-9 text-sm text-neutral-950 placeholder:text-neutral-600" />
           </label>
-          {pageQuery && matchedPages.length === 0 && <p className="px-2 py-3 text-sm text-neutral-300" role="status">No pages match.</p>}
+          {pageQuery && matchedPages.length === 0 && <p className="px-2 py-3 text-sm text-neutral-600" role="status">No pages match.</p>}
           {groups.map(group => {
             const entries = matchedPages.filter(([, definition]) => definition.group === group);
             const active = entries.some(([key]) => location.pathname === `/admin/${key}`);
-            return entries.length > 0 && <details className="group mt-2 rounded-md border border-white/10" key={group + (active ? '-active' : '')} open={Boolean(pageQuery) || active || group === 'Catalog' || undefined}>
-              <summary className="flex min-h-11 cursor-pointer list-none items-center justify-between gap-2 px-3 text-sm font-semibold hover:bg-white/10 [&::-webkit-details-marker]:hidden">
+            return entries.length > 0 && <details className="group mt-2 rounded-md border border-neutral-200" key={group + (active ? '-active' : '')} open={Boolean(pageQuery) || active || group === 'Catalog' || undefined}>
+              <summary className="flex min-h-11 cursor-pointer list-none items-center justify-between gap-2 px-3 text-sm font-semibold hover:bg-neutral-100 [&::-webkit-details-marker]:hidden">
                 {group}<ChevronDown size={15} className="transition-transform group-open:rotate-180" aria-hidden="true" />
               </summary>
               <div className="grid gap-1 p-1">
