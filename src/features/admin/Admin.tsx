@@ -1,3 +1,4 @@
+import { Preloader } from '../../components/Preloader';
 import { useEffect, useRef, useState, type FormEvent } from 'react';
 import { Link, Navigate, NavLink, Route, Routes, useLocation, useParams, useSearchParams } from 'react-router-dom';
 import { ArrowDownToLine, ArrowRight, Boxes, ChevronDown, ChartNoAxesCombined, ClipboardList, Eye, EyeOff, Layers3, LogOut, Menu, Package, Pencil, Plus, Search, Store, X } from 'lucide-react';
@@ -43,7 +44,7 @@ export default function Admin() {
       if (!(error instanceof ApiError && error.status === 401)) setFailure(error.message);
     });
   }, []);
-  if (user === undefined) return <main className={authLayout}><p role="status">Loading workspace…</p></main>;
+  if (user === undefined) return <main className={authLayout}><Preloader label="Loading workspace…" /></main>;
   if (!staff(user)) return <SignIn notice={failure || (user ? 'Sign in with a staff account.' : '')} onSignIn={setUser} />;
 
   const visible = Object.entries(resources).filter(([, value]) => value.roles.includes(user.role));
@@ -180,7 +181,7 @@ function Dashboard({ user }: { user: User }) {
       </Link>)}
     </div>}
     {failure && <AdminNotice error>{failure}</AdminNotice>}
-    {!summary && !failure && <p role="status">Loading dashboard…</p>}
+    {!summary && !failure && <Preloader label="Loading dashboard…" />}
     {summary && <div className="mb-4 grid grid-cols-[repeat(auto-fit,minmax(min(100%,9.5rem),1fr))] gap-3">
       {cards.map(([key, value]) => <AdminPanel key={key}>
         <h2 className="font-display text-sm font-semibold text-neutral-600">{label(key)}</h2>
@@ -433,7 +434,7 @@ function ResourcePage({ resource, role }: { resource: Resource; role: Role }) {
           <AdminButton size="small" disabled={bulkBusy || !!bulkIds} onClick={() => void setBulkActive(false)}>Mark inactive</AdminButton>
         </>}
       </div>}
-      {loading ? <p className="p-4" role="status">Loading records…</p> : matching.length === 0 ? <p className="p-4">No records found.</p> :
+      {loading ? <Preloader label="Loading records…" /> : matching.length === 0 ? <p className="p-4">No records found.</p> :
         <Table rows={matching} columns={columns} selection={canBulkEdit ? { checked, toggle: toggleRow, disabled: bulkBusy } : undefined} onOpen={open} onEdit={(inProductSection || resource === resources.variants) && editable ? edit : undefined} />}
     </AdminPanel>
   </>;

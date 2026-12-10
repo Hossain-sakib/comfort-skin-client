@@ -1,3 +1,4 @@
+import { Preloader } from '../../components/Preloader';
 import { useId, useMemo, useRef, useState, type FormEvent } from 'react';
 import { Link, Navigate, useNavigate } from 'react-router-dom';
 import { CheckCircle2 } from 'lucide-react';
@@ -204,7 +205,7 @@ function CheckoutForm({ settings, initialProof, onOrderPlaced }: {
         {pricing.quote ? <SummaryTotals subtotal={pricing.quote.subtotal} shipping={pricing.quote.shipping}
           discount={pricing.quote.discount} total={pricing.quote.total} lines={quotedLines} />
           : pricing.error ? <Failure message={pricing.error} retry={pricing.retry} />
-          : <p className="text-sm text-neutral-600" role="status">Checking current prices and availability…</p>}
+          : <Preloader label="Checking current prices and availability…" />}
         <CheckoutDiscount pricing={pricing} busy={busy} />
         {problem && <Failure message={problem} />}
         <button className={submitButton} form={orderFormId} type="submit" disabled={busy || !canOrder}>{busy ? 'Placing order…' : 'Place order'}</button>

@@ -1,3 +1,4 @@
+import { Preloader } from '../../components/Preloader';
 import { useState, type FormEvent } from 'react';
 import { Link, useLocation, useParams } from 'react-router-dom';
 import { Box, CheckCircle2, Truck } from 'lucide-react';
@@ -95,7 +96,7 @@ export function TrackPage() {
 export function AccountHistory() {
   const result = useResource<Order[]>('/orders');
   if (result.error) return <Failure message={result.error} retry={result.retry} />;
-  if (!result.data) return <p role="status">Loading orders…</p>;
+  if (!result.data) return <Preloader label="Loading orders…" />;
   if (!result.data.length) return <p className={blank}>You have no orders yet.</p>;
   return <div className={stack}>{result.data.map((order) => <OrderSummary key={order.id} order={order} />)}</div>;
 }

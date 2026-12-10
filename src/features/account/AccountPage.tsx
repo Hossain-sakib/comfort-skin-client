@@ -1,3 +1,4 @@
+import { Preloader } from '../../components/Preloader';
 import { useState, type FormEvent } from 'react';
 import { Link, NavLink, Route, Routes, useLocation, useNavigate } from 'react-router-dom';
 import { api, type User } from '../../lib/api';
@@ -63,7 +64,7 @@ export function AccountPage() {
       setProblem(errorMessage(error));
     }
   }
-  if (user === undefined || (user === null && !settings.data && !settings.error)) return <Page title="Account"><p role="status">Loading account…</p></Page>;
+  if (user === undefined || (user === null && !settings.data && !settings.error)) return <Page title="Account"><Preloader label="Loading account…" /></Page>;
   if (!user) {
     if (settings.error) return <Page title="Account"><Failure message={settings.error} retry={settings.retry} /></Page>;
     const methods = settings.data?.verificationMethods ?? [];

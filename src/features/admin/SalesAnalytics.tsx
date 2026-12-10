@@ -1,3 +1,4 @@
+import { Preloader } from '../../components/Preloader';
 import { useId, useState } from 'react';
 import { AdminButton, AdminNotice, AdminPanel } from './ui';
 import { money } from '../../lib/api';
@@ -153,6 +154,6 @@ export default function SalesAnalytics() {
       </dl>
       {hasActivity ? <SalesChart rows={data.rows} /> : <p className="rounded-md border border-neutral-200 bg-neutral-50 px-4 py-5 text-sm text-neutral-600">No sales or payment activity in this period.</p>}
       {data.rows.length > 0 && <SalesTable rows={data.rows} open={breakdownOpen} onOpenChange={setBreakdownOpen} />}
-    </> : <p role="status" className="py-5 text-sm text-neutral-600">Loading sales revenue…</p>}
+    </> : <Preloader label="Loading sales revenue…" />}
   </AdminPanel>;
 }

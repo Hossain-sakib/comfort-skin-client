@@ -1,3 +1,4 @@
+import { Preloader } from '../../components/Preloader';
 import { useState, type ReactNode } from 'react';
 import { Link, NavLink, useParams, useSearchParams } from 'react-router-dom';
 import { Minus, PackageCheck, Plus } from 'lucide-react';
@@ -55,7 +56,7 @@ export function CatalogPage({ banners }: { banners: Banner[] }) {
         {q || selectedPack ? <Link className={underlinedLink} to={collectionUrl}>Clear filters</Link>
           : slug && catalog.length > 0 ? <Link className={underlinedLink} to="/shop">Browse all underwear</Link>
             : <a className={underlinedLink} href="mailto:shop@comfortskinbd.com">Contact us about availability</a>}
-      </div> : <p role="status">Loading products…</p>}
+      </div> : <Preloader label="Loading products…" />}
     </div>
     </div>
     <div className="mt-12 sm:mt-18"><BannerCarousel slides={[...collectionBanners, ...shopBanners]} label="Shop more" /></div>
@@ -246,7 +247,7 @@ export function ProductPage({ banners }: { banners: Banner[] }) {
   const [search] = useSearchParams();
   const result = useResource<Product>(slug ? `/products/${encodeURIComponent(slug)}` : undefined);
   if (!result.data) return <Page title="Product">
-    {result.error ? <Failure message={result.error} retry={result.retry} /> : <p role="status">Loading product…</p>}
+    {result.error ? <Failure message={result.error} retry={result.retry} /> : <Preloader label="Loading product…" />}
   </Page>;
   const product = result.data;
   const featured = banners.filter((banner) => banner.placement === 'collection' && (!banner.collectionId ||
@@ -267,7 +268,7 @@ export function SizeGuide() {
     <div className={copy}>
       {slug && !product && (result.error
         ? <Failure message={result.error} retry={result.retry} />
-        : <p role="status">Loading size guidance…</p>)}
+        : <Preloader label="Loading size guidance…" />)}
       {!slug && <>
         <h2 className="font-display text-2xl font-bold tracking-[-.035em]">Measure your waist</h2>
         <p>Wrap a soft measuring tape around your waist where the waistband will sit. Keep the tape level and close to your body without pulling it tight.</p>

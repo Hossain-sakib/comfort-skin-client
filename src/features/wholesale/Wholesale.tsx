@@ -1,3 +1,4 @@
+import { Preloader } from '../../components/Preloader';
 import { Mail, MessageCircle, Phone, X } from 'lucide-react';
 import { useEffect, useRef, useState, type FormEvent, type ReactNode } from 'react';
 import { Link, Route, Routes, useNavigate, useSearchParams } from 'react-router-dom';
@@ -154,7 +155,7 @@ function QuoteHistory({ revision }: { revision: number }) {
   const result = useResource<QuoteRequest[]>('/wholesale/requests' + (revision ? `?rev=${revision}` : ''));
   const requests = result.data;
   if (result.error) return <Failure message={result.error} retry={result.retry} />;
-  if (!requests) return <p role="status">Loading quote requests…</p>;
+  if (!requests) return <Preloader label="Loading quote requests…" />;
   if (!requests.length) return <p>No quote requests yet.</p>;
   return <WholesaleTable label="Quote request history" columns={['Request', 'Status', 'Quoted total', 'Order']}>
     {requests.map((request) => <tr key={request.id}>
@@ -177,7 +178,7 @@ function WholesaleCatalog({ user }: { user: User }) {
   const sending = useRef(false);
   if (!result.data) return result.error
     ? <Failure message={result.error} retry={result.retry} />
-    : <p role="status">Loading wholesale catalog…</p>;
+    : <Preloader label="Loading wholesale catalog…" />;
 
   const { items, minimumQuantity } = result.data;
   const chosen = items.filter((item) => (counts[item.variantId] ?? 0) > 0);
@@ -276,7 +277,7 @@ function BuyerPortal() {
   const settings = useResource<VerificationSettings>(user === null ? '/checkout/settings' : undefined);
   const signInUnavailable = settings.data?.verificationRequired && !settings.data.verificationMethods?.length;
   return <Page title="Wholesale portal">
-    {user === undefined ? <p role="status">Loading account…</p>
+    {user === undefined ? <Preloader label="Loading account…" />
       : user === null ? <div className={blank}>
         <p>{signInUnavailable ? 'Wholesale sign-in is temporarily unavailable. You can still place a wholesale enquiry directly.' : 'Sign in or create a customer account to apply.'}</p>
         <div className="flex flex-wrap gap-2">
@@ -285,7 +286,7 @@ function BuyerPortal() {
         </div>
       </div>
       : result.error ? <Failure message={result.error} retry={result.retry} />
-      : result.data === undefined ? <p role="status">Loading business profile…</p>
+      : result.data === undefined ? <Preloader label="Loading business profile…" />
       : result.data === null ? <BuyerApplication user={user} refresh={result.retry} />
       : result.data.status === 'approved' ? <div className="grid min-w-0 gap-4">
         <p className={noticeStyles}>Approved business account · {result.data.businessName}</p>

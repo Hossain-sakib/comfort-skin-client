@@ -2,6 +2,7 @@ import { lazy, Suspense } from 'react';
 import { createRoot } from 'react-dom/client';
 import { BrowserRouter, Route, Routes } from 'react-router-dom';
 import '@fontsource-variable/montserrat';
+import { Preloader } from './components/Preloader';
 import Storefront from './features/storefront/Storefront';
 import './styles.css';
 
@@ -14,7 +15,7 @@ createRoot(element).render(
   <BrowserRouter>
     <Routes>
       <Route path="/admin/*" element={
-        <Suspense fallback={<main role="status" className="mx-auto max-w-md px-4 py-12 text-neutral-700">Loading staff workspace…</main>}>
+        <Suspense fallback={<main className="mx-auto max-w-md px-4 py-12"><Preloader label="Loading staff workspace…" /></main>}>
           <Admin />
         </Suspense>
       } />
