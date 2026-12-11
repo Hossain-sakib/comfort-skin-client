@@ -73,13 +73,13 @@ export const resources: Record<string, Resource> = {
     rows('prices','Quantity breaks',[lookup('variantId','SKU','variants'),required('minimumQuantity','Minimum quantity','number'),required('unitPrice','Unit price in BDT','amount')]),
   ] },
   'wholesale-requests': { title: 'Quotes and requests', group: 'Wholesale', path: '/admin/wholesale-requests', columns: ['id','userId','status','quoteExpiresAt','orderId','createdAt'], roles: commerce },
-  banners: { title: 'Campaign banners', group: 'Marketing', path: '/admin/banners', columns: ['headline','placement','effectiveStatus','priority','startsAt','endsAt'], roles: m, fields: [
+  banners: { title: 'Banners & promotions', group: 'Store content', path: '/admin/banners', columns: ['headline','placement','effectiveStatus','priority','startsAt','endsAt'], roles: m, fields: [
     choose('placement','Placement',['hero','announcement','collection','wholesale'],'hero'),field('collectionId','Collection','lookup',{resource:'collections',nullable:true}),
     required('headline','Headline'),field('body','Body','area'),field('cta','Button label'),field('destination','Button destination'),
     field('desktopImage','Desktop artwork','image'),field('mobileImage','Mobile artwork','image'),field('alt','Image alt text'),
     time('startsAt','Starts in Dhaka'),time('endsAt','Ends in Dhaka'),field('priority','Display priority','number',{defaultValue:0}),
   ] },
-  discounts: { title: 'Discounts', group: 'Marketing', path: '/admin/discounts', columns: ['code','kind','value','redemptionLimit','startsAt','endsAt','active'], roles: m, fields: [
+  discounts: { title: 'Discounts', group: 'Store content', path: '/admin/discounts', columns: ['code','kind','value','redemptionLimit','startsAt','endsAt','active'], roles: m, fields: [
     required('code','Discount code'),choose('kind','Discount type',['percent','fixed'],'percent'),
     required('value','Value (percent or paisa)','number'),field('redemptionLimit','Redemption limit','number',{nullable:true}),
     time('startsAt','Starts in Dhaka'),time('endsAt','Ends in Dhaka'),many('productIds','Eligible products','products'),many('collectionIds','Eligible collections','collections'),active,

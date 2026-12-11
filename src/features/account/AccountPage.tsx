@@ -55,13 +55,18 @@ export function AccountPage() {
   const settings = useResource<VerificationSettings>(user === null ? '/checkout/settings' : undefined);
   const [problem, setProblem] = useState('');
   const navigate = useNavigate();
+  const [signingOut, setSigningOut] = useState(false);
   async function logout() {
+    setProblem('');
+    setSigningOut(true);
     try {
       await api<null>('/auth/logout', { method: 'POST' });
       setUser(null);
       navigate('/account',{replace:true});
     } catch (error) {
       setProblem(errorMessage(error));
+    } finally {
+      setSigningOut(false);
     }
   }
   if (user === undefined || (user === null && !settings.data && !settings.error)) return <Page title="Account"><Preloader label="Loading account…" /></Page>;
@@ -69,22 +74,27 @@ export function AccountPage() {
     if (settings.error) return <Page title="Account"><Failure message={settings.error} retry={settings.retry} /></Page>;
     const methods = settings.data?.verificationMethods ?? [];
     const passwordless = settings.data?.verificationRequired;
-    return <Routes>
+    return <>
+    <Routes>
       <Route path="register" element={passwordless ? <PasswordlessAccount key="register" methods={methods} register /> : <AccountForm key="register" register />} />
       <Route path="*" element={passwordless ? <PasswordlessAccount key="sign-in" methods={methods} /> : <AccountForm key="sign-in" />} />
-    </Routes>;
+    </Routes>
+    <div className="px-4 pb-5 sm:px-[3.8vw]"><Link className={`${underlinedLink} text-sm`} to="/admin">Staff sign in</Link></div>
+    </>;
   }
   return <Page title="Your account" summary={`Signed in as ${user.name}`}>
     {canOpenOwnerDashboard(user) && <Link className={`${buttonOutline} mb-4 w-fit`} to="/admin">Open dashboard</Link>}
     <nav className="mb-4 flex flex-wrap gap-[.9rem] border-b border-neutral-300" aria-label="Account">
       <NavLink className={tab} to="/account" end>Profile</NavLink><NavLink className={tab} to="/account/orders">Orders</NavLink><NavLink className={tab} to="/wholesale/portal">Wholesale portal</NavLink>
     </nav>
+    <div className="mb-4">
+      {problem && <Failure message={problem} />}
+      <button className={buttonOutline} type="button" disabled={signingOut} onClick={() => void logout()}>{signingOut ? 'Signing out…' : 'Sign out'}</button>
+    </div>
     <Routes>
       <Route path="orders" element={<AccountHistory />} />
       <Route path="*" element={<section className={`${panel} max-w-[580px]`}>
         <h2 className="font-display text-[1.3rem] font-bold tracking-[-.04em]">Profile</h2><p>{user.name}</p>{user.email && <p className="[overflow-wrap:anywhere]">{user.email}</p>}{user.phone && <p>{user.phone}</p>}
-        {problem && <Failure message={problem} />}
-        <button className={buttonOutline} type="button" onClick={() => void logout()}>Sign out</button>
       </section>} />
     </Routes>
   </Page>;

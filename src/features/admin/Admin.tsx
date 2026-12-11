@@ -3,6 +3,7 @@ import { useEffect, useRef, useState, type FormEvent } from 'react';
 import { Link, Navigate, NavLink, Route, Routes, useLocation, useParams, useSearchParams } from 'react-router-dom';
 import { ArrowDownToLine, ArrowRight, Boxes, ChevronDown, ChartNoAxesCombined, ClipboardList, Eye, EyeOff, Layers3, LogOut, Menu, Package, Pencil, Plus, Search, Store, X } from 'lucide-react';
 import { api, ApiError, type Role, type User } from '../../lib/api';
+import { useResource } from '../storefront/model';
 import { Brand } from '../../components/Brand';
 import SalesAnalytics from './SalesAnalytics';
 import { adjustFields, resources, titleCase, type Resource } from './config';
@@ -13,7 +14,7 @@ import { asRow, dataRows, display, rowId, string, type Row } from './model';
 import { AdminButton, AdminNotice, AdminPageHeading, AdminPanel, AdminPanelHeading, adminActionClass, controlClass, fieldLabelClass } from './ui';
 
 const staff = (user: User | null): user is User => Boolean(user && user.role !== 'customer');
-const groups = ['Operations', 'Catalog', 'Wholesale', 'Marketing', 'Reports', 'Settings'];
+const groups = ['Operations', 'Catalog', 'Wholesale', 'Store content', 'Reports', 'Settings'];
 const label = (value: string) => ({
   sku: 'SKU', id: 'ID', storefrontStatus: 'Storefront', onHand: 'On hand', createdAt: 'Created in Dhaka', startsAt: 'Starts in Dhaka', endsAt: 'Ends in Dhaka',
 }[value] ?? titleCase(value));
@@ -50,7 +51,7 @@ export default function Admin() {
   const visible = Object.entries(resources).filter(([, value]) => value.roles.includes(user.role));
   const pageQuery = pageSearch.trim().toLowerCase();
   const matchedPages = visible.filter(([key, page]) => {
-    const terms = key === 'variants' ? ' price size colour color swatches pack' : key === 'inventory' ? ' stock quantity' : '';
+    const terms = key === 'banners' ? ' CMS homepage carousel announcement campaign' : key === 'variants' ? ' price size colour color swatches pack' : key === 'inventory' ? ' stock quantity' : '';
     return `${page.title} ${page.group}${terms}`.toLowerCase().includes(pageQuery);
   });
   const headerActionClass = 'max-[760px]:size-11 max-[760px]:px-0';
@@ -92,7 +93,7 @@ export default function Admin() {
           {groups.map(group => {
             const entries = matchedPages.filter(([, definition]) => definition.group === group);
             const active = entries.some(([key]) => location.pathname === `/admin/${key}`);
-            return entries.length > 0 && <details className="group mt-2 rounded-md border border-neutral-200" key={group + (active ? '-active' : '')} open={Boolean(pageQuery) || active || group === 'Catalog' || undefined}>
+            return entries.length > 0 && <details className="group mt-2 rounded-md border border-neutral-200" key={group + (active ? '-active' : '')} open={Boolean(pageQuery) || active || (group === 'Catalog' || group === 'Store content') || undefined}>
               <summary className="flex min-h-11 cursor-pointer list-none items-center justify-between gap-2 px-3 text-sm font-semibold hover:bg-neutral-100 [&::-webkit-details-marker]:hidden">
                 {group}<ChevronDown size={15} className="transition-transform group-open:rotate-180" aria-hidden="true" />
               </summary>
@@ -171,9 +172,12 @@ function Dashboard({ user }: { user: User }) {
     return () => abort.abort();
   }, []);
   const cards = Object.entries(asRow(summary?.counts ?? summary)).filter(([, value]) => typeof value === 'number');
-  const quickLinks = [...primaryResources, { id: 'variants', title: 'Variants', Icon: Layers3 }].filter(({ id }) => resources[id].roles.includes(user.role));
+  const settings = useResource<{ verificationRequired: boolean; verificationMethods?: string[] }>(user.role === 'admin' ? '/checkout/settings' : undefined);
+  const missingVerification = settings.data?.verificationRequired && !settings.data.verificationMethods?.length;
+  const quickLinks = [...primaryResources, { id: 'variants', title: 'Variants', Icon: Layers3 }, { id: 'banners', title: 'Banners & promotions', Icon: Store }, { id: 'discounts', title: 'Discounts', Icon: Pencil }].filter(({ id }) => resources[id].roles.includes(user.role));
   return <>
     <AdminPageHeading title="Overview" />
+    {missingVerification && <div className="mb-4"><AdminNotice error>Customer sign-in and new online orders are paused. Enable an email or mobile verification provider in the hosting settings.</AdminNotice></div>}
     {quickLinks.length > 0 && <div className="mb-5 grid gap-2 sm:grid-cols-2 sm:gap-3 xl:grid-cols-4" aria-label="Quick actions">
       {quickLinks.map(({ id, title, Icon }) => <Link to={`/admin/${id}`} key={id} className="group flex min-h-16 min-w-0 items-center gap-3 rounded-2xl border border-[#dfdfdf] bg-white px-4 py-3 text-sm font-semibold no-underline hover:border-neutral-400 focus-visible:outline-2 motion-safe:transition-colors">
         <span className="grid size-9 shrink-0 place-items-center rounded-xl bg-[#ededed]" aria-hidden="true"><Icon size={18} /></span>
