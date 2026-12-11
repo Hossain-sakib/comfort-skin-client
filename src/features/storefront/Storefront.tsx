@@ -1,20 +1,13 @@
 import { useEffect, useRef, useState } from 'react';
-import { Link, NavLink, Route, Routes, useLocation } from 'react-router-dom';
+import { Link, NavLink, useLocation } from 'react-router-dom';
 import { House, LayoutDashboard, Menu, ShoppingBag, Store, UserRound, X } from 'lucide-react';
 import { api, type User } from '../../lib/api';
 import { Brand } from '../../components/Brand';
 import { AccountContext, CartContext, bannerLink, loadCart, canOpenOwnerDashboard, useAccount, useCart, useResource, type Banner, type CartItem } from './model';
-import { CatalogPage, ProductPage, SizeGuide, StoreInfo } from '../catalog/Catalog';
-import { CookieNotice, StorePolicy } from './StorePolicies';
-import { HomePage } from './HomePage';
-import { HeaderSearch } from "./HeaderSearch";
-import { Page } from '../../components/Page';
-import { AccountPage } from '../account/AccountPage';
-import { CartPage } from '../cart/CartPage';
-import { CheckoutPage } from '../checkout/CheckoutPage';
-import { OrderPage, TrackPage } from '../orders/OrderPages';
-import WholesalePage from '../wholesale/Wholesale';
-import { contentWidth, underlinedLink } from './styles';
+import { CookieNotice } from './StorePolicies';
+import { HeaderSearch } from './HeaderSearch';
+import { StorefrontRoutes } from './StorefrontRoutes';
+import { contentWidth } from './styles';
 
 const headerLink = 'inline-flex min-h-11 items-center gap-1.5 whitespace-nowrap text-[.87rem] no-underline underline-offset-4 hover:underline';
 const headerAction = `${headerLink} [&>svg]:shrink-0 max-[620px]:min-w-11 max-[620px]:justify-center`;
@@ -177,25 +170,7 @@ export default function Storefront() {
         <a className="fixed -top-40 left-4 z-40 bg-white p-4 underline focus:top-4" href="#shop-main">Skip to content</a>
         <Header announcement={banners.find((banner) => banner.placement === 'announcement')} />
         <main id="shop-main" tabIndex={-1}>
-          <Routes>
-            <Route index element={<HomePage banners={banners} />} />
-            <Route path="shop" element={<CatalogPage banners={banners} />} />
-            <Route path="collections/:slug" element={<CatalogPage banners={banners} />} />
-            <Route path="products/:slug" element={<ProductPage banners={banners} />} />
-            <Route path="size-guide" element={<SizeGuide />} />
-            <Route path="cart" element={<CartPage />} />
-            <Route path="checkout" element={<CheckoutPage />} />
-            <Route path="orders/:reference" element={<OrderPage />} />
-            <Route path="account/*" element={<AccountPage />} />
-            <Route path="track" element={<TrackPage />} />
-            <Route path="wholesale/*" element={<WholesalePage banners={banners.filter((banner) => banner.placement === 'wholesale')} />} />
-            <Route path="privacy" element={<StorePolicy kind="privacy" />} />
-            <Route path="returns" element={<StorePolicy kind="returns" />} />
-            <Route path="shipping" element={<StorePolicy kind="shipping" />} />
-            <Route path="terms" element={<StorePolicy kind="terms" />} />
-            <Route path="help" element={<StoreInfo />} />
-            <Route path="*" element={<Page title="Page unavailable"><Link className={underlinedLink} to="/shop">Browse underwear</Link></Page>} />
-          </Routes>
+          <StorefrontRoutes banners={banners} />
         </main>
         <Footer />
         <ShopQuickAccess />

@@ -102,6 +102,5 @@ export const adjustFields = [
   required('delta','Quantity change (negative to remove)','number'),required('reason','Reason','area'),
 ];
 
-export const reportKeys = Object.fromEntries(Object.entries(resources).filter(([, value]) => value.group === 'Reports'));
 
 export const titleCase = (value: string) => value.replace(/([a-z])([A-Z])/g, '$1 $2').replace(/[_-]/g, ' ').replace(/^./, c => c.toUpperCase());
