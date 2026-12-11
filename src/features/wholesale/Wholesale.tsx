@@ -75,14 +75,14 @@ function WholesaleLanding({ banners }: { banners: Banner[] }) {
   return <>
     <section className={`${contentWidth} grid min-w-0 gap-5 bg-white py-6 md:py-10`}>
       <div className="grid items-end gap-4 md:grid-cols-[minmax(0,1.4fr)_minmax(0,1fr)]">
-        <h1 className="text-balance font-display text-[clamp(2.8rem,6vw,6.5rem)] leading-[.95] font-bold tracking-[-.06em]">Wholesale for your business</h1>
+        <h1 className="text-balance font-display text-[clamp(1.8rem,4.1vw,3.65rem)] leading-[1.08] font-bold tracking-[-.06em]">Wholesale for your business</h1>
         <div className="grid gap-3"><p className="max-w-md text-neutral-700">Tell us the brands, sizes, and quantities you need. We’ll confirm availability and pricing with you.</p>
         <div className="flex flex-wrap gap-3">
           <button className={buttonPrimary} type="button" onClick={() => dialog.current?.showModal()}>Buy wholesale</button>
           <Link className={buttonOutline} to="/wholesale/portal">Wholesale sign in</Link>
         </div>
       </div></div>
-      <img src="/catalog/comfort-skin-trade-editorial.webp" alt="" className="aspect-[1.6] w-full rounded-sm bg-neutral-100 object-cover motion-safe:transition-opacity motion-safe:duration-500 motion-safe:starting:opacity-0 md:aspect-[3.4]" />
+      <img src="/catalog/comfort-skin-trade-editorial.webp" alt="" className="aspect-[1.8] w-full rounded-lg bg-neutral-100 object-cover motion-safe:transition-opacity motion-safe:duration-500 motion-safe:starting:opacity-0 md:aspect-[3.4]" />
     </section>
     <dialog ref={dialog} onClose={() => { if (search.has('contact')) setSearch({}, { replace: true }); }} aria-labelledby="wholesale-contact-title" className="m-auto w-[min(94vw,28rem)] rounded-lg border border-neutral-200 bg-white p-5 shadow-xl backdrop:bg-black/60">
       <div className="flex items-start justify-between gap-3">

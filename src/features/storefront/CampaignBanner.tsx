@@ -35,7 +35,7 @@ export function CampaignBanner({ banner }: { banner: Banner }) {
       <BannerImage banner={banner} />
     </div>}
     <div className="min-w-0 max-w-[42rem]">
-      <h2 className="font-display text-[clamp(2rem,4.8vw,4.5rem)] leading-none font-[700] tracking-[-.055em] text-balance wrap-anywhere">{banner.headline}</h2>
+      <h2 className="font-display text-[clamp(1.5rem,3.45vw,3rem)] leading-[1.12] font-[700] tracking-[-.055em] text-balance wrap-anywhere">{banner.headline}</h2>
       {banner.body && <p className="mt-3 max-w-[40ch] leading-relaxed wrap-anywhere text-white/90">{banner.body}</p>}
       {label && <Link className={`${buttonWhite} mt-5`} to={bannerLink(banner.destination, '/shop')}>{label}</Link>}
     </div>

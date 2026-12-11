@@ -53,7 +53,7 @@ function Header({ announcement }: { announcement?: Banner }) {
     { name: 'Wholesale', to: '/wholesale' },
   ];
   return <>
-    <div className="min-h-[34px] bg-[#111] px-[clamp(1rem,3.8vw,4.5rem)] py-[.55rem] text-center text-[.83rem] tracking-[.07em] text-white">
+    <div className="min-h-7 bg-[#111] px-[clamp(1rem,3.8vw,4.5rem)] py-1.5 text-center text-[.72rem] tracking-[.07em] text-white">
       {announcement?.headline
         ? <a className="underline underline-offset-3" href={bannerLink(announcement.destination, '/shop')}>{announcement.headline}</a>
         : 'Delivery across Bangladesh'}
@@ -64,7 +64,7 @@ function Header({ announcement }: { announcement?: Banner }) {
         menuButton.current?.focus();
       }
     }}>
-      <div className={`${contentWidth} grid min-h-[72px] grid-cols-[1fr_auto_1fr] items-center gap-x-6 max-[880px]:min-h-[61px] max-[880px]:grid-cols-[auto_1fr_auto] max-[880px]:gap-2 max-[370px]:gap-1`}>
+      <div className={`${contentWidth} grid min-h-[72px] grid-cols-[1fr_auto_1fr] items-center gap-x-6 max-[880px]:min-h-[54px] max-[880px]:grid-cols-[auto_1fr_auto] max-[880px]:gap-2 max-[370px]:gap-1`}>
         <button ref={menuButton} type="button" className="hidden min-h-11 min-w-11 place-items-center p-1 max-[880px]:inline-grid" aria-expanded={menu} aria-controls="shop-mobile-links" aria-label={menu ? 'Close menu' : 'Open menu'} onClick={() => setMenu((value) => !value)}>
           {menu ? <X size={23} /> : <Menu size={23} />}
         </button>
@@ -81,9 +81,10 @@ function Header({ announcement }: { announcement?: Banner }) {
           </Link>
         </nav>
       </div>
-      <nav className={`${contentWidth} hidden border-t border-[#d3d3d3] pt-1 pb-[.6rem] ${menu ? 'max-[880px]:grid' : ''}`} id="shop-mobile-links" aria-label="Mobile navigation" key={navigation.pathname}>
-        {staff && <NavLink className="flex min-h-11 items-center" to="/account" onClick={() => setMenu(false)}>My account</NavLink>}
-        {links.map((link) => <NavLink className="flex min-h-[43px] items-center no-underline" key={link.to} to={link.to} onClick={() => setMenu(false)}>{link.name}</NavLink>)}
+      <div aria-hidden="true" onClick={() => setMenu(false)} className={`fixed inset-x-0 top-full z-0 hidden h-dvh bg-black/40 motion-safe:transition-opacity motion-safe:duration-300 max-[880px]:block ${menu ? 'opacity-100' : 'pointer-events-none opacity-0'}`} />
+      <nav inert={!menu} className={`absolute top-full left-0 z-10 hidden max-h-[calc(100dvh-5rem)] w-[min(84vw,22rem)] flex-col overflow-y-auto border-r border-b border-neutral-200 bg-white px-4 py-3 shadow-xl motion-safe:transition-[translate,opacity] motion-safe:duration-300 motion-safe:ease-out max-[880px]:flex ${menu ? 'translate-x-0 opacity-100' : 'pointer-events-none -translate-x-full opacity-0'}`} id="shop-mobile-links" aria-label="Mobile navigation" key={navigation.pathname}>
+        {staff && <NavLink className="flex min-h-12 items-center rounded-md px-3 text-sm font-semibold hover:bg-neutral-100" to="/account" onClick={() => setMenu(false)}>My account</NavLink>}
+        {links.map((link) => <NavLink className="flex min-h-12 items-center justify-between gap-3 rounded-md px-3 text-sm font-semibold no-underline hover:bg-neutral-100 aria-[current=page]:bg-neutral-100" key={link.to} to={link.to} onClick={() => setMenu(false)}>{link.name}<span aria-hidden="true">›</span></NavLink>)}
       </nav>
     </header>
   </>;
@@ -92,7 +93,7 @@ function Header({ announcement }: { announcement?: Banner }) {
 function FooterNavigation({ title, label, links }: { title: string; label: string; links: { to: string; text: string }[] }) {
   return <nav aria-label={label}>
     <h2 className="mb-2 text-[.82rem] font-extrabold tracking-[.13em] uppercase">{title}</h2>
-    {links.map(({ to, text }) => <Link className="block min-h-[35px] w-fit pt-[.45rem] text-[#eee] no-underline hover:underline" key={to} to={to}>{text}</Link>)}
+    {links.map(({ to, text }) => <Link className="block min-h-[35px] w-fit pt-[.45rem] text-sm text-[#eee] no-underline hover:underline" key={to} to={to}>{text}</Link>)}
   </nav>;
 }
 

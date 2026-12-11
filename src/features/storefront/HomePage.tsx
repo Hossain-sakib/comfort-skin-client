@@ -4,33 +4,32 @@ import { Failure } from '../../components/Page';
 import { inCollection } from '../catalog/collections';
 import { ProductGrid } from '../catalog/ProductGrid';
 import { BannerImage, bannerArtwork } from './CampaignBanner';
+import { Preloader } from '../../components/Preloader';
 import { BannerCarousel } from './BannerCarousel';
 import { Reveal } from './Reveal';
 import { bannerLink, useResource, type Banner, type Collection, type Product } from './model';
 import { contentWidth, underlinedLink } from './styles';
 
-const title = 'font-display text-[clamp(2.2rem,5vw,4.75rem)] leading-none font-[720] tracking-[-.06em] text-balance';
-const section = `${contentWidth} scroll-mt-20 py-[clamp(3.5rem,8vw,7.5rem)]`;
+const title = 'font-display text-[clamp(1.45rem,3vw,2.75rem)] leading-[1.12] font-[720] tracking-[-.045em] text-balance';
+const section = `${contentWidth} scroll-mt-20 py-[clamp(2.25rem,5.5vw,5rem)]`;
 const actionLink = 'group inline-flex min-h-12 w-fit items-center justify-center gap-3 rounded-md border border-transparent px-5 py-3 text-sm font-semibold no-underline motion-safe:transition-colors';
 const lightLink = `${actionLink} bg-[#fafafa] text-[#171717] hover:bg-white`;
 const arrow = 'shrink-0 motion-safe:transition-transform motion-safe:group-hover:translate-x-0.5';
 function HomeHero({ banner }: { banner: Banner }) {
   const cta = banner.cta || banner.ctaLabel || banner.ctaText;
-  return <section className="grid bg-neutral-950 text-white md:min-h-[calc(100svh-6rem)] md:grid-cols-2">
-    <div className="flex flex-col justify-center gap-6 px-[clamp(1.25rem,6vw,7rem)] py-10 md:gap-8 md:py-16">
-      <h1 className="max-w-[15ch] font-display text-[clamp(2.7rem,6.4vw,7.2rem)] leading-[.9] font-[760] tracking-[-.075em] text-balance wrap-anywhere motion-safe:transition-[opacity,translate] motion-safe:duration-500 motion-safe:starting:translate-y-2 motion-safe:starting:opacity-0">{banner.headline}</h1>
-      <div className="grid justify-items-start gap-3">
-        {banner.body && <p className="max-w-[37ch] text-sm leading-relaxed text-neutral-300 sm:text-base">{banner.body}</p>}
-        <div className="flex flex-wrap items-center gap-x-4 gap-y-2">
-          <Link className={`${lightLink}`} to={bannerLink(banner.destination, '/shop')}>
-            {cta || 'Shop trunks'}<ArrowUpRight size={17} aria-hidden="true" />
-          </Link>
-          {banner.destination !== '/size-guide' && <Link className={`${underlinedLink} gap-1.5 text-sm font-semibold text-white hover:text-neutral-300`} to="/size-guide">Size guide</Link>}
-        </div>
-      </div>
-    </div>
-    <div className="relative aspect-[1.55] overflow-hidden bg-neutral-200 md:aspect-auto">
+  return <section className="grid overflow-hidden rounded-lg border border-neutral-200 bg-neutral-50 md:min-h-[430px] md:grid-cols-[.95fr_1.05fr] lg:min-h-[490px]">
+    <div className="relative order-first aspect-[1.65] overflow-hidden bg-neutral-200 md:order-last md:aspect-auto">
       <BannerImage banner={bannerArtwork(banner) ? banner : exportBanner} hero />
+    </div>
+    <div className="flex min-w-0 flex-col justify-center gap-3 px-5 py-5 sm:px-8 md:gap-5 md:px-[clamp(2rem,5vw,5.5rem)] md:py-10">
+      <h1 className="max-w-[16ch] font-display text-[clamp(1.75rem,4vw,3.75rem)] leading-[1.04] font-[750] tracking-[-.052em] text-balance wrap-anywhere">{banner.headline}</h1>
+      {banner.body && <p className="max-w-[40ch] text-sm leading-relaxed text-neutral-700 sm:text-base">{banner.body}</p>}
+      <div className="flex flex-wrap items-center gap-x-4 gap-y-1">
+        <Link className={`${actionLink} min-h-11 bg-neutral-950 text-white hover:bg-neutral-800`} to={bannerLink(banner.destination, '/shop')}>
+          {cta || 'Shop trunks'}<ArrowUpRight size={16} aria-hidden="true" />
+        </Link>
+        {banner.destination !== '/size-guide' && <Link className={`${underlinedLink} text-sm font-semibold`} to="/size-guide">Size guide</Link>}
+      </div>
     </div>
   </section>;
 }
@@ -39,7 +38,7 @@ const exportBanner: Banner = {
   id: 'export-quality', placement: 'hero', headline: 'Men’s trunks for every day',
   body: 'Jockey, Tommy Hilfiger and Calvin Klein. Single pairs and boxes of three.',
   cta: 'Shop the collection', destination: '/shop',
-  desktopImage: '/catalog/comfort-skin-textile-campaign.webp', mobileImage: '/catalog/comfort-skin-textile-campaign-mobile.webp',
+  desktopImage: '/catalog/comfort-skin-studio-ribbon.webp', mobileImage: '/catalog/comfort-skin-studio-ribbon-mobile.webp',
   alt: '',
 };
 
@@ -116,7 +115,7 @@ function PackOptions() {
             {option.pairs === 1 ? <Layers size={56} strokeWidth={1} /> : <Package size={56} strokeWidth={1} />}
           </div>
           <div className="relative flex max-w-[65%] flex-col items-start">
-            <h3 className="font-display text-[clamp(1.5rem,3.6vw,2.8rem)] leading-tight font-[790] tracking-[-.06em]">{option.title}</h3>
+            <h3 className="font-display text-[clamp(1.25rem,2.8vw,2.25rem)] leading-tight font-[790] tracking-[-.06em]">{option.title}</h3>
             <p className="mt-1.5 max-w-[24ch] text-sm leading-relaxed text-[#464646] sm:text-base">{option.copy}</p>
             <span className="mt-auto flex min-h-10 items-end gap-2 pt-3 text-sm font-semibold">Browse styles <ArrowRight className={arrow} size={17} aria-hidden="true" /></span>
           </div>
@@ -196,8 +195,11 @@ export function HomePage({ banners }: { banners: Banner[] }) {
   const featured = products.filter((product) => product.featured);
   const hero = [exportBanner, ...homeCampaigns, ...banners.filter((banner) => ['hero', 'home'].includes(banner.placement))];
   return <div className="bg-white text-[#171717]">
-    <BannerCarousel slides={hero} label="Shop campaigns" featured renderSlide={(slide) => <HomeHero banner={slide} />} />
+    <div className={`${contentWidth} pt-3 sm:pt-5`}>
+      <BannerCarousel slides={hero} label="Shop campaigns" featured renderSlide={(slide) => <HomeHero banner={slide} />} />
+    </div>
     {catalog.error && <section className={`${contentWidth} py-6`} aria-label="Catalog status"><Failure message={catalog.error} retry={catalog.retry} /></section>}
+    {!catalog.data && !catalog.error && <Preloader label="Loading the collection…" />}
     {products.length > 0 && <FeaturedProducts products={featured.length > 2 ? featured : products} />}
     <BrandCollection collections={collections.data ?? []} products={products} />
     <PackOptions />

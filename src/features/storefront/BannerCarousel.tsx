@@ -40,7 +40,7 @@ export function BannerCarousel({ slides, label, featured = false, renderSlide }:
         {renderSlide ? renderSlide(slide) : <CampaignBanner banner={slide} />}
       </div>
     </div>
-    {count > 1 && <div role="group" aria-label="Banner navigation" className="absolute right-4 bottom-4 z-10 flex max-w-[calc(100%-1.5rem)] items-center overflow-x-auto rounded-sm border border-black/10 bg-white/95 shadow-md backdrop-blur-sm">
+    {count > 1 && <div role="group" aria-label="Banner navigation" className={`flex max-w-full items-center overflow-x-auto ${featured ? 'mx-auto mt-1 w-fit' : 'absolute right-3 bottom-3 z-10 rounded-md border border-black/10 bg-white/95 shadow-sm'}`}>
       {slides.map((item, itemIndex) => <button key={item.id} className={control} type="button" aria-label={`Show ${item.headline}`} aria-current={index === itemIndex ? 'true' : undefined} aria-controls={id} onClick={() => setPosition(itemIndex)}>
         <span className={`size-2 rounded-full border border-[#2b2b2b] motion-safe:transition-colors ${index === itemIndex ? 'bg-[#2b2b2b]' : 'bg-transparent'}`} aria-hidden="true" />
       </button>)}

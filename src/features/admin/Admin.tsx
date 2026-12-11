@@ -185,7 +185,7 @@ function Dashboard({ user }: { user: User }) {
     {summary && <div className="mb-4 grid grid-cols-[repeat(auto-fit,minmax(min(100%,9.5rem),1fr))] gap-3">
       {cards.map(([key, value]) => <AdminPanel key={key}>
         <h2 className="font-display text-sm font-semibold text-neutral-600">{label(key)}</h2>
-        <strong className="mt-2 block font-display text-[clamp(1.75rem,4vw,2.7rem)] leading-tight font-bold">{display(key, value)}</strong>
+        <strong className="mt-2 block font-display text-[clamp(1.4rem,3vw,2.15rem)] leading-tight font-bold">{display(key, value)}</strong>
       </AdminPanel>)}
     </div>}
     {resources.sales.roles.includes(user.role) && <SalesAnalytics />}

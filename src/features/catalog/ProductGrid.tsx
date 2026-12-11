@@ -21,14 +21,14 @@ export function ProductCard({ product, pack }: { product: Product; pack?: number
   const image = imageAt(product, 0);
   const hasPriceRange = productPacks(product).some((variant) => (pack === undefined || variant.pack === pack) && variant.price !== price);
   const soldOut = product.variants?.length && product.variants.every((variant) => variant.availability < 1);
-  return <Link className="group block min-w-0 no-underline" to={`/products/${encodeURIComponent(product.slug)}`}>
-    <div className="relative mb-3 aspect-square overflow-hidden rounded-sm border border-neutral-200 bg-white">
+  return <Link className="group block min-w-0 overflow-hidden rounded-lg border border-neutral-200 bg-white no-underline hover:border-neutral-400 motion-safe:transition-colors" to={`/products/${encodeURIComponent(product.slug)}`}>
+    <div className="relative aspect-square overflow-hidden border-b border-neutral-100 bg-white">
       {image ? <CatalogImage className="absolute inset-0 h-full object-contain motion-safe:transition-transform motion-safe:duration-500 motion-safe:group-hover:scale-[1.045]" image={image} sizes="(max-width: 767px) 48vw, (max-width: 1023px) 32vw, 29vw" />
         : <ProductArtworkPlaceholder />}
       <span className="absolute top-2.5 right-2.5 grid size-9 place-items-center rounded-md bg-[#fafafa] text-[#171717] shadow-sm motion-safe:transition-transform motion-safe:group-hover:-translate-y-0.5 sm:size-10" aria-hidden="true"><ArrowUpRight size={16} /></span>
     </div>
-    <h3 className="text-[clamp(.94rem,1.5vw,1.13rem)] leading-snug font-[700] tracking-[-.027em] group-hover:underline group-hover:underline-offset-4">{product.name}</h3>
-    <div className="mt-1.5 flex flex-wrap items-center gap-x-3 gap-y-1 text-sm text-[#505050]">
+    <h3 className="px-3 pt-3 text-[clamp(.84rem,1.4vw,1.06rem)] leading-snug font-[700] tracking-[-.027em] group-hover:underline group-hover:underline-offset-4">{product.name}</h3>
+    <div className="mt-1 flex flex-wrap px-3 pb-3 items-center gap-x-3 gap-y-1 text-sm text-[#505050]">
       {typeof price === 'number' && <p className="tabular-nums">{hasPriceRange ? 'From ' : ''}{money(price)}</p>}
       {product.preview ? <p>Preview</p> : !!soldOut && <p>Sold out</p>}
     </div>

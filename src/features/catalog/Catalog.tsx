@@ -169,7 +169,7 @@ function ProductContent({ product, initialColor }: { product: Product; initialCo
       <ProductGallery key={color + pack} product={product} color={color} pack={pack} setColors={slots} />
       <div className="grid gap-4 rounded-md border border-neutral-200 bg-white p-[clamp(1rem,2.8vw,2.5rem)] leading-[1.55]">
         {category && <p className={`${kicker} text-[#555]`}>{category}</p>}
-        <h1 className="font-display text-[clamp(2rem,3.6vw,4rem)] leading-[.97] font-[710] tracking-[-.055em] text-balance wrap-anywhere">{product.name}</h1>
+        <h1 className="font-display text-[clamp(1.65rem,3.1vw,2.9rem)] leading-[1.1] font-[710] tracking-[-.055em] text-balance wrap-anywhere">{product.name}</h1>
         {!product.preview && typeof price === 'number' && <p className="text-[1.22rem] font-[750] tabular-nums">{from ? 'From ' : ''}{money(price)}</p>}
         {product.description && <p className="max-w-[58ch] text-[#444]">{product.description}</p>}
         {packs.length > 0 && <ProductChoices title="Pack">

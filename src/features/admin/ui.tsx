@@ -44,7 +44,7 @@ export function AdminPageHeading({ group, title, children }: { group?: string; t
   return <div className="mb-6 flex flex-wrap items-end justify-between gap-3 print:hidden">
     <div className="min-w-0">
       {group && <p className="mb-1 text-sm font-semibold text-neutral-600">{group}</p>}
-      <h1 className="m-0 font-display text-[clamp(2rem,4vw,3.2rem)] leading-[1.03] font-bold tracking-[-0.05em] wrap-anywhere">{title}</h1>
+      <h1 className="m-0 font-display text-[clamp(1.55rem,3vw,2.65rem)] leading-[1.03] font-bold tracking-[-0.05em] wrap-anywhere">{title}</h1>
     </div>
     {children}
   </div>;
