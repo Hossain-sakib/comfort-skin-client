@@ -32,6 +32,36 @@ export function AssetUpload({ onUpload }: { onUpload: (src: string) => void }) {
   </div>;
 }
 
+function MediaPicker({ id, options, value, onValue }: { id: string; options: Row[]; value: string; onValue: (src: string) => void }) {
+  const dialog = useRef<HTMLDialogElement>(null);
+  const [query, setQuery] = useState('');
+  const visible = options.filter(asset => string(asset.originalName).toLowerCase().includes(query.trim().toLowerCase()));
+  return <>
+    <AdminButton id={id} className="justify-self-start" aria-haspopup="dialog" onClick={() => {
+      setQuery('');
+      dialog.current?.showModal();
+    }}><ImagePlus size={16} aria-hidden="true" /> Choose from Media Library</AdminButton>
+    <dialog ref={dialog} aria-labelledby={id + '-media-title'} className="m-auto max-h-[85dvh] w-[min(94vw,48rem)] overflow-auto rounded-lg border border-neutral-200 bg-white p-4 shadow-xl backdrop:bg-black/50 sm:p-5">
+      <AdminPanelHeading id={id + '-media-title'} close={() => dialog.current?.close()}>Media Library</AdminPanelHeading>
+      <input type="search" className={controlClass} aria-label="Search images" placeholder="Search images" value={query}
+        onChange={event => setQuery(event.target.value)} onKeyDown={event => { if (event.key === 'Enter') event.preventDefault(); }} />
+      {visible.length === 0 ? <p className="mt-4 text-sm text-neutral-700">{query ? 'No matching images.' : 'No images in the library yet.'}</p>
+        : <div className="mt-4 grid grid-cols-2 gap-2 sm:grid-cols-3 md:grid-cols-4">
+          {visible.map(asset => {
+            const src = string(asset.src);
+            const name = string(asset.originalName) || 'Image';
+            return <button key={rowId(asset)} type="button" aria-pressed={src === value}
+              className="min-w-0 overflow-hidden rounded-md border border-neutral-300 bg-white text-left text-neutral-950 hover:border-neutral-950 aria-pressed:border-neutral-950 aria-pressed:ring-1 aria-pressed:ring-neutral-950"
+              onClick={() => { onValue(src); dialog.current?.close(); }}>
+              <img className="aspect-square w-full bg-neutral-50 object-contain" alt="" src={src} loading="lazy" />
+              <span className="block wrap-anywhere px-2 py-1.5 text-xs">{name}{src === value && ' · Selected'}</span>
+            </button>;
+          })}
+        </div>}
+    </dialog>
+  </>;
+}
+
 function FieldInput({ item, value, onValue }: { item: Field; value: unknown; onValue: (v: unknown) => void }) {
   const id = useId();
   const [options, setOptions] = useState<Row[]>([]);
@@ -115,11 +145,7 @@ function FieldInput({ item, value, onValue }: { item: Field; value: unknown; onV
       : item.kind === 'lookup' ? <SelectControl className={controlClass} {...basic} onChange={onChange}><option value="">Select an option</option>{options.map(option => <option value={rowId(option)} key={rowId(option)}>{labelFor(option)}</option>)}</SelectControl>
       : item.kind === 'image' ? <>
         {basic.value && <img className="max-h-40 w-full rounded-md bg-[#efefef] object-contain" src={basic.value} alt="" loading="lazy" />}
-        <SelectControl className={controlClass} {...basic} onChange={onChange}>
-          <option value="">Choose from Media Library</option>
-          {basic.value && !options.some(asset => asset.src === basic.value) && <option value={basic.value}>Current image</option>}
-          {options.map(asset => <option key={rowId(asset)} value={string(asset.src)}>{string(asset.originalName) || 'Image'}</option>)}
-        </SelectControl>
+        <MediaPicker id={id} options={options} value={basic.value} onValue={onValue} />
         <AssetUpload onUpload={onValue} />
       </> : <input className={controlClass} {...basic} type={inputType} step={item.kind === 'amount' ? '.01' : undefined} onChange={onChange} />}
     {lookupError && <small className="font-normal text-neutral-700" role="alert">{lookupError}</small>}

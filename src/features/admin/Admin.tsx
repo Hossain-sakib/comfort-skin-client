@@ -92,7 +92,6 @@ export default function Admin() {
           <NavLink className={workspaceNav} to="/admin" end onClick={() => setMenu(false)}><Layers3 size={17} aria-hidden="true" />Overview</NavLink>
           <NavLink className={workspaceNav} to="/admin/account" onClick={() => setMenu(false)}>My account</NavLink>
           {user.role === 'admin' && <NavLink className={workspaceNav} to="/admin/marketing" onClick={() => setMenu(false)}>Meta marketing</NavLink>}
-          {user.role === 'admin' && <NavLink className={workspaceNav} to="/admin/wholesale-contact" onClick={() => setMenu(false)}>Wholesale contact</NavLink>}
           <label className="relative mt-3 block">
             <Search size={15} aria-hidden="true" className="pointer-events-none absolute top-3.5 left-3 text-neutral-400" />
             <input type="search" aria-label="Find a dashboard page" value={pageSearch} onChange={(event) => setPageSearch(event.target.value)}

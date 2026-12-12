@@ -45,6 +45,7 @@ export function encode(fields: Field[], values: Row): Row {
   for (const item of fields) {
     const value = values[item.key];
     if (value === '' || value === undefined) {
+      if (item.kind === 'image' && item.required) throw new Error('Choose or upload an image for every gallery entry.');
       if (item.nullable) result[item.key] = null;
       continue;
     }

@@ -10,7 +10,7 @@ const picker = [
   '[&::picker(select)]:rounded-md [&::picker(select)]:border [&::picker(select)]:border-neutral-300',
   '[&::picker(select)]:bg-white [&::picker(select)]:p-1 [&::picker(select)]:text-neutral-950 [&::picker(select)]:shadow-xl',
   '[&_option]:min-h-10 [&_option]:rounded-sm [&_option]:px-3 [&_option]:py-2',
-  '[&_option:hover]:bg-neutral-100 [&_option:focus-visible]:bg-neutral-100 [&_option:checked]:bg-neutral-950 [&_option:checked]:text-white',
+  '[&_option:not(:checked):hover]:bg-neutral-100 [&_option:not(:checked):focus-visible]:bg-neutral-100 [&_option:checked]:bg-neutral-950 [&_option:checked]:text-white',
   '[&_option:disabled]:opacity-45',
 ].join(' ');
 
