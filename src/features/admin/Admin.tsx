@@ -3,7 +3,7 @@ import { PasswordChange } from '../account/PasswordChange';
 import { Preloader } from '../../components/Preloader';
 import { useEffect, useRef, useState, type FormEvent } from 'react';
 import { Link, Navigate, NavLink, Route, Routes, useLocation, useParams, useSearchParams } from 'react-router-dom';
-import { ArrowDownToLine, ArrowRight, Boxes, ChevronDown, ChartNoAxesCombined, ClipboardList, Eye, EyeOff, Layers3, LogOut, Menu, Package, Pencil, Plus, Search, Store, X } from 'lucide-react';
+import { ArrowDownToLine, ArrowRight, Boxes, ChevronDown, ChartNoAxesCombined, ClipboardList, Eye, EyeOff, Layers3, LayoutDashboard, LogOut, Menu, Package, Pencil, Plus, Search, Store, X } from 'lucide-react';
 import { api, ApiError, type Role, type User } from '../../lib/api';
 import { useResource } from '../storefront/model';
 import { Brand } from '../../components/Brand';
@@ -169,6 +169,17 @@ function SignIn({ notice, onSignIn }: { notice: string; onSignIn: (user: User) =
   </main>;
 }
 
+const shortcutDetails: Record<string, string> = {
+  products: 'Edit listings and photos',
+  orders: 'Review and fulfil purchases',
+  inventory: 'Check stock by location',
+  variants: 'Edit sizes, colours and prices',
+  banners: 'Update store campaigns',
+  discounts: 'Create and manage coupons',
+  audit: 'See who changed what',
+  users: 'Add staff and manage roles',
+};
+
 function Dashboard({ user }: { user: User }) {
   const [summary, setSummary] = useState<Row>();
   const [failure, setFailure] = useState('');
@@ -182,14 +193,14 @@ function Dashboard({ user }: { user: User }) {
   const cards = Object.entries(asRow(summary?.counts ?? summary)).filter(([, value]) => typeof value === 'number');
   const settings = useResource<{ verificationRequired: boolean; verificationMethods?: string[] }>(user.role === 'admin' ? '/checkout/settings' : undefined);
   const missingVerification = settings.data?.verificationRequired && !settings.data.verificationMethods?.length;
-  const quickLinks = [...primaryResources, { id: 'variants', title: 'Variants', Icon: Layers3 }, { id: 'banners', title: 'Banners & promotions', Icon: Store }, { id: 'discounts', title: 'Discounts', Icon: Pencil }, { id: 'audit', title: 'Edit history', Icon: ClipboardList }].filter(({ id }) => resources[id].roles.includes(user.role));
+  const quickLinks = [...primaryResources, { id: 'variants', title: 'Variants', Icon: Layers3 }, { id: 'banners', title: 'Banners & promotions', Icon: Store }, { id: 'discounts', title: 'Discounts', Icon: Pencil }, { id: 'audit', title: 'Edit history', Icon: ClipboardList }, { id: 'users', title: 'Staff accounts', Icon: LayoutDashboard }].filter(({ id }) => resources[id].roles.includes(user.role));
   return <>
     <AdminPageHeading title="Overview" />
     {missingVerification && <div className="mb-4"><AdminNotice error>Customer sign-in and new online orders are paused. Enable an email or mobile verification provider in the hosting settings.</AdminNotice></div>}
-    {quickLinks.length > 0 && <div className="mb-5 grid gap-2 sm:grid-cols-2 sm:gap-3 xl:grid-cols-4" aria-label="Quick actions">
-      {quickLinks.map(({ id, title, Icon }) => <Link to={`/admin/${id}`} key={id} className="group flex min-h-16 min-w-0 items-center gap-3 rounded-2xl border border-[#dfdfdf] bg-white px-4 py-3 text-sm font-semibold no-underline hover:border-neutral-400 focus-visible:outline-2 motion-safe:transition-colors">
+    {quickLinks.length > 0 && <div className="mb-5 grid gap-2 sm:grid-cols-2 sm:gap-3 2xl:grid-cols-4" aria-label="Quick actions">
+      {quickLinks.map(({ id, title, Icon }) => <Link to={`/admin/${id}`} key={id} className="group flex min-h-16 min-w-0 items-center gap-3 rounded-lg border border-[#dfdfdf] bg-white px-4 py-3 text-sm font-semibold no-underline hover:border-neutral-400 focus-visible:outline-2 motion-safe:transition-colors">
         <span className="grid size-9 shrink-0 place-items-center rounded-xl bg-[#ededed]" aria-hidden="true"><Icon size={18} /></span>
-        <span className="min-w-0 wrap-anywhere">{id === 'audit' ? 'View edit history' : `Manage ${title.toLowerCase()}`}</span><ArrowRight size={16} className="ml-auto shrink-0" aria-hidden="true" />
+        <span className="min-w-0 wrap-anywhere"><span className="block">{id === 'audit' ? 'View edit history' : `Manage ${title.toLowerCase()}`}</span><span className="mt-0.5 block text-xs font-normal text-neutral-600">{shortcutDetails[id]}</span></span><ArrowRight size={16} className="ml-auto shrink-0" aria-hidden="true" />
       </Link>)}
     </div>}
     {failure && <AdminNotice error>{failure}</AdminNotice>}
@@ -462,7 +473,8 @@ function TableValue({ name, row }: { name: string; row: Row }) {
 }
 
 function Table({ rows, columns, onOpen, onEdit, selection }: { rows: Row[]; columns: string[]; selection?: { checked: string[]; toggle: (row: Row) => void; disabled: boolean }; onOpen?: (row: Row) => void; onEdit?: (row: Row) => void }) {
-  const cellClass = 'border-t border-[#eaeaea] px-4 py-3 align-middle wrap-anywhere';
+  const cellClass = 'border-t border-[#eaeaea] px-4 py-3 align-middle';
+  const headingClass = `${cellClass} whitespace-nowrap text-xs font-semibold text-neutral-700`;
   const checkbox = (row: Row) => selection && <input type="checkbox" className="size-4 accent-black"
     aria-label={`Select ${string(row.name ?? row.sku) || rowId(row)}`} checked={selection.checked.includes(rowId(row))}
     disabled={selection.disabled} onChange={() => selection.toggle(row)} />;
@@ -473,14 +485,14 @@ function Table({ rows, columns, onOpen, onEdit, selection }: { rows: Row[]; colu
     {onEdit && <AdminButton size="small" aria-label={`Edit ${string(row.name) || rowId(row)}`} onClick={() => onEdit(row)}><Pencil size={14} aria-hidden="true" />Edit</AdminButton>}
   </div>;
   return <>
-    <div className="hidden overflow-x-auto focus-visible:outline-2 focus-visible:outline-offset-[-2px] min-[761px]:block" tabIndex={0}>
+    <div className="hidden overflow-x-auto focus-visible:outline-2 focus-visible:outline-offset-[-2px] min-[761px]:block" role="region" aria-label="Dashboard records" tabIndex={0}>
       <table className="w-full border-collapse text-left text-sm">
-        <thead className="bg-[#f3f3f3]"><tr>{selection && <th scope="col" className={cellClass}>Select</th>}{headings.map(key =>
-          <th key={key} className={`${cellClass} text-xs font-semibold text-neutral-700`} scope="col">{label(key)}</th>,
+        <thead className="bg-[#f3f3f3]"><tr>{selection && <th scope="col" className={headingClass}>Select</th>}{headings.map(key =>
+          <th key={key} className={headingClass} scope="col">{label(key)}</th>,
         )}</tr></thead>
         <tbody>{rows.map((row, index) => <tr className="hover:bg-[#fbfbfb]" key={rowId(row) + ':' + index}>
           {selection && <td className={cellClass}>{checkbox(row)}</td>}
-          {columns.map(key => <td className={`${cellClass} ${key === title ? 'min-w-[11rem] font-semibold' : ''}`} key={key}><TableValue name={key} row={row} /></td>)}
+          {columns.map(key => <td className={`${cellClass} wrap-anywhere ${key === title ? 'min-w-[11rem] font-semibold' : ''}`} key={key}><TableValue name={key} row={row} /></td>)}
           {(onOpen || onEdit) && <td className={`${cellClass} min-w-28`}>{actions(row)}</td>}
         </tr>)}</tbody>
       </table>

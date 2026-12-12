@@ -77,10 +77,10 @@ function BrandCollection({ collections, products }: { collections: Collection[];
         {featuredBrands.map(({ name, key, logo, caption }) => {
           const collection = collections.find((entry) => (entry.slug === key || entry.slug === `brand-${key}`) && products.some((product) => inCollection(product, entry)));
           return <Link key={key} aria-label={`Shop ${name}`} to={collection ? `/collections/${encodeURIComponent(collection.slug)}` : `/shop?q=${encodeURIComponent(name)}`}
-            className="group grid min-h-40 grid-cols-[1fr_auto] content-between items-end gap-4 rounded-sm border border-neutral-200 bg-white px-5 py-5 no-underline hover:border-neutral-950 hover:bg-neutral-50 motion-safe:transition-[background-color,border-color,translate] motion-safe:hover:-translate-y-0.5">
-            <img className="col-span-2 h-12 w-40 object-contain object-left" src={`/brand/retail/${logo}`} alt={name} loading="lazy" />
-            <p className="text-sm text-neutral-700">{caption}</p>
-            <ArrowUpRight className={arrow} size={19} aria-hidden="true" />
+            className="group grid min-h-20 grid-cols-[minmax(0,1fr)_auto] content-center items-center gap-x-3 gap-y-1.5 rounded-lg border border-neutral-200 bg-neutral-50 px-4 py-3 sm:min-h-36 sm:content-between sm:gap-4 sm:p-5 no-underline hover:border-neutral-950 hover:bg-neutral-50 motion-safe:transition-[background-color,border-color,translate] motion-safe:hover:-translate-y-0.5">
+            <img className="h-7 w-32 object-contain object-left sm:col-span-2 sm:h-10 sm:w-40" src={`/brand/retail/${logo}`} alt={name} loading="lazy" />
+            <p className="row-start-2 text-xs text-neutral-700 sm:text-sm">{caption}</p>
+            <ArrowUpRight className={`${arrow} col-start-2 row-span-2 row-start-1 sm:row-span-1 sm:row-start-2`} size={19} aria-hidden="true" />
           </Link>;
         })}
       </div>
@@ -89,7 +89,7 @@ function BrandCollection({ collections, products }: { collections: Collection[];
 }
 
 function FeaturedProducts({ products }: { products: Product[] }) {
-  return <section className="scroll-mt-20 border-b border-neutral-200 bg-white" aria-labelledby="featured-title">
+  return <section className="scroll-mt-20 border-y border-neutral-200 bg-neutral-50" aria-labelledby="featured-title">
     <Reveal className={section}>
       <div className="mb-6 flex flex-wrap items-end justify-between gap-3 lg:mb-9">
         <h2 id="featured-title" className={title}>Shop the collection</h2>

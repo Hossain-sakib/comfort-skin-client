@@ -89,10 +89,10 @@ export const resources: Record<string, Resource> = {
   'inventory-report': { title:'Inventory report', group:'Reports',path:'/admin/reports/inventory',columns:[],roles:i },
   'wholesale-report': { title:'Wholesale report',group:'Reports',path:'/admin/reports/wholesale',columns:[],roles:commerce },
   receivables: { title:'Receivables',group:'Reports',path:'/admin/reports/receivables',columns:[],roles:f },
-  users: { title: 'Users and access', group: 'Settings', path: '/admin/users', columns: ['name','email','phone','role','active'], roles: ['admin'], fields: [
+  users: { title: 'Staff and account access', group: 'Settings', path: '/admin/users', columns: ['name','email','phone','role','active'], roles: ['admin'], fields: [
     required('name','Staff name'), required('email','Email address','email'),
     required('password','Initial password (at least 12 characters)','password'),
-    choose('role','Role',['admin','inventory','orders','finance','marketing']),
+    choose('role','Role',['orders','inventory','finance','marketing','admin'],'orders'),
   ] },
   audit: { title: 'Edit history', group: 'Settings', path: '/admin/audit', columns: ['action','entity','entityId','actor','createdAt'], roles: ['admin'] },
 };
