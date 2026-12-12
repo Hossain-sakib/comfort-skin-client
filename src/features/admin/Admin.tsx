@@ -77,7 +77,7 @@ export default function Admin() {
         <NavLink className={mobileNav} key={id} to={`/admin/${id}`} onClick={() => setMenu(false)}><Icon size={18} aria-hidden="true" />{title}</NavLink>)}
     </nav>
     <div className="min-h-[calc(100vh-70px)] min-[761px]:grid min-[761px]:grid-cols-[13.875rem_minmax(0,1fr)] print:block">
-      <aside id="admin-navigation" className={`${menu ? 'block' : 'hidden'} max-h-[65vh] overflow-y-auto border-r border-neutral-200 bg-white px-3 pt-4 pb-8 text-neutral-950 min-[761px]:sticky min-[761px]:top-[68px] min-[761px]:block min-[761px]:max-h-[calc(100dvh-68px)] min-[761px]:self-start print:hidden`}>
+      <aside id="admin-navigation" className={`${menu ? 'block' : 'hidden'} max-h-[65vh] overflow-y-auto [scrollbar-width:none] [&::-webkit-scrollbar]:hidden border-r border-neutral-200 bg-white px-3 pt-4 pb-8 text-neutral-950 min-[761px]:sticky min-[761px]:top-[68px] min-[761px]:block min-[761px]:max-h-[calc(100dvh-68px)] min-[761px]:self-start print:hidden`}>
         <div className="flex items-center gap-3 px-2 pt-1 pb-5">
           <span aria-hidden="true" className="grid size-10 shrink-0 place-items-center rounded-full bg-neutral-950 font-semibold text-white">{user.name.slice(0, 1).toUpperCase()}</span>
           <div className="min-w-0 wrap-anywhere"><strong className="block text-sm">{user.name}</strong><small className="block text-xs text-neutral-600">{titleCase(user.role)}</small></div>
