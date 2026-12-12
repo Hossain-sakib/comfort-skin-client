@@ -1,10 +1,10 @@
-import { useEffect, useId, useRef, useState, type FormEvent } from 'react';
+import { useEffect, useId, useLayoutEffect, useRef, useState, type FormEvent } from 'react';
 import { ChevronDown, ImagePlus, Plus, Trash2 } from 'lucide-react';
 import { SelectControl } from '../../components/SelectControl';
 import { api } from '../../lib/api';
 import { resources, titleCase, type Field } from './config';
 import { asRows, dataRows, encode, init, labelFor, rowId, string, type Row } from './model';
-import { AdminButton, AdminNotice, AdminPanel, AdminPanelHeading, controlClass, fieldLabelClass, formGridClass } from './ui';
+import { AdminButton, AdminNotice, AdminPanelHeading, controlClass, fieldLabelClass, formGridClass } from './ui';
 
 export function AssetUpload({ onUpload }: { onUpload: (src: string) => void }) {
   const [message, setMessage] = useState('');
@@ -170,6 +170,13 @@ export function Editor({ title, fields, initial, onSave, onClose, description, p
   onClose: () => void;
 }) {
   const heading = useId();
+  const popup = useRef<HTMLDialogElement>(null);
+  useLayoutEffect(() => {
+    const dialog = popup.current;
+    dialog?.showModal();
+    return () => { if (dialog?.open) dialog.close(); };
+  }, []);
+
   const [values, setValues] = useState<Row>(() => init(fields, initial));
   const [pending, setPending] = useState(false);
   const [failure, setFailure] = useState('');
@@ -219,8 +226,16 @@ export function Editor({ title, fields, initial, onSave, onClose, description, p
     }
   }
 
-  return <AdminPanel className="mb-4 print:hidden" aria-labelledby={heading}>
-    <AdminPanelHeading id={heading} close={onClose}>{title}</AdminPanelHeading>
+  const close = () => { if (!pending) onClose(); };
+
+  return <dialog ref={popup} aria-labelledby={heading}
+    className="m-auto max-h-[90dvh] w-[min(94vw,56rem)] overflow-auto rounded-lg border border-neutral-200 bg-white p-4 shadow-xl backdrop:bg-black/50 sm:p-6 print:hidden"
+    onCancel={(event) => {
+      if (event.target !== event.currentTarget) return;
+      event.preventDefault();
+      close();
+    }}>
+    <AdminPanelHeading id={heading} close={close}>{title}</AdminPanelHeading>
     {description && <p className="mb-3 text-sm text-neutral-700">{description}</p>}
     <form onSubmit={submit}>
       {productMode ? <div className="mb-4 grid gap-4">
@@ -238,5 +253,5 @@ export function Editor({ title, fields, initial, onSave, onClose, description, p
       {failure && <AdminNotice error>{failure}</AdminNotice>}
       <AdminButton type="submit" tone="primary" disabled={pending}>{pending ? 'Saving…' : productMode ? 'Save product' : 'Save changes'}</AdminButton>
     </form>
-  </AdminPanel>;
+  </dialog>;
 }

@@ -345,9 +345,6 @@ function ResourcePage({ resource, role }: { resource: Resource; role: Role }) {
 
   const selectedId = selected ? rowId(selected) : undefined;
 
-  useEffect(() => {
-    if (editor || bulkIds) actionPanel.current?.focus();
-  }, [editor, bulkIds]);
   const refresh = (message: string) => {
     setFailure('');
     setStatus(message);
