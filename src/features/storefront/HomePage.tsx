@@ -36,8 +36,8 @@ function HomeHero({ banner }: { banner: Banner }) {
 
 const exportBanner: Banner = {
   id: 'export-quality', placement: 'hero', headline: 'Men’s trunks for wholesale',
-  body: 'Trade quotes for Jockey, Tommy Hilfiger and Calvin Klein trunks. Tell us the sizes and quantities you need.',
-  cta: 'Request a wholesale quote', destination: '/wholesale?contact=1',
+  body: 'Trade quotes for Jockey, Tommy Hilfiger and Calvin Klein trunks.',
+  cta: 'Request a quote', destination: '/wholesale?contact=1',
   desktopImage: '/catalog/comfort-skin-wholesale-banner.webp', mobileImage: '/catalog/comfort-skin-wholesale-banner-mobile.webp',
   alt: '',
 };
