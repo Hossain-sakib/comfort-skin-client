@@ -38,7 +38,7 @@ export function AddressFields({ user, contact, verification }: { user?: User | n
   const addressId = useId();
   return <fieldset className={formSection}>
     <legend className={legend}>Contact and delivery</legend>
-    <div className="grid gap-[.9rem] min-[621px]:grid-cols-2">
+    <div className="grid items-start gap-[.9rem] min-[621px]:grid-cols-2">
       <label className={field}>Full name<input className={fieldControl} name="name" autoComplete="name" required minLength={2} maxLength={100} defaultValue={user?.name} /></label>
       <label className={field}>Mobile number<input className={fieldControl} name="phone" type="tel" autoComplete="tel" inputMode="tel" placeholder="01XXXXXXXXX" required maxLength={30}
         {...(contact ? { value: contact.phone, onChange: event => contact.onPhoneChange(event.currentTarget.value) } : { defaultValue: user?.phone ?? undefined })} /></label>

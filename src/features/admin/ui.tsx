@@ -2,9 +2,9 @@ import type { ComponentPropsWithoutRef, ReactNode } from 'react';
 
 const focusRing = 'focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-neutral-950';
 
-export const controlClass = `block min-h-12 w-full min-w-0 max-w-full rounded-md border border-[#afafaf] bg-white px-3 py-2.5 text-base font-normal text-neutral-950 sm:text-sm ${focusRing}`;
+export const controlClass = `block min-h-12 w-full min-w-0 max-w-full rounded-md border border-[#afafaf] bg-white px-3 py-2.5 text-base leading-tight font-normal text-neutral-950 sm:text-sm ${focusRing}`;
 export const fieldLabelClass = 'grid gap-1 text-sm font-semibold';
-export const formGridClass = 'grid grid-cols-[repeat(auto-fit,minmax(min(100%,13.75rem),1fr))] items-end gap-3';
+export const formGridClass = 'grid grid-cols-[repeat(auto-fit,minmax(min(100%,13.75rem),1fr))] items-start gap-3';
 
 export function adminActionClass(tone: 'primary' | 'secondary' = 'secondary', size: 'normal' | 'small' | 'icon' = 'normal') {
   const base = `inline-flex max-w-full cursor-pointer items-center justify-center gap-2 rounded-md border text-center text-sm leading-snug font-semibold wrap-anywhere no-underline motion-safe:transition-colors disabled:cursor-wait disabled:opacity-70 [&>svg]:shrink-0 ${focusRing}`;
