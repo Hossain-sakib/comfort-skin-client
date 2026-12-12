@@ -3,6 +3,7 @@ import { Link } from 'react-router-dom';
 import { Failure } from '../../components/Page';
 import { inCollection } from '../catalog/collections';
 import { ProductGrid } from '../catalog/ProductGrid';
+import { BannerCarousel } from './BannerCarousel';
 import { BannerImage, bannerArtwork } from './CampaignBanner';
 import { Preloader } from '../../components/Preloader';
 import { Reveal } from './Reveal';
@@ -17,15 +18,15 @@ const arrow = 'shrink-0 motion-safe:transition-transform motion-safe:group-hover
 function HomeHero({ banner }: { banner: Banner }) {
   const cta = banner.cta || banner.ctaLabel || banner.ctaText;
   return <section className="relative isolate grid overflow-hidden rounded-lg border border-neutral-800 bg-neutral-950 text-white md:h-[540px] lg:h-[620px]">
-    <div className="relative aspect-[1.5] overflow-hidden bg-neutral-900 md:absolute md:inset-0 md:-z-10 md:aspect-auto md:after:absolute md:after:inset-0 md:after:bg-linear-to-r md:after:from-black md:after:via-black/65 md:after:to-black/5">
+    <div className="relative aspect-[1.5] overflow-hidden bg-white md:absolute md:inset-y-0 md:right-0 md:left-[48%] md:-z-10 md:aspect-auto [&_img]:object-contain">
       <BannerImage banner={bannerArtwork(banner) ? banner : exportBanner} hero />
     </div>
-    <div className="flex h-72 min-h-0 min-w-0 flex-col gap-3 overflow-y-auto px-5 py-5 sm:px-8 md:h-full md:max-w-[62%] md:gap-5 md:px-[clamp(2rem,5vw,5.5rem)] md:py-10">
+    <div className="flex h-72 min-h-0 min-w-0 flex-col gap-3 overflow-y-auto px-5 py-5 sm:px-8 md:h-full md:max-w-[48%] md:gap-5 md:px-[clamp(2rem,5vw,5.5rem)] md:py-10">
       <h1 className="mt-auto shrink-0 max-w-[16ch] font-display text-[clamp(1.75rem,4vw,3.75rem)] leading-[1.04] font-[750] tracking-[-.052em] text-balance wrap-anywhere">{banner.headline}</h1>
       {banner.body && <p className="max-w-[40ch] text-sm leading-relaxed text-neutral-300 sm:text-base">{banner.body}</p>}
       <div className="mb-auto flex shrink-0 flex-wrap items-center gap-x-4 gap-y-1">
-        <Link className={`${lightLink} min-h-11`} to={bannerLink(banner.destination, '/shop')}>
-          {cta || 'Shop trunks'}<ArrowUpRight size={16} aria-hidden="true" />
+        <Link className="group inline-flex min-h-12 w-fit items-center gap-3 rounded-full bg-white py-1 pr-1 pl-4 text-sm font-bold text-neutral-950 no-underline hover:bg-neutral-200 motion-safe:transition-colors" to={bannerLink(banner.destination, '/shop')}>
+          {cta || 'Shop trunks'}<span className="grid size-9 shrink-0 place-items-center rounded-full bg-neutral-950 text-white motion-safe:transition-transform motion-safe:group-hover:rotate-12"><ArrowUpRight size={17} aria-hidden="true" /></span>
         </Link>
         {banner.destination !== '/shop' && <Link className={`${underlinedLink} text-sm font-semibold text-white`} to="/shop">Shop retail</Link>}
       </div>
@@ -37,8 +38,16 @@ const exportBanner: Banner = {
   id: 'export-quality', placement: 'hero', headline: 'Men’s trunks for wholesale',
   body: 'Trade quotes for Jockey, Tommy Hilfiger and Calvin Klein trunks.',
   cta: 'Request a quote', destination: '/wholesale?contact=1',
-  desktopImage: '/catalog/comfort-skin-wholesale-banner.webp', mobileImage: '/catalog/comfort-skin-wholesale-banner-mobile.webp',
-  alt: '',
+  desktopImage: '/catalog/jockey-classic-colours.webp',
+  alt: 'Jockey men’s trunks and retail packaging in assorted colours',
+};
+
+const retailBanner: Banner = {
+  id: 'home-retail', placement: 'hero', headline: 'Find your everyday pair',
+  body: 'Explore single pairs and three-piece boxes in your preferred colours and sizes.',
+  cta: 'Shop the collection', destination: '/shop',
+  desktopImage: '/catalog/tommy-contrast-colours.webp',
+  alt: 'Tommy Hilfiger trunks in assorted colours',
 };
 
 const featuredBrands = [
@@ -124,7 +133,7 @@ function ShoppingGuide() {
     <section className="scroll-mt-20 bg-[#191919] text-[#f2f2f2]" aria-labelledby="fit-title">
       <div className="grid w-full md:grid-cols-2">
         <div className="relative order-2 min-h-[15rem] overflow-hidden bg-[#272727] md:order-1 md:min-h-[25rem]">
-          <img className="absolute inset-0 size-full object-cover" src="/brand/comfort-skin-fabric.webp" srcSet="/brand/comfort-skin-fabric-small.webp 640w, /brand/comfort-skin-fabric.webp 1440w" sizes="(max-width: 767px) 100vw, 50vw" alt="" loading="lazy" />
+          <img className="absolute inset-0 size-full object-cover" src="/catalog/calvin-solid-colours.webp" alt="Calvin Klein men’s trunks in assorted colours" loading="lazy" />
         </div>
         <Reveal className="order-1 grid content-center justify-items-start px-[clamp(1.25rem,6vw,6rem)] py-[clamp(3rem,6vw,6rem)] md:order-2">
           <Ruler size={28} strokeWidth={1.5} className="mb-5" aria-hidden="true" />
@@ -180,7 +189,7 @@ export function HomePage({ banners }: { banners: Banner[] }) {
   const wholesaleLead = configured.find((banner) => banner.destination?.split('?')[0] === '/wholesale');
   return <div className="bg-white text-[#171717]">
     <div className={`${contentWidth} pt-3 sm:pt-5`}>
-      <HomeHero banner={wholesaleLead ?? exportBanner} />
+      <BannerCarousel slides={[wholesaleLead ?? exportBanner, retailBanner, ...configured.filter((banner) => banner !== wholesaleLead)]} label="Homepage campaigns" featured renderSlide={banner => <HomeHero banner={banner} />} />
     </div>
     {catalog.error && <section className={`${contentWidth} py-6`} aria-label="Catalog status"><Failure message={catalog.error} retry={catalog.retry} /></section>}
     {!catalog.data && !catalog.error && <Preloader label="Loading the collection…" />}

@@ -1,3 +1,4 @@
+import { ChevronLeft, ChevronRight } from 'lucide-react';
 import { useId, useRef, useState, type ReactNode } from 'react';
 import { CampaignBanner } from './CampaignBanner';
 import type { Banner } from './model';
@@ -40,11 +41,12 @@ export function BannerCarousel({ slides, label, featured = false, renderSlide }:
         {renderSlide ? renderSlide(slide) : <CampaignBanner banner={slide} />}
       </div>
     </div>
-    {count > 1 && <div role="group" aria-label="Banner navigation" className={`flex max-w-full items-center overflow-x-auto ${featured ? 'mx-auto mt-1 w-fit' : 'absolute right-3 bottom-3 z-10 rounded-md border border-black/10 bg-white/95 shadow-sm'}`}>
-      {slides.map((item, itemIndex) => <button key={item.id} className={control} type="button" aria-label={`Show ${item.headline}`} aria-current={index === itemIndex ? 'true' : undefined} aria-controls={id} onClick={() => setPosition(itemIndex)}>
-        <span className={`size-2 rounded-full border border-[#2b2b2b] motion-safe:transition-colors ${index === itemIndex ? 'bg-[#2b2b2b]' : 'bg-transparent'}`} aria-hidden="true" />
+    {count > 1 && <div role="group" aria-label="Banner navigation" className={`flex max-w-full items-center overflow-x-auto ${featured ? 'mx-auto mt-3 w-fit gap-1 rounded-full border border-neutral-200 bg-neutral-50 px-1 shadow-sm' : 'absolute right-3 bottom-3 z-10 rounded-md border border-black/10 bg-white/95 shadow-sm'}`}>
+      {featured && <button className="grid size-11 shrink-0 place-items-center rounded-full hover:bg-neutral-200" type="button" aria-label="Previous banner" aria-controls={id} onClick={() => move(-1)}><ChevronLeft size={18} aria-hidden="true" /></button>}
+      {slides.map((item, itemIndex) => <button key={item.id} className={featured ? 'grid size-9 shrink-0 place-items-center rounded-full hover:bg-neutral-200' : control} type="button" aria-label={`Show ${item.headline}`} aria-current={index === itemIndex ? 'true' : undefined} aria-controls={id} onClick={() => setPosition(itemIndex)}>
+        <span className={`h-2 rounded-full border border-[#2b2b2b] motion-safe:transition-[width,background-color] ${featured && index === itemIndex ? 'w-5' : 'w-2'} ${index === itemIndex ? 'bg-[#2b2b2b]' : 'bg-transparent'}`} aria-hidden="true" />
       </button>)}
-
+      {featured && <button className="grid size-11 shrink-0 place-items-center rounded-full hover:bg-neutral-200" type="button" aria-label="Next banner" aria-controls={id} onClick={() => move(1)}><ChevronRight size={18} aria-hidden="true" /></button>}
     </div>}
   </section>;
 }
@@ -52,7 +54,7 @@ export function BannerCarousel({ slides, label, featured = false, renderSlide }:
 export const packBanner: Banner = {
   id: 'three-piece-boxes', placement: 'collection', headline: 'Three-piece boxes',
   body: 'Shop by pack size and find the styles you want to keep in rotation.', cta: 'Browse boxes of three',
-  destination: '/shop?pack=3', desktopImage: '/brand/comfort-skin-fabric.webp', mobileImage: '/brand/comfort-skin-fabric-small.webp',
+  destination: '/shop?pack=3', desktopImage: '/catalog/comfort-skin-wholesale-banner.webp', mobileImage: '/catalog/comfort-skin-wholesale-banner-mobile.webp',
 };
 
 export const fitBanner: Banner = {
