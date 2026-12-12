@@ -21,14 +21,14 @@ function HomeHero({ banner }: { banner: Banner }) {
     <div className="relative aspect-[1.8] overflow-hidden bg-neutral-900 md:absolute md:inset-0 md:-z-10 md:aspect-auto md:after:absolute md:after:inset-0 md:after:bg-linear-to-r md:after:from-black md:after:via-black/65 md:after:to-black/5">
       <BannerImage banner={bannerArtwork(banner) ? banner : exportBanner} hero />
     </div>
-    <div className="flex h-64 min-h-0 min-w-0 flex-col gap-3 overflow-y-auto px-5 py-6 sm:px-8 md:h-full md:max-w-[62%] md:gap-5 md:px-[clamp(2rem,5vw,5.5rem)] md:py-10">
+    <div className="flex h-72 min-h-0 min-w-0 flex-col gap-3 overflow-y-auto px-5 py-5 sm:px-8 md:h-full md:max-w-[62%] md:gap-5 md:px-[clamp(2rem,5vw,5.5rem)] md:py-10">
       <h1 className="mt-auto shrink-0 max-w-[16ch] font-display text-[clamp(1.75rem,4vw,3.75rem)] leading-[1.04] font-[750] tracking-[-.052em] text-balance wrap-anywhere">{banner.headline}</h1>
       {banner.body && <p className="max-w-[40ch] text-sm leading-relaxed text-neutral-300 sm:text-base">{banner.body}</p>}
       <div className="mb-auto flex shrink-0 flex-wrap items-center gap-x-4 gap-y-1">
         <Link className={`${lightLink} min-h-11`} to={bannerLink(banner.destination, '/shop')}>
           {cta || 'Shop trunks'}<ArrowUpRight size={16} aria-hidden="true" />
         </Link>
-        {banner.destination !== '/shop' && <Link className={`${underlinedLink} text-sm font-semibold text-white`} to="/shop">Shop single pairs</Link>}
+        {banner.destination !== '/shop' && <Link className={`${underlinedLink} text-sm font-semibold text-white`} to="/shop">Shop retail</Link>}
       </div>
     </div>
   </section>;
@@ -36,7 +36,7 @@ function HomeHero({ banner }: { banner: Banner }) {
 
 const exportBanner: Banner = {
   id: 'export-quality', placement: 'hero', headline: 'Men’s trunks for wholesale',
-  body: 'Stock your shop with Jockey, Tommy Hilfiger and Calvin Klein. Request a quote by brand, size and quantity.',
+  body: 'Trade quotes for Jockey, Tommy Hilfiger and Calvin Klein trunks. Tell us the sizes and quantities you need.',
   cta: 'Request a wholesale quote', destination: '/wholesale?contact=1',
   desktopImage: '/catalog/comfort-skin-wholesale-banner.webp', mobileImage: '/catalog/comfort-skin-wholesale-banner-mobile.webp',
   alt: '',
