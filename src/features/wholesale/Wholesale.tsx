@@ -1,5 +1,6 @@
+import { storeEmail, storeFacebook, storePhone, storeWhatsApp } from '../storefront/contactLinks';
 import { Preloader } from '../../components/Preloader';
-import { Mail, MessageCircle, Phone, X } from 'lucide-react';
+import { Facebook, Mail, MessageCircle, Phone, X } from 'lucide-react';
 import { useEffect, useRef, useState, type FormEvent, type ReactNode } from 'react';
 import { Link, Route, Routes, useNavigate, useSearchParams } from 'react-router-dom';
 import { api, money, type User } from '../../lib/api';
@@ -65,12 +66,14 @@ function WholesaleLanding({ banners }: { banners: Banner[] }) {
     if (search.get('contact') === '1' && !dialog.current?.open) dialog.current?.showModal();
   }, [search]);
   const contact = useResource<{ facebookUrl?: string }>('/store-contact');
-  const message = encodeURIComponent('Hello Comfort Skin, I would like to place a wholesale order.');
+  const [draft, setDraft] = useState('Hello Comfort Skin, I’d like a wholesale quote.\n\nBrand or style: \nSizes and quantities: \nDelivery area: \n\nPlease share availability, minimum order quantity, and pricing.');
+  const [copyStatus, setCopyStatus] = useState('');
+  const message = encodeURIComponent(draft);
   const channels = [
-    { label: 'WhatsApp', href: `https://wa.me/8801887531210?text=${message}`, Icon: MessageCircle },
-    { label: 'Facebook', href: contact.data?.facebookUrl, Icon: MessageCircle },
-    { label: 'Call', href: 'tel:+8801887531210', Icon: Phone },
-    { label: 'Email', href: 'mailto:shop@comfortskinbd.com?subject=Wholesale%20order', Icon: Mail },
+    { label: 'WhatsApp', href: `${storeWhatsApp}?text=${message}`, Icon: MessageCircle },
+    { label: 'Facebook', href: contact.data?.facebookUrl || storeFacebook, Icon: Facebook },
+    { label: 'Call', href: `tel:${storePhone}`, Icon: Phone },
+    { label: 'Email', href: `mailto:${storeEmail}?subject=Wholesale%20quote%20request&body=${message}`, Icon: Mail },
   ];
   return <>
     <section className={`${contentWidth} grid min-w-0 gap-5 bg-white py-6 md:py-10`}>
@@ -89,10 +92,23 @@ function WholesaleLanding({ banners }: { banners: Banner[] }) {
         <h2 id="wholesale-contact-title" className="text-xl font-bold">Contact us for wholesale</h2>
         <button type="button" className="grid size-10 shrink-0 place-items-center rounded border border-neutral-200" aria-label="Close contact options" onClick={() => dialog.current?.close()}><X size={18} /></button>
       </div>
-      <div className="mt-4 grid gap-2">
-        {channels.map(({ label, href, Icon }) => href
-          ? <a key={label} className={`${buttonOutline} justify-start gap-3 px-5`} href={href} target={href.startsWith('https:') ? '_blank' : undefined} rel={href.startsWith('https:') ? 'noopener noreferrer' : undefined}><Icon size={17} className="shrink-0" aria-hidden="true" />{label}</a>
-          : <span key={label} className="flex min-h-12 items-center gap-3 rounded-md border border-neutral-200 px-5 text-sm text-neutral-600"><Icon size={17} className="shrink-0" aria-hidden="true" /> Facebook · unavailable</span>)}
+      <label className="mt-3 grid gap-1 text-sm font-semibold">
+        Your enquiry
+        <textarea className="w-full rounded-md border border-neutral-300 p-3 text-base font-normal sm:text-sm" rows={5} maxLength={800}
+          value={draft} onChange={(event) => { setDraft(event.target.value); setCopyStatus(''); }} />
+      </label>
+      <button className="min-h-11 text-sm underline underline-offset-4" type="button" onClick={async () => {
+        try {
+          await navigator.clipboard.writeText(draft);
+          setCopyStatus('Message copied. You can paste it into Facebook.');
+        } catch {
+          setCopyStatus('Select and copy the enquiry to paste it into Facebook.');
+        }
+      }}>Copy message for Facebook</button>
+      {copyStatus && <p className="mb-2 text-sm" role="status">{copyStatus}</p>}
+      <div className="grid grid-cols-2 gap-2">
+        {channels.map(({ label, href, Icon }) =>
+          <a key={label} className={`${buttonOutline} justify-start gap-2 px-3`} href={href} target={href.startsWith('https:') ? '_blank' : undefined} rel={href.startsWith('https:') ? 'noopener noreferrer' : undefined}><Icon size={17} className="shrink-0" aria-hidden="true" />{label}</a>)}
       </div>
     </dialog>
     <section className={`${contentWidth} grid gap-3 py-8 sm:grid-cols-3 lg:py-12`} aria-label="How to order wholesale">

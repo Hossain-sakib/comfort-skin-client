@@ -1,6 +1,7 @@
+import { storeEmail, storeFacebook, storePhone, storeWhatsApp } from './contactLinks';
 import { useEffect, useRef, useState } from 'react';
 import { Link, NavLink, useLocation } from 'react-router-dom';
-import { House, LayoutDashboard, Mail, Menu, Phone, ShoppingBag, Store, UserRound, X } from 'lucide-react';
+import { Facebook, House, LayoutDashboard, Mail, Menu, MessageCircle, Phone, ShoppingBag, Store, UserRound, X } from 'lucide-react';
 import { api, type User } from '../../lib/api';
 import { Brand } from '../../components/Brand';
 import { AccountContext, CartContext, bannerLink, loadCart, canOpenOwnerDashboard, useAccount, useCart, useResource, type Banner, type CartItem } from './model';
@@ -51,8 +52,8 @@ function Header({ announcement }: { announcement?: Banner }) {
         ? <a className="underline underline-offset-3" href={bannerLink(announcement.destination, '/shop')}>{announcement.headline}</a>
         : <span>Delivery across Bangladesh</span>}
       <div className="flex flex-wrap items-center justify-center gap-x-3 gap-y-1 tracking-normal">
-        <a className="inline-flex min-h-6 items-center gap-1.5 hover:underline" href="mailto:shop@comfortskinbd.com"><Mail size={13} aria-hidden="true" />shop@comfortskinbd.com</a>
-        <a className="inline-flex min-h-6 items-center gap-1.5 hover:underline" href="tel:+8801887531210"><Phone size={13} aria-hidden="true" />+880 1887-531210</a>
+        <a className="inline-flex min-h-6 items-center gap-1.5 hover:underline" href={`mailto:${storeEmail}`}><Mail size={13} aria-hidden="true" />shop@comfortskinbd.com</a>
+        <a className="inline-flex min-h-6 items-center gap-1.5 hover:underline" href={`tel:${storePhone}`}><Phone size={13} aria-hidden="true" />+880 1887-531210</a>
       </div>
     </div>
     <header className="sticky top-0 z-30 border-b border-[#d3d3d3] bg-white/95 backdrop-blur-md" onKeyDown={(event) => {
@@ -101,7 +102,18 @@ function Footer() {
         <div className="max-[620px]:col-span-full">
           <Link className="inline-flex items-center no-underline" to="/"><Brand inverse className="w-[153px] max-[880px]:w-[126px]" /></Link>
           <p className="mt-3 max-w-[35ch] leading-[1.55] text-[#d0d0d0]">Men’s trunks in single pairs and boxes of three.</p>
-          <a className="mt-3 inline-flex min-h-11 items-center text-sm underline underline-offset-4" href="mailto:shop@comfortskinbd.com">shop@comfortskinbd.com</a>
+          <nav aria-label="Contact Comfort Skin" className="mt-3 flex flex-wrap gap-2">
+            {[
+              { label: 'Facebook', href: storeFacebook, Icon: Facebook },
+              { label: 'Email', href: `mailto:${storeEmail}`, Icon: Mail },
+              { label: 'WhatsApp', href: storeWhatsApp, Icon: MessageCircle },
+              { label: 'Phone', href: `tel:${storePhone}`, Icon: Phone },
+            ].map(({ label, href, Icon }) => <a key={label} href={href} aria-label={label} title={label}
+              target={href.startsWith('https:') ? '_blank' : undefined} rel={href.startsWith('https:') ? 'noopener noreferrer' : undefined}
+              className="grid size-11 place-items-center rounded-md border border-neutral-500 text-white hover:bg-white hover:text-neutral-950 motion-safe:transition-colors">
+              <Icon size={18} aria-hidden="true" />
+            </a>)}
+          </nav>
         </div>
         <FooterNavigation title="Shop" label="Shop and account" links={[
           { to: '/shop', text: 'All underwear' }, { to: '/size-guide', text: 'Size guide' }, { to: '/wholesale', text: 'Wholesale' },

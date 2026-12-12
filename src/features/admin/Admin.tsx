@@ -5,6 +5,7 @@ import { ArrowDownToLine, ArrowRight, Boxes, ChevronDown, ChartNoAxesCombined, C
 import { api, ApiError, type Role, type User } from '../../lib/api';
 import { useResource } from '../storefront/model';
 import { Brand } from '../../components/Brand';
+import { WorkspaceNotifications } from './WorkspaceNotifications';
 import SalesAnalytics from './SalesAnalytics';
 import { adjustFields, resources, titleCase, type Resource } from './config';
 import { rowActions, type Action } from './actions';
@@ -62,9 +63,10 @@ export default function Admin() {
       <AdminButton size="icon" className="min-[761px]:hidden" aria-label="Toggle workspace navigation" aria-expanded={menu} aria-controls="admin-navigation" onClick={() => setMenu(open => !open)}>
         {menu ? <X size={19} aria-hidden="true" /> : <Menu size={19} aria-hidden="true" />}
       </AdminButton>
-      <Link to="/admin" aria-label="Comfort Skin workspace" className="w-32 shrink-0 min-[360px]:w-[147px] min-[761px]:w-[179px]"><Brand className="w-full" /></Link>
+      <Link to="/admin" aria-label="Comfort Skin workspace" className="w-[88px] shrink-0 min-[360px]:w-[116px] min-[761px]:w-[179px]"><Brand className="w-full" /></Link>
       <div className={`${actionGroup} ml-auto flex-nowrap`}>
         <Link to="/" className={`${adminActionClass()} ${headerActionClass}`}><Store size={16} aria-hidden="true" /><span className="max-[760px]:sr-only">Storefront</span></Link>
+        <WorkspaceNotifications />
         <AdminButton className={headerActionClass} onClick={async () => {
           try { await api('/auth/logout', { method: 'POST' }); setUser(null); }
           catch (error) { setFailure(error instanceof Error ? error.message : 'Unable to sign out.'); }
@@ -174,14 +176,14 @@ function Dashboard({ user }: { user: User }) {
   const cards = Object.entries(asRow(summary?.counts ?? summary)).filter(([, value]) => typeof value === 'number');
   const settings = useResource<{ verificationRequired: boolean; verificationMethods?: string[] }>(user.role === 'admin' ? '/checkout/settings' : undefined);
   const missingVerification = settings.data?.verificationRequired && !settings.data.verificationMethods?.length;
-  const quickLinks = [...primaryResources, { id: 'variants', title: 'Variants', Icon: Layers3 }, { id: 'banners', title: 'Banners & promotions', Icon: Store }, { id: 'discounts', title: 'Discounts', Icon: Pencil }].filter(({ id }) => resources[id].roles.includes(user.role));
+  const quickLinks = [...primaryResources, { id: 'variants', title: 'Variants', Icon: Layers3 }, { id: 'banners', title: 'Banners & promotions', Icon: Store }, { id: 'discounts', title: 'Discounts', Icon: Pencil }, { id: 'audit', title: 'Edit history', Icon: ClipboardList }].filter(({ id }) => resources[id].roles.includes(user.role));
   return <>
     <AdminPageHeading title="Overview" />
     {missingVerification && <div className="mb-4"><AdminNotice error>Customer sign-in and new online orders are paused. Enable an email or mobile verification provider in the hosting settings.</AdminNotice></div>}
     {quickLinks.length > 0 && <div className="mb-5 grid gap-2 sm:grid-cols-2 sm:gap-3 xl:grid-cols-4" aria-label="Quick actions">
       {quickLinks.map(({ id, title, Icon }) => <Link to={`/admin/${id}`} key={id} className="group flex min-h-16 min-w-0 items-center gap-3 rounded-2xl border border-[#dfdfdf] bg-white px-4 py-3 text-sm font-semibold no-underline hover:border-neutral-400 focus-visible:outline-2 motion-safe:transition-colors">
         <span className="grid size-9 shrink-0 place-items-center rounded-xl bg-[#ededed]" aria-hidden="true"><Icon size={18} /></span>
-        <span className="min-w-0 wrap-anywhere">Manage {title.toLowerCase()}</span><ArrowRight size={16} className="ml-auto shrink-0" aria-hidden="true" />
+        <span className="min-w-0 wrap-anywhere">{id === 'audit' ? 'View edit history' : `Manage ${title.toLowerCase()}`}</span><ArrowRight size={16} className="ml-auto shrink-0" aria-hidden="true" />
       </Link>)}
     </div>}
     {failure && <AdminNotice error>{failure}</AdminNotice>}
@@ -292,6 +294,7 @@ function ResourcePage({ resource, role }: { resource: Resource; role: Role }) {
     refresh(`${result.updated} ${result.updated === 1 ? 'record' : 'records'} updated.`);
   }
   async function setBulkActive(active: boolean) {
+    if (!active && !window.confirm(`Remove ${visibleSelection.length} selected items from the storefront? You can reactivate them later.`)) return;
     setBulkBusy(true);
     setFailure('');
     try {
@@ -435,7 +438,8 @@ function ResourcePage({ resource, role }: { resource: Resource; role: Role }) {
             setBulkIds(visibleSelection.map(rowId));
           }}>Bulk edit</AdminButton>
           <AdminButton size="small" disabled={bulkBusy || !!bulkIds} onClick={() => void setBulkActive(true)}>Activate</AdminButton>
-          <AdminButton size="small" disabled={bulkBusy || !!bulkIds} onClick={() => void setBulkActive(false)}>Mark inactive</AdminButton>
+          <AdminButton size="small" disabled={bulkBusy || !!bulkIds} onClick={() => void setBulkActive(false)}>Remove from storefront</AdminButton>
+          <AdminButton size="small" disabled={bulkBusy} onClick={() => setChecked([])}>Clear selection</AdminButton>
         </>}
       </div>}
       {loading ? <Preloader label="Loading records…" /> : matching.length === 0 ? <p className="p-4">No records found.</p> :

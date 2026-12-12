@@ -22,6 +22,7 @@ function OrderSummary({ order }: { order: Order }) {
     </header>
     {date && <p>Placed {date}</p>}
     {order.trackingNumber && <p className="[overflow-wrap:anywhere]"><Truck className="inline align-[-.15em]" size={15} aria-hidden="true" /> {order.carrier ? order.carrier + ' · ' : ''}Tracking number {order.trackingNumber}</p>}
+    {order.packingInstructions && <div className="rounded-md bg-neutral-100 p-3 text-sm"><strong>Box packing</strong><p className="mt-1 whitespace-pre-line">{order.packingInstructions}</p></div>}
     {order.items && order.items.length > 0 && <div className="max-w-full overflow-x-auto" role="region" aria-label="Order items" tabIndex={0}><table className="w-full min-w-72 border-collapse text-left [&_td]:border-b [&_td]:border-neutral-300 [&_td]:p-3 [&_td]:align-top [&_td]:leading-snug [&_th]:border-b [&_th]:border-neutral-300 [&_th]:p-3 [&_th]:text-sm [&_th]:text-neutral-700">
       <thead><tr><th scope="col">Item</th><th scope="col">Qty</th><th scope="col">Amount</th></tr></thead>
       <tbody>{order.items.map((item,index) => {

@@ -34,6 +34,7 @@ interface OrderLine {
 }
 
 export interface Order {
+  packingInstructions?: string;
   id: EntityId;
   reference?: string;
   code?: string;

@@ -94,7 +94,7 @@ export const resources: Record<string, Resource> = {
     required('password','Initial password (at least 12 characters)','password'),
     choose('role','Role',['admin','inventory','orders','finance','marketing']),
   ] },
-  audit: { title: 'Audit history', group: 'Settings', path: '/admin/audit', columns: ['action','entity','entityId','actor','createdAt'], roles: ['admin'] },
+  audit: { title: 'Edit history', group: 'Settings', path: '/admin/audit', columns: ['action','entity','entityId','actor','createdAt'], roles: ['admin'] },
 };
 
 export const adjustFields = [

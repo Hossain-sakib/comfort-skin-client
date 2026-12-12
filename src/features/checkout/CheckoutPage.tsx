@@ -96,14 +96,18 @@ function CheckoutForm({ settings, initialProof, onOrderPlaced }: {
   const staff = Boolean(user && user.role !== 'customer');
   const profileMismatch = Boolean(user && !contactMatches(profile, method, destination));
   const canOrder = verified && Boolean(pricing.quote) && !(verificationRequired && staff);
-  const bagItems = new Map(items.flatMap(item => item.components
-    ? item.components.map(component => [String(component.variantId), { ...item, color: component.color, pack: 1 }] as const)
-    : [[String(item.variantId), item] as const]));
-  const quotedLines = pricing.quote?.items.map(({ variantId, quantity, productName, unitPrice }) => {
-    const item = bagItems.get(String(variantId));
-    const pack = item?.pack && (item.pack === 1 ? 'Single' : `${item.pack} pack`);
-    const details = [item?.color, item?.size, pack, `Qty ${quantity}`].filter(Boolean);
-    return { id: variantId, name: productName, detail: details.join(' · '), total: unitPrice * quantity };
+  const prices = new Map(pricing.quote?.items.map(({ variantId, unitPrice }) => [String(variantId), unitPrice]));
+  const quotedLines = pricing.quote && items.map((item) => {
+    const unitPrice = item.components
+      ? item.components.reduce((sum, part) => sum + (prices.get(String(part.variantId)) ?? 0) * part.quantity, 0)
+      : prices.get(String(item.variantId)) ?? item.price;
+    const count = item.quantity;
+    const pack = item.pack === 1 ? `${count} ${count === 1 ? 'single pair' : 'single pairs'}`
+      : `${count} × ${item.pack}-piece box`;
+    return {
+      id: item.variantId, name: item.name, total: unitPrice * count,
+      detail: [pack, item.size, item.color].filter(Boolean).join(' · '),
+    };
   });
 
   function changeMethod(next: ContactKind) {
@@ -189,12 +193,11 @@ function CheckoutForm({ settings, initialProof, onOrderPlaced }: {
   return <Page title="Checkout" summary="Delivery within Bangladesh. All amounts are in BDT.">
     <div className={columns}>
       <form id={orderFormId} className={stack} onSubmit={(event) => void submit(event)}>
-        {user === null && (verificationRequired
-          ? <p className="text-sm">Verify one contact to place your order. We’ll sign you in when your order is placed.</p>
-          : <p>Checking out as a guest. <Link className={underlinedLink} to="/account?next=%2Fcheckout">Sign in</Link></p>)}
-        {verificationRequired && !profile && !staff && methods.length > 0 && <ContactMethodPicker methods={methods} value={method} onChange={changeMethod} />}
         <AddressFields user={user} contact={verificationRequired ? { phone, email, onPhoneChange: setPhone, onEmailChange: setEmail, showEmail: method === 'email' } : undefined}
-          verification={verificationRequired ? verificationControls() : undefined} />
+          verification={verificationRequired ? <>
+            {!profile && !staff && methods.length > 1 && <ContactMethodPicker methods={methods} value={method} onChange={changeMethod} />}
+            {verificationControls()}
+          </> : undefined} />
         <fieldset className={formSection}>
           <legend className={legend}>Payment</legend>
           <label className={inline}><input className="size-4 accent-neutral-950" type="radio" name="paymentMethod" value="cod" defaultChecked /> Cash on delivery</label>

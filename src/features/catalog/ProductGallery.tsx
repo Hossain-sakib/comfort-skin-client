@@ -58,7 +58,7 @@ export function ProductGallery({ product, color, pack, setColors }: { product: P
     </div>
   );
 
-  return <div className="grid w-full min-w-0 self-start gap-3 md:sticky md:top-24">
+  return <div className="grid w-full min-w-0 self-start gap-3 rounded-md border border-neutral-200 bg-white p-4 md:sticky md:top-24 md:p-6">
     {photos.length > 0 && boxes.length > 0 && <div className="flex gap-4 border-b border-neutral-200" role="group" aria-label="Gallery type">
       {([['product', pack === 3 && matchingPhotos.length ? 'Set preview' : 'Product photos'], ['packaging', 'Box photos']] as const).map(([value, label]) => <button
         key={value} type="button" aria-pressed={currentKind === value} onClick={() => chooseKind(value)}
