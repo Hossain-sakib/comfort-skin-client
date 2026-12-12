@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import { Link, NavLink, useLocation } from 'react-router-dom';
-import { House, LayoutDashboard, Menu, ShoppingBag, Store, UserRound, X } from 'lucide-react';
+import { House, LayoutDashboard, Mail, Menu, Phone, ShoppingBag, Store, UserRound, X } from 'lucide-react';
 import { api, type User } from '../../lib/api';
 import { Brand } from '../../components/Brand';
 import { AccountContext, CartContext, bannerLink, loadCart, canOpenOwnerDashboard, useAccount, useCart, useResource, type Banner, type CartItem } from './model';
@@ -46,10 +46,14 @@ function Header({ announcement }: { announcement?: Banner }) {
     { name: 'Wholesale', to: '/wholesale' },
   ];
   return <>
-    <div className="min-h-7 bg-[#111] px-[clamp(1rem,3.8vw,4.5rem)] py-1.5 text-center text-[.72rem] tracking-[.07em] text-white">
+    <div className="flex min-h-7 flex-wrap items-center justify-center gap-x-4 gap-y-1 bg-[#111] px-[clamp(1rem,3.8vw,4.5rem)] py-1.5 text-center text-[.72rem] tracking-[.07em] text-white">
       {announcement?.headline
         ? <a className="underline underline-offset-3" href={bannerLink(announcement.destination, '/shop')}>{announcement.headline}</a>
-        : 'Delivery across Bangladesh'}
+        : <span>Delivery across Bangladesh</span>}
+      <div className="flex flex-wrap items-center justify-center gap-x-3 gap-y-1 tracking-normal">
+        <a className="inline-flex min-h-6 items-center gap-1.5 hover:underline" href="mailto:shop@comfortskinbd.com"><Mail size={13} aria-hidden="true" />shop@comfortskinbd.com</a>
+        <a className="inline-flex min-h-6 items-center gap-1.5 hover:underline" href="tel:+8801887531210"><Phone size={13} aria-hidden="true" />+880 1887-531210</a>
+      </div>
     </div>
     <header className="sticky top-0 z-30 border-b border-[#d3d3d3] bg-white/95 backdrop-blur-md" onKeyDown={(event) => {
       if (event.key === 'Escape' && menu) {
