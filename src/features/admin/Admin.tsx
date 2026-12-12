@@ -262,6 +262,7 @@ function ResourcePage({ resource, role }: { resource: Resource; role: Role }) {
   const [bulkBusy, setBulkBusy] = useState(false);
   const [bulkIds, setBulkIds] = useState<string[]>();
   const [status, setStatus] = useState('');
+  const [savedProductId, setSavedProductId] = useState('');
   const [failure, setFailure] = useState('');
   const actionPanel = useRef<HTMLDivElement>(null);
 
@@ -357,6 +358,7 @@ function ResourcePage({ resource, role }: { resource: Resource; role: Role }) {
   };
 
   function edit(row: Row) {
+    setSavedProductId('');
     setSelected(undefined);
     setPreview(undefined);
     setEditor({ title: inProductSection ? 'Edit product' : 'Edit record', path: resource.path + '/' + rowId(row), method: 'PATCH', fields: resource.fields ?? [], initial: row });
@@ -402,7 +404,8 @@ function ResourcePage({ resource, role }: { resource: Resource; role: Role }) {
   return <>
     <AdminPageHeading group={resource.group} title={resource.title}>
       <div className={actionGroup}>
-        {editable && <AdminButton tone="primary" onClick={() => setEditor({ title: resource === resources.users ? 'Create staff account' : 'Create ' + resource.title.toLowerCase().replace(/s$/, ''), path: resource.path, fields: resource.fields ?? [] })}><Plus size={17} aria-hidden="true" /> {resource === resources.users ? 'Add staff' : 'Create'}</AdminButton>}
+        {editable && <AdminButton tone="primary" onClick={() => setEditor({ title: resource === resources.users ? 'Create staff account' : inProductSection ? 'Add product' : resource === resources.variants ? 'Add variant' : 'Create ' + resource.title.toLowerCase().replace(/s$/, ''), path: resource.path, fields: resource.fields ?? [],
+          initial: resource === resources.variants && productFilter ? { productId: productFilter } : undefined })}><Plus size={17} aria-hidden="true" /> {resource === resources.users ? 'Add staff' : inProductSection ? 'Add product' : resource === resources.variants ? 'Add variant' : 'Create'}</AdminButton>}
         {resource.path === '/admin/inventory' && ['admin', 'inventory'].includes(role) && <AdminButton tone="primary" onClick={() => setEditor({ title: 'Adjust stock', path: '/admin/inventory/adjust', fields: adjustFields })}><Plus size={17} aria-hidden="true" /> Adjust stock</AdminButton>}
         {resource.group === 'Reports' && <a className={adminActionClass()} href={'/api' + resource.path + '.csv'}><ArrowDownToLine size={17} aria-hidden="true" /> Download CSV</a>}
         {resource === resources.sales && <Link to="/admin" className={adminActionClass()}><ChartNoAxesCombined size={17} aria-hidden="true" /> Revenue chart</Link>}
@@ -413,8 +416,9 @@ function ResourcePage({ resource, role }: { resource: Resource; role: Role }) {
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div>
           <h2 className="font-display text-lg font-bold tracking-tight">Manage the shop catalog</h2>
-          <p className="mt-1 text-sm text-neutral-700">Edit a product to manage its gallery. Open its variants to update colours, sizes, packs, and prices.</p>
+          <p className="mt-1 text-sm text-neutral-700">Add the product details and photos first. Then set its sizes, colours, packs and prices.</p>
         </div>
+        {savedProductId && <Link className={adminActionClass('primary')} to={`/admin/variants?product=${encodeURIComponent(savedProductId)}`}>Set sizes and prices <ArrowRight size={16} /></Link>}
         <Link className={adminActionClass()} to="/shop">View storefront <ArrowRight size={16} /></Link>
       </div>
     </AdminPanel>}
@@ -431,9 +435,10 @@ function ResourcePage({ resource, role }: { resource: Resource; role: Role }) {
     {bulkIds && <Editor title={`Bulk edit ${bulkIds.length} selected`} fields={bulkFields}
       description="Fill in only the fields you want to change. Save to apply them to every selected row."
       onClose={() => setBulkIds(undefined)} onSave={(data, key) => applyBulk(bulkIds, data, key)} />}
-    {editor && <Editor key={editor.path + ':' + editor.title} title={editor.title} fields={editor.fields} initial={editor.initial} onClose={() => setEditor(undefined)} onSave={async (data, key) => {
-      await saveTo(editor.path, editor.method ?? 'POST', data, key);
-      refresh('Changes saved.');
+    {editor && <Editor key={editor.path + ':' + editor.title} title={editor.title} fields={editor.fields} initial={editor.initial} productMode={inProductSection} onClose={() => setEditor(undefined)} onSave={async (data, key) => {
+      const saved = await saveTo(editor.path, editor.method ?? 'POST', data, key);
+      if (inProductSection && !editor.method) setSavedProductId(rowId(asRow(saved)));
+      refresh(inProductSection ? 'Product saved.' : 'Changes saved.');
     }} />}
     {preview && <AdminPanel className="mb-4">
       <AdminPanelHeading close={() => setPreview(undefined)}>Campaign preview</AdminPanelHeading>

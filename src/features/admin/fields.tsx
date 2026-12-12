@@ -88,10 +88,18 @@ function FieldInput({ item, value, onValue }: { item: Field; value: unknown; onV
     const fields = item.fields ?? [];
     return <fieldset className="col-span-full min-w-0 rounded-md border border-neutral-200 p-3">
       <legend className="px-1.5 font-semibold">{item.label}</legend>
-      {rows.map((row, index) => <div className={`mb-3 ${formGridClass}`} key={index}>
-        {fields.map(child => <FieldInput key={child.key} item={child} value={row[child.key]} onValue={next => onValue(rows.map((current, i) => i === index ? { ...current, [child.key]: next } : current))} />)}
+      {rows.map((row, index) => {
+        const render = (child: Field) => <FieldInput key={child.key} item={child} value={row[child.key]}
+          onValue={next => onValue(rows.map((current, i) => i === index ? { ...current, [child.key]: next } : current))} />;
+        const matching = fields.filter(child => child.key === 'color' || child.key === 'colors');
+        return <div className={`mb-3 ${formGridClass}`} key={index}>
+        {fields.filter(child => item.key !== 'images' || !matching.includes(child)).map(render)}
+        {item.key === 'images' && <details className="col-span-full rounded-md border border-neutral-200 p-3">
+          <summary className="cursor-pointer text-sm font-semibold">Match photo to colours</summary>
+          <div className={`mt-3 ${formGridClass}`}>{matching.map(render)}</div>
+        </details>}
         <AdminButton size="icon" aria-label={`Remove entry ${index + 1}`} onClick={() => onValue(rows.filter((_, i) => i !== index))}><Trash2 size={17} aria-hidden="true" /></AdminButton>
-      </div>)}
+      </div>})}
       <AdminButton onClick={() => onValue([...rows, init(fields)])}><Plus size={15} aria-hidden="true" /> {item.key === 'images' ? 'Add gallery photo' : 'Add entry'}</AdminButton>
     </fieldset>;
   }
@@ -139,7 +147,7 @@ function FieldInput({ item, value, onValue }: { item: Field; value: unknown; onV
   const inputType = item.kind === 'time' ? 'datetime-local' : item.kind === 'number' || item.kind === 'amount' ? 'number' : item.kind === 'password' || item.kind === 'email' || item.kind === 'url' ? item.kind : 'text';
 
   return <div className={`min-w-0 ${fieldLabelClass} ${item.kind === 'area' ? 'col-span-full' : ''}`}>
-    <label htmlFor={id}>{item.label}</label>
+    {item.kind === 'image' ? <span>{item.label}</span> : <label htmlFor={id}>{item.label}</label>}
     {item.kind === 'area' ? <textarea className={controlClass} {...basic} onChange={onChange} rows={3} />
       : item.kind === 'select' ? <SelectControl className={controlClass} {...basic} onChange={onChange}><option value="">Select an option</option>{item.options?.map(option => <option value={option} key={option}>{titleCase(option)}</option>)}</SelectControl>
       : item.kind === 'lookup' ? <SelectControl className={controlClass} {...basic} onChange={onChange}><option value="">Select an option</option>{options.map(option => <option value={rowId(option)} key={rowId(option)}>{labelFor(option)}</option>)}</SelectControl>
@@ -152,11 +160,12 @@ function FieldInput({ item, value, onValue }: { item: Field; value: unknown; onV
   </div>;
 }
 
-export function Editor({ title, fields, initial, onSave, onClose, description }: {
+export function Editor({ title, fields, initial, onSave, onClose, description, productMode = false }: {
   title: string;
   fields: Field[];
   initial?: Row;
   description?: string;
+  productMode?: boolean;
   onSave: (data: Row, key: string) => Promise<void>;
   onClose: () => void;
 }) {
@@ -165,6 +174,25 @@ export function Editor({ title, fields, initial, onSave, onClose, description }:
   const [pending, setPending] = useState(false);
   const [failure, setFailure] = useState('');
   const attempt = useRef({ payload: '', key: '' });
+  const customSlug = useRef(Boolean(initial?.slug));
+  const fallbackSlug = useId().replace(/[^a-z0-9]/gi, '').toLowerCase();
+
+  function update(item: Field, value: unknown) {
+    if (item.key === 'slug') customSlug.current = Boolean(value);
+    setValues(current => {
+      const next = { ...current, [item.key]: value };
+      if (productMode && item.key === 'name' && !customSlug.current) {
+        const generated = string(value).normalize('NFKD').replace(/\p{M}/gu, '').toLowerCase()
+          .replace(/[^a-z0-9]+/g, '-').slice(0, 100).replace(/^-|-$/g, '');
+        next.slug = generated || (string(value).trim() ? `product-${fallbackSlug}-${Date.now().toString(36)}` : '');
+      }
+      return next;
+    });
+  }
+
+  const render = (item: Field) => <FieldInput key={item.key} item={item} value={values[item.key]} onValue={value => update(item, value)} />;
+  const basics = ['name', 'categoryId', 'description'];
+  const extras = fields.filter(item => !basics.includes(item.key) && item.key !== 'images' && item.key !== 'active');
 
   async function submit(event: FormEvent) {
     event.preventDefault();
@@ -175,7 +203,11 @@ export function Editor({ title, fields, initial, onSave, onClose, description }:
           throw new Error(`Add at least one entry to ${item.label.toLowerCase()}.`);
         }
       }
-      const data = encode(fields, values);
+      const submitted = productMode ? {
+        ...values,
+        images: asRows(values.images).map((image, index) => ({ ...image, alt: string(image.alt).trim() || `${string(values.name).slice(0, 140)} photo ${index + 1}` })),
+      } : values;
+      const data = encode(fields, submitted);
       const payload = JSON.stringify(data);
       if (attempt.current.payload !== payload) attempt.current = { payload, key: crypto.randomUUID() };
       setPending(true);
@@ -191,11 +223,20 @@ export function Editor({ title, fields, initial, onSave, onClose, description }:
     <AdminPanelHeading id={heading} close={onClose}>{title}</AdminPanelHeading>
     {description && <p className="mb-3 text-sm text-neutral-700">{description}</p>}
     <form onSubmit={submit}>
-      <div className={`mb-4 ${formGridClass}`}>{fields.map(item =>
-        <FieldInput key={item.key} item={item} value={values[item.key]} onValue={value => setValues(current => ({ ...current, [item.key]: value }))} />,
-      )}</div>
+      {productMode ? <div className="mb-4 grid gap-4">
+        <section className="rounded-md border border-neutral-200 p-4" aria-label="Product details">
+          <h3 className="mb-3 text-base font-bold">Product details</h3>
+          <div className={formGridClass}>{fields.filter(item => basics.includes(item.key)).map(render)}</div>
+        </section>
+        {fields.filter(item => item.key === 'images').map(render)}
+        <details className="rounded-md border border-neutral-200 p-4">
+          <summary className="cursor-pointer font-semibold">More product settings</summary>
+          <div className={`mt-3 ${formGridClass}`}>{extras.map(render)}</div>
+        </details>
+        {fields.filter(item => item.key === 'active').map(render)}
+      </div> : <div className={`mb-4 ${formGridClass}`}>{fields.map(render)}</div>}
       {failure && <AdminNotice error>{failure}</AdminNotice>}
-      <AdminButton type="submit" tone="primary" disabled={pending}>{pending ? 'Saving…' : 'Save changes'}</AdminButton>
+      <AdminButton type="submit" tone="primary" disabled={pending}>{pending ? 'Saving…' : productMode ? 'Save product' : 'Save changes'}</AdminButton>
     </form>
   </AdminPanel>;
 }
