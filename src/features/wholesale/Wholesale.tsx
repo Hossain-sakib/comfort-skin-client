@@ -120,6 +120,23 @@ function WholesaleLanding({ banners }: { banners: Banner[] }) {
         <h2 className="font-bold">{title}</h2><p className="mt-2 text-sm text-neutral-700">{detail}</p>
       </div>)}
     </section>
+    <section className={`${contentWidth} grid gap-5 border-t border-neutral-200 bg-neutral-50 py-8 md:grid-cols-[.85fr_1.15fr] md:gap-10 md:py-12`} aria-labelledby="wholesale-details">
+      <div>
+        <h2 id="wholesale-details" className="text-2xl font-bold tracking-tight md:text-3xl">Plan your wholesale order</h2>
+        <p className="mt-3 max-w-[42ch] text-sm leading-relaxed text-neutral-700">For retailers and resellers. Start with the brands you want to carry and the size range you expect to sell.</p>
+        <button className={`${buttonPrimary} mt-4`} type="button" onClick={() => dialog.current?.showModal()}>Request a quote</button>
+      </div>
+      <div className="divide-y divide-neutral-200 rounded-lg border border-neutral-200 bg-white">
+        {[
+          ['What should I include in my enquiry?', 'List the brand or style, the sizes, how many pairs or boxes you need, and your delivery district. If you’re restocking, include your previous order reference.'],
+          ['How are trade prices and minimum quantities set?', 'Our team confirms trade pricing, any minimum quantities, and available colour and size combinations for your request before you commit.'],
+          ['When will I know the delivery cost and payment details?', 'We confirm delivery options, charges, and payment terms with your quote. You can review those details before approving the order.'],
+        ].map(([question, answer]) => <details key={question} className="px-4 py-3 sm:px-5">
+          <summary className="cursor-pointer text-sm font-semibold">{question}</summary>
+          <p className="mt-2 text-sm leading-relaxed text-neutral-700">{answer}</p>
+        </details>)}
+      </div>
+    </section>
     {banners.length > 0 && <div className={`${contentWidth} pb-8`}><BannerCarousel slides={banners} label="Wholesale campaigns" /></div>}
   </>;
 }

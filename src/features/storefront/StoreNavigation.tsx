@@ -39,12 +39,12 @@ export function StoreHeader({ announcement }: { announcement?: Banner }) {
   const menuButton = useRef<HTMLButtonElement>(null);
   const navigation = useLocation();
   const links = [
+    { name: 'Wholesale', to: '/wholesale' },
     { name: 'Shop', to: '/shop' },
     { name: 'Size guide', to: '/size-guide' },
-    { name: 'Wholesale', to: '/wholesale' },
   ];
   return <>
-    <div className="flex min-h-7 flex-wrap items-center justify-center gap-x-7 gap-y-0.5 bg-[#111] px-3 py-2 sm:px-5 text-center text-[.72rem] tracking-[.07em] text-white">
+    <div className="hidden min-h-7 flex-wrap md:flex items-center justify-center gap-x-7 gap-y-0.5 bg-[#111] px-3 py-2 sm:px-5 text-center text-[.72rem] tracking-[.07em] text-white">
       {announcement?.headline
         ? <a className="underline underline-offset-3" href={bannerLink(announcement.destination, '/shop')}>{announcement.headline}</a>
         : <span>Delivery across Bangladesh</span>}
@@ -77,7 +77,7 @@ export function StoreHeader({ announcement }: { announcement?: Banner }) {
         </nav>
       </div>
       <div aria-hidden="true" onClick={() => setMenu(false)} className={`fixed inset-x-0 top-full z-0 hidden h-dvh bg-black/40 motion-safe:transition-opacity motion-safe:duration-300 max-[880px]:block ${menu ? 'opacity-100' : 'pointer-events-none opacity-0'}`} />
-      <nav inert={!menu} className={`absolute top-full left-0 z-10 hidden max-h-[calc(100dvh-5rem)] w-[min(84vw,22rem)] flex-col overflow-y-auto border-r border-b border-neutral-200 bg-white px-4 py-3 shadow-xl motion-safe:transition-[translate,opacity] motion-safe:duration-300 motion-safe:ease-out max-[880px]:flex ${menu ? 'translate-x-0 opacity-100' : 'pointer-events-none -translate-x-full opacity-0'}`} id="shop-mobile-links" aria-label="Mobile navigation" key={navigation.pathname}>
+      <nav inert={!menu} className={`absolute top-full left-0 z-10 hidden max-h-[calc(100dvh-5rem)] w-full flex-col overflow-y-auto border-b border-neutral-200 bg-white px-4 py-3 shadow-xl motion-safe:transition-[translate,opacity] motion-safe:duration-300 motion-safe:ease-out max-[880px]:flex ${menu ? 'translate-x-0 opacity-100' : 'pointer-events-none -translate-x-full opacity-0'}`} id="shop-mobile-links" aria-label="Mobile navigation" key={navigation.pathname}>
         {staff && <NavLink className="flex min-h-12 items-center rounded-md px-3 text-sm font-semibold hover:bg-neutral-100" to="/account" onClick={() => setMenu(false)}>My account</NavLink>}
         {links.map((link) => <NavLink className="flex min-h-12 items-center justify-between gap-3 rounded-md px-3 text-sm font-semibold no-underline hover:bg-neutral-100 aria-[current=page]:bg-neutral-100" key={link.to} to={link.to} onClick={() => setMenu(false)}>{link.name}<span aria-hidden="true">›</span></NavLink>)}
       </nav>

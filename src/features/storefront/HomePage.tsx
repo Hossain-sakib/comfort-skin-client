@@ -17,28 +17,28 @@ const lightLink = `${actionLink} bg-[#fafafa] text-[#171717] hover:bg-white`;
 const arrow = 'shrink-0 motion-safe:transition-transform motion-safe:group-hover:translate-x-0.5';
 function HomeHero({ banner }: { banner: Banner }) {
   const cta = banner.cta || banner.ctaLabel || banner.ctaText;
-  return <section className="grid overflow-hidden rounded-xl border border-neutral-800 bg-neutral-950 text-white md:min-h-[430px] md:grid-cols-[.95fr_1.05fr] lg:min-h-[490px]">
-    <div className="relative order-first aspect-[1.85] overflow-hidden bg-neutral-200 md:order-last md:aspect-auto">
+  return <section className="relative isolate grid overflow-hidden rounded-lg border border-neutral-800 bg-neutral-950 text-white md:h-[470px] lg:h-[520px]">
+    <div className="relative aspect-[1.8] overflow-hidden bg-neutral-900 md:absolute md:inset-0 md:-z-10 md:aspect-auto md:after:absolute md:after:inset-0 md:after:bg-linear-to-r md:after:from-black md:after:via-black/65 md:after:to-black/5">
       <BannerImage banner={bannerArtwork(banner) ? banner : exportBanner} hero />
     </div>
-    <div className="flex min-w-0 flex-col justify-center gap-3 px-5 py-5 sm:px-8 md:gap-5 md:px-[clamp(2rem,5vw,5.5rem)] md:py-10">
-      <h1 className="max-w-[16ch] font-display text-[clamp(1.75rem,4vw,3.75rem)] leading-[1.04] font-[750] tracking-[-.052em] text-balance wrap-anywhere">{banner.headline}</h1>
+    <div className="flex h-64 min-h-0 min-w-0 flex-col gap-3 overflow-y-auto px-5 py-6 sm:px-8 md:h-full md:max-w-[62%] md:gap-5 md:px-[clamp(2rem,5vw,5.5rem)] md:py-10">
+      <h1 className="mt-auto shrink-0 max-w-[16ch] font-display text-[clamp(1.75rem,4vw,3.75rem)] leading-[1.04] font-[750] tracking-[-.052em] text-balance wrap-anywhere">{banner.headline}</h1>
       {banner.body && <p className="max-w-[40ch] text-sm leading-relaxed text-neutral-300 sm:text-base">{banner.body}</p>}
-      <div className="flex flex-wrap items-center gap-x-4 gap-y-1">
+      <div className="mb-auto flex shrink-0 flex-wrap items-center gap-x-4 gap-y-1">
         <Link className={`${lightLink} min-h-11`} to={bannerLink(banner.destination, '/shop')}>
           {cta || 'Shop trunks'}<ArrowUpRight size={16} aria-hidden="true" />
         </Link>
-        {banner.destination !== '/size-guide' && <Link className={`${underlinedLink} text-sm font-semibold text-white`} to="/size-guide">Size guide</Link>}
+        {banner.destination !== '/shop' && <Link className={`${underlinedLink} text-sm font-semibold text-white`} to="/shop">Shop single pairs</Link>}
       </div>
     </div>
   </section>;
 }
 
 const exportBanner: Banner = {
-  id: 'export-quality', placement: 'hero', headline: 'Men’s trunks for every day',
-  body: 'Jockey, Tommy Hilfiger and Calvin Klein. Single pairs and boxes of three.',
-  cta: 'Shop the collection', destination: '/shop',
-  desktopImage: '/catalog/comfort-skin-studio-ribbon.webp', mobileImage: '/catalog/comfort-skin-studio-ribbon-mobile.webp',
+  id: 'export-quality', placement: 'hero', headline: 'Men’s trunks for wholesale',
+  body: 'Stock your shop with Jockey, Tommy Hilfiger and Calvin Klein. Request a quote by brand, size and quantity.',
+  cta: 'Request a wholesale quote', destination: '/wholesale?contact=1',
+  desktopImage: '/catalog/comfort-skin-wholesale-banner.webp', mobileImage: '/catalog/comfort-skin-wholesale-banner-mobile.webp',
   alt: '',
 };
 
@@ -51,9 +51,9 @@ const homeCampaigns: Banner[] = [
     mobileImage: '/catalog/comfort-skin-home-studio-mobile.webp',
   },
   {
-    id: 'home-trade', placement: 'hero', headline: 'Shop wholesale',
-    body: 'Get in touch about bulk orders, available sizes, and trade pricing.',
-    cta: 'Explore wholesale', destination: '/wholesale',
+    id: 'home-retail', placement: 'hero', headline: 'Shop single pairs and boxes',
+    body: 'Choose from Jockey, Tommy Hilfiger and Calvin Klein for everyday wear.',
+    cta: 'Shop the collection', destination: '/shop',
     desktopImage: '/catalog/comfort-skin-trade-editorial.webp',
   },
 ];
@@ -194,7 +194,8 @@ export function HomePage({ banners }: { banners: Banner[] }) {
   const products = catalog.data ?? [];
   const featured = products.filter((product) => product.featured);
   const configured = banners.filter((banner) => ['hero', 'home'].includes(banner.placement));
-  const hero = configured.length ? [...configured, ...homeCampaigns] : [exportBanner, ...homeCampaigns];
+  const wholesaleLead = configured.find((banner) => banner.destination?.split('?')[0] === '/wholesale');
+  const hero = [wholesaleLead ?? exportBanner, ...homeCampaigns, ...configured.filter((banner) => banner !== wholesaleLead)];
   return <div className="bg-white text-[#171717]">
     <div className={`${contentWidth} pt-3 sm:pt-5`}>
       <BannerCarousel slides={hero} label="Shop campaigns" featured renderSlide={(slide) => <HomeHero banner={slide} />} />
