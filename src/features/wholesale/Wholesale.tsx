@@ -91,8 +91,8 @@ function WholesaleLanding({ banners }: { banners: Banner[] }) {
       </div>
       <div className="mt-4 grid gap-2">
         {channels.map(({ label, href, Icon }) => href
-          ? <a key={label} className={`${buttonOutline} justify-start`} href={href} target={href.startsWith('https:') ? '_blank' : undefined} rel={href.startsWith('https:') ? 'noopener noreferrer' : undefined}><Icon size={17} aria-hidden="true" />{label}</a>
-          : <span key={label} className="flex min-h-11 items-center gap-2 rounded border border-neutral-200 px-3 text-sm text-neutral-600"><Icon size={17} aria-hidden="true" /> Facebook · unavailable</span>)}
+          ? <a key={label} className={`${buttonOutline} justify-start gap-3 px-5`} href={href} target={href.startsWith('https:') ? '_blank' : undefined} rel={href.startsWith('https:') ? 'noopener noreferrer' : undefined}><Icon size={17} className="shrink-0" aria-hidden="true" />{label}</a>
+          : <span key={label} className="flex min-h-12 items-center gap-3 rounded-md border border-neutral-200 px-5 text-sm text-neutral-600"><Icon size={17} className="shrink-0" aria-hidden="true" /> Facebook · unavailable</span>)}
       </div>
     </dialog>
     <section className={`${contentWidth} grid gap-3 py-8 sm:grid-cols-3 lg:py-12`} aria-label="How to order wholesale">
