@@ -17,18 +17,18 @@ const lightLink = `${actionLink} bg-[#fafafa] text-[#171717] hover:bg-white`;
 const arrow = 'shrink-0 motion-safe:transition-transform motion-safe:group-hover:translate-x-0.5';
 function HomeHero({ banner }: { banner: Banner }) {
   const cta = banner.cta || banner.ctaLabel || banner.ctaText;
-  return <section className="grid overflow-hidden rounded-lg border border-neutral-200 bg-neutral-50 md:min-h-[430px] md:grid-cols-[.95fr_1.05fr] lg:min-h-[490px]">
-    <div className="relative order-first aspect-[1.65] overflow-hidden bg-neutral-200 md:order-last md:aspect-auto">
+  return <section className="grid overflow-hidden rounded-xl border border-neutral-800 bg-neutral-950 text-white md:min-h-[430px] md:grid-cols-[.95fr_1.05fr] lg:min-h-[490px]">
+    <div className="relative order-first aspect-[1.85] overflow-hidden bg-neutral-200 md:order-last md:aspect-auto">
       <BannerImage banner={bannerArtwork(banner) ? banner : exportBanner} hero />
     </div>
     <div className="flex min-w-0 flex-col justify-center gap-3 px-5 py-5 sm:px-8 md:gap-5 md:px-[clamp(2rem,5vw,5.5rem)] md:py-10">
       <h1 className="max-w-[16ch] font-display text-[clamp(1.75rem,4vw,3.75rem)] leading-[1.04] font-[750] tracking-[-.052em] text-balance wrap-anywhere">{banner.headline}</h1>
-      {banner.body && <p className="max-w-[40ch] text-sm leading-relaxed text-neutral-700 sm:text-base">{banner.body}</p>}
+      {banner.body && <p className="max-w-[40ch] text-sm leading-relaxed text-neutral-300 sm:text-base">{banner.body}</p>}
       <div className="flex flex-wrap items-center gap-x-4 gap-y-1">
-        <Link className={`${actionLink} min-h-11 bg-neutral-950 text-white hover:bg-neutral-800`} to={bannerLink(banner.destination, '/shop')}>
+        <Link className={`${lightLink} min-h-11`} to={bannerLink(banner.destination, '/shop')}>
           {cta || 'Shop trunks'}<ArrowUpRight size={16} aria-hidden="true" />
         </Link>
-        {banner.destination !== '/size-guide' && <Link className={`${underlinedLink} text-sm font-semibold`} to="/size-guide">Size guide</Link>}
+        {banner.destination !== '/size-guide' && <Link className={`${underlinedLink} text-sm font-semibold text-white`} to="/size-guide">Size guide</Link>}
       </div>
     </div>
   </section>;
@@ -193,15 +193,16 @@ export function HomePage({ banners }: { banners: Banner[] }) {
   const collections = useResource<Collection[]>('/collections');
   const products = catalog.data ?? [];
   const featured = products.filter((product) => product.featured);
-  const hero = [exportBanner, ...homeCampaigns, ...banners.filter((banner) => ['hero', 'home'].includes(banner.placement))];
+  const configured = banners.filter((banner) => ['hero', 'home'].includes(banner.placement));
+  const hero = configured.length ? [...configured, ...homeCampaigns] : [exportBanner, ...homeCampaigns];
   return <div className="bg-white text-[#171717]">
     <div className={`${contentWidth} pt-3 sm:pt-5`}>
       <BannerCarousel slides={hero} label="Shop campaigns" featured renderSlide={(slide) => <HomeHero banner={slide} />} />
     </div>
     {catalog.error && <section className={`${contentWidth} py-6`} aria-label="Catalog status"><Failure message={catalog.error} retry={catalog.retry} /></section>}
     {!catalog.data && !catalog.error && <Preloader label="Loading the collection…" />}
-    {products.length > 0 && <FeaturedProducts products={featured.length > 2 ? featured : products} />}
     <BrandCollection collections={collections.data ?? []} products={products} />
+    {products.length > 0 && <FeaturedProducts products={featured.length > 2 ? featured : products} />}
     <PackOptions />
     <ShoppingGuide />
   </div>;

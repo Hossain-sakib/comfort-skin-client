@@ -1,3 +1,5 @@
+import { MetaSettings } from '../marketing/MetaSettings';
+import { PasswordChange } from '../account/PasswordChange';
 import { Preloader } from '../../components/Preloader';
 import { useEffect, useRef, useState, type FormEvent } from 'react';
 import { Link, Navigate, NavLink, Route, Routes, useLocation, useParams, useSearchParams } from 'react-router-dom';
@@ -86,6 +88,8 @@ export default function Admin() {
         </div>
         <nav aria-label="Workspace">
           <NavLink className={workspaceNav} to="/admin" end onClick={() => setMenu(false)}><Layers3 size={17} aria-hidden="true" />Overview</NavLink>
+          <NavLink className={workspaceNav} to="/admin/account" onClick={() => setMenu(false)}>My account</NavLink>
+          {user.role === 'admin' && <NavLink className={workspaceNav} to="/admin/marketing" onClick={() => setMenu(false)}>Meta marketing</NavLink>}
           <label className="relative mt-3 block">
             <Search size={15} aria-hidden="true" className="pointer-events-none absolute top-3.5 left-3 text-neutral-400" />
             <input type="search" aria-label="Find a dashboard page" value={pageSearch} onChange={(event) => setPageSearch(event.target.value)}
@@ -111,6 +115,8 @@ export default function Admin() {
         {failure && <AdminNotice error>{failure}</AdminNotice>}
         <Routes>
           <Route index element={<Dashboard user={user} />} />
+          <Route path="account" element={<><AdminPageHeading title="My account" /><PasswordChange /></>} />
+          {user.role === 'admin' && <Route path="marketing" element={<MetaSettings />} />}
           <Route path=":section" element={<Section role={user.role} />} />
           <Route path="*" element={<Navigate to="/admin" replace />} />
         </Routes>

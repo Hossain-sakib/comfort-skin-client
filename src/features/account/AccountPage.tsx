@@ -1,3 +1,4 @@
+import { PasswordChange } from './PasswordChange';
 import { Preloader } from '../../components/Preloader';
 import { useState, type FormEvent } from 'react';
 import { Link, NavLink, Route, Routes, useLocation, useNavigate } from 'react-router-dom';
@@ -95,7 +96,7 @@ export function AccountPage() {
       <Route path="orders" element={<AccountHistory />} />
       <Route path="*" element={<section className={`${panel} max-w-[580px]`}>
         <h2 className="font-display text-[1.3rem] font-bold tracking-[-.04em]">Profile</h2><p>{user.name}</p>{user.email && <p className="[overflow-wrap:anywhere]">{user.email}</p>}{user.phone && <p>{user.phone}</p>}
-      </section>} />
+      <PasswordChange /></section>} />
     </Routes>
   </Page>;
 }

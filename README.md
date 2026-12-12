@@ -17,6 +17,11 @@ Staff sign in at `/admin` with a demo account created by the server seed. Regist
 
 Production checkout verifies one email address or mobile number and signs the shopper into the account created or matched by the order. The checkout summary uses a server quote for current prices, shipping, and applied coupons. Shoppers review the new total if it changes before they place the order. The server supplies the available verification methods. See its setup instructions for SMTP and SMS.
 
+## Store owner settings
+
+- Open **Dashboard → My account** to update your password. Other signed-in sessions are revoked after a successful change.
+- Open **Dashboard → Meta marketing** to enter the public Pixel ID from Meta Events Manager. Tracking stays off until enabled and a visitor opts in. Visitors can change their choice using **Cookie preferences** in the footer.
+
 ## Folder structure
 
 - `src/components/` holds shared page layout, error feedback, and branding.
