@@ -66,7 +66,7 @@ function WholesaleLanding({ banners }: { banners: Banner[] }) {
     if (search.get('contact') === '1' && !dialog.current?.open) dialog.current?.showModal();
   }, [search]);
   const contact = useResource<{ facebookUrl?: string }>('/store-contact');
-  const [draft, setDraft] = useState('Hello Comfort Skin, I’d like a wholesale quote.\n\nBrand or style: \nSizes and quantities: \nDelivery area: \n\nPlease share availability, minimum order quantity, and pricing.');
+  const [draft, setDraft] = useState('Hello Comfort Skin, I’d like a wholesale quote.\n\nBrand or style:\nSizes and quantities:\nDelivery area:\n\nPlease share availability, minimum order quantity, and pricing.');
   const [copyStatus, setCopyStatus] = useState('');
   const message = encodeURIComponent(draft);
   const channels = [
