@@ -1,7 +1,9 @@
+import { WholesaleContactSettings } from './WholesaleContactSettings';
 import { MetaSettings } from '../marketing/MetaSettings';
+import { ProfileSettings } from '../account/ProfileSettings';
 import { PasswordChange } from '../account/PasswordChange';
 import { Preloader } from '../../components/Preloader';
-import { useEffect, useRef, useState, type FormEvent } from 'react';
+import { Fragment, useEffect, useRef, useState, type FormEvent, type ReactNode } from 'react';
 import { Link, Navigate, NavLink, Route, Routes, useLocation, useParams, useSearchParams } from 'react-router-dom';
 import { ArrowDownToLine, ArrowRight, Boxes, ChevronDown, ChartNoAxesCombined, ClipboardList, Eye, EyeOff, Layers3, LayoutDashboard, LogOut, Menu, Package, Pencil, Plus, Search, Store, X } from 'lucide-react';
 import { api, ApiError, type Role, type User } from '../../lib/api';
@@ -90,6 +92,7 @@ export default function Admin() {
           <NavLink className={workspaceNav} to="/admin" end onClick={() => setMenu(false)}><Layers3 size={17} aria-hidden="true" />Overview</NavLink>
           <NavLink className={workspaceNav} to="/admin/account" onClick={() => setMenu(false)}>My account</NavLink>
           {user.role === 'admin' && <NavLink className={workspaceNav} to="/admin/marketing" onClick={() => setMenu(false)}>Meta marketing</NavLink>}
+          {user.role === 'admin' && <NavLink className={workspaceNav} to="/admin/wholesale-contact" onClick={() => setMenu(false)}>Wholesale contact</NavLink>}
           <label className="relative mt-3 block">
             <Search size={15} aria-hidden="true" className="pointer-events-none absolute top-3.5 left-3 text-neutral-400" />
             <input type="search" aria-label="Find a dashboard page" value={pageSearch} onChange={(event) => setPageSearch(event.target.value)}
@@ -115,8 +118,9 @@ export default function Admin() {
         {failure && <AdminNotice error>{failure}</AdminNotice>}
         <Routes>
           <Route index element={<Dashboard user={user} />} />
-          <Route path="account" element={<><AdminPageHeading title="My account" /><PasswordChange /></>} />
+          <Route path="account" element={<><AdminPageHeading title="My account" /><div className="grid max-w-xl gap-4"><ProfileSettings user={user} onSave={setUser} /><PasswordChange /></div></>} />
           {user.role === 'admin' && <Route path="marketing" element={<MetaSettings />} />}
+          {user.role === 'admin' && <Route path="wholesale-contact" element={<WholesaleContactSettings />} />}
           <Route path=":section" element={<Section role={user.role} />} />
           <Route path="*" element={<Navigate to="/admin" replace />} />
         </Routes>
@@ -236,6 +240,15 @@ function Section({ role }: { role: Role }) {
   return <ResourcePage key={key} resource={section} role={role} />;
 }
 
+const batchFields: Record<string, string[]> = {
+  products: ['categoryId', 'productType', 'fabric', 'care', 'sizeGuide'],
+  variants: ['color', 'size', 'packSize', 'price', 'swatchBody'],
+  categories: ['description'],
+  collections: ['description'],
+  locations: ['lowStockThreshold'],
+  suppliers: ['contactName', 'email', 'phone', 'notes'],
+};
+
 function ResourcePage({ resource, role }: { resource: Resource; role: Role }) {
   const [params, setParams] = useSearchParams();
   const [rows, setRows] = useState<Row[]>();
@@ -245,6 +258,7 @@ function ResourcePage({ resource, role }: { resource: Resource; role: Role }) {
   const [preview, setPreview] = useState<Row>();
   const [version, setVersion] = useState(0);
   const [search, setSearch] = useState('');
+  const [page, setPage] = useState(1);
   const [checked, setChecked] = useState<string[]>([]);
   const [bulkBusy, setBulkBusy] = useState(false);
   const [bulkIds, setBulkIds] = useState<string[]>();
@@ -273,25 +287,32 @@ function ResourcePage({ resource, role }: { resource: Resource; role: Role }) {
   const productFilter = resource === resources.variants ? params.get('product') : null;
   const colourFilter = resource === resources.variants ? params.get('colour') : null;
   const sizeFilter = resource === resources.variants ? params.get('size') : null;
+  const packFilter = resource === resources.variants ? params.get('pack') : null;
   const productRows = (rows ?? []).filter((row) => !productFilter || string(row.productId) === productFilter);
   const variantFilters = [
     { key: 'colour', label: 'Colour', value: colourFilter, choices: [...new Set(productRows.map((row) => string(row.color)).filter(Boolean))].sort() },
     { key: 'size', label: 'Size', value: sizeFilter, choices: [...new Set(productRows.map((row) => string(row.size)).filter(Boolean))] },
+    { key: 'pack', label: 'Pack', value: packFilter, choices: [...new Set(productRows.map((row) => string(row.packSize)).filter(Boolean))].sort() },
   ];
   function filterVariants(key: string, value: string) {
     const next = new URLSearchParams(params);
-    if (key === 'product') { next.delete('colour'); next.delete('size'); }
+    if (key === 'product') { next.delete('colour'); next.delete('size'); next.delete('pack'); }
     if (value) next.set(key, value);
     else next.delete(key);
     setChecked([]);
+    setPage(1);
     setParams(next);
   }
   const loading = rows === undefined;
   const columns = resource.columns.length ? resource.columns : Object.keys(rows?.[0] ?? {});
   const query = search.trim().toLowerCase();
-  const matching = productRows.filter(row => (!colourFilter || string(row.color) === colourFilter) && (!sizeFilter || string(row.size) === sizeFilter) &&
+  const matching = productRows.filter(row => (!colourFilter || string(row.color) === colourFilter) && (!sizeFilter || string(row.size) === sizeFilter) && (!packFilter || string(row.packSize) === packFilter) &&
     (!query || Object.values(row).some(value => string(value).toLowerCase().includes(query))));
-  const canBulkEdit = Boolean(editable && (resource === resources.products || resource === resources.variants) && ['admin', 'inventory'].includes(role));
+  const bulkKeys = batchFields[resource.path.split('/').at(-1) ?? ''];
+  const canBulkEdit = Boolean(editable && bulkKeys);
+  const pageCount = resource === resources.variants ? Math.max(1, Math.ceil(matching.length / 25)) : 1;
+  const currentPage = Math.min(page, pageCount);
+  const pageRows = resource === resources.variants ? matching.slice((currentPage - 1) * 25, currentPage * 25) : matching;
   const visibleSelection = matching.filter((row) => checked.includes(rowId(row)));
   const allVisibleChecked = matching.length > 0 && visibleSelection.length === matching.length;
 
@@ -300,8 +321,7 @@ function ResourcePage({ resource, role }: { resource: Resource; role: Role }) {
     setChecked((current) => current.includes(key) ? current.filter((id) => id !== key) : [...current, key]);
   }
 
-  const bulkKeys = inProductSection ? ['categoryId', 'fabric', 'care', 'sizeGuide'] : ['color', 'size', 'packSize', 'price', 'swatchBody'];
-  const bulkFields = (resource.fields ?? []).filter((item) => bulkKeys.includes(item.key))
+  const bulkFields = (resource.fields ?? []).filter((item) => bulkKeys?.includes(item.key))
     .map((item) => ({ ...item, required: false, nullable: false, defaultValue: undefined }));
   async function applyBulk(ids: string[], changes: Row, key: string) {
     if (Object.keys(changes).length === 0) throw new Error('Enter at least one change.');
@@ -311,7 +331,7 @@ function ResourcePage({ resource, role }: { resource: Resource; role: Role }) {
     refresh(`${result.updated} ${result.updated === 1 ? 'record' : 'records'} updated.`);
   }
   async function setBulkActive(active: boolean) {
-    if (!active && !window.confirm(`Remove ${visibleSelection.length} selected items from the storefront? You can reactivate them later.`)) return;
+    if (!active && !window.confirm(`Deactivate ${visibleSelection.length} selected records? You can reactivate them later.`)) return;
     setBulkBusy(true);
     setFailure('');
     try {
@@ -326,8 +346,8 @@ function ResourcePage({ resource, role }: { resource: Resource; role: Role }) {
   const selectedId = selected ? rowId(selected) : undefined;
 
   useEffect(() => {
-    if (editor || selectedId || bulkIds) actionPanel.current?.focus();
-  }, [editor, selectedId, bulkIds]);
+    if (editor || bulkIds) actionPanel.current?.focus();
+  }, [editor, bulkIds]);
   const refresh = (message: string) => {
     setFailure('');
     setStatus(message);
@@ -348,15 +368,37 @@ function ResourcePage({ resource, role }: { resource: Resource; role: Role }) {
     setPreview(undefined);
     setEditor(undefined);
     if (['/admin/orders', '/admin/purchase-orders', '/admin/customers'].includes(resource.path) && rowId(row)) {
-      try { setSelected(await api<Row>(resource.path + '/' + rowId(row))); }
+      try {
+        const details = await api<Row>(resource.path + '/' + rowId(row));
+        setSelected(current => current && rowId(current) === rowId(row) ? details : current);
+      }
       catch (error) { setFailure(error instanceof Error ? error.message : 'Unable to load details.'); }
     }
   }
 
   async function showPreview(row: Row) {
-    try { setPreview(await api<Row>(resource.path + '/' + rowId(row) + '/preview')); }
+    try { setPreview(await api<Row>(resource.path + '/' + rowId(row) + '/preview')); setSelected(undefined); actionPanel.current?.focus(); }
     catch (error) { setFailure(error instanceof Error ? error.message : 'Unable to preview campaign.'); }
   }
+
+  const rowDetails = selected && <AdminPanel className="mb-4 print:border-0">
+      <AdminPanelHeading close={() => setSelected(undefined)}>
+        {string(selected.name ?? selected.code ?? selected.headline ?? selected.businessName) || `Record ${rowId(selected)}`}
+      </AdminPanelHeading>
+      <RecordDetails row={selected} />
+      <div className={`${actionGroup} mt-4 print:hidden`}>
+        {editable && !['/admin/purchase-orders', '/admin/users'].includes(resource.path) && <AdminButton onClick={() => edit(selected)}>Edit</AdminButton>}
+        {inProductSection && <Link className={adminActionClass()} to={`/admin/variants?product=${encodeURIComponent(rowId(selected))}`}>Manage sizes and packs <ArrowRight size={16} aria-hidden="true" /></Link>}
+        {resource.path === '/admin/banners' && <AdminButton onClick={() => void showPreview(selected)}>Preview banner</AdminButton>}
+        {resource.path === '/admin/orders' && (selected.invoiceNumber
+          ? <AdminButton onClick={() => window.print()}>Print invoice</AdminButton>
+          : <AdminButton onClick={async () => {
+            try { setSelected(await api<Row>(resource.path + '/' + rowId(selected) + '/invoice')); }
+            catch (error) { setFailure(error instanceof Error ? error.message : 'Unable to load invoice.'); }
+          }}>Open invoice</AdminButton>)}
+        {rowActions(resource, selected, role).map(action => <AdminButton key={action.title} onClick={() => { setSelected(undefined); setEditor(action); }}>{action.title}</AdminButton>)}
+      </div>
+    </AdminPanel>;
 
   return <>
     <AdminPageHeading group={resource.group} title={resource.title}>
@@ -403,30 +445,27 @@ function ResourcePage({ resource, role }: { resource: Resource; role: Role }) {
       <h3 className="font-display font-bold tracking-tight">{string(preview.headline)}</h3><p>{string(preview.body)}</p>
       {string(preview.cta) && <span className={`mt-3 ${adminActionClass()}`}>{string(preview.cta)}</span>}
     </AdminPanel>}
-    {selected && <AdminPanel className="mb-4 print:border-0">
-      <AdminPanelHeading close={() => setSelected(undefined)}>
-        {string(selected.name ?? selected.code ?? selected.headline ?? selected.businessName) || `Record ${rowId(selected)}`}
-      </AdminPanelHeading>
-      <RecordDetails row={selected} />
-      <div className={`${actionGroup} mt-4 print:hidden`}>
-        {editable && !['/admin/purchase-orders', '/admin/users'].includes(resource.path) && <AdminButton onClick={() => edit(selected)}>Edit</AdminButton>}
-        {inProductSection && <Link className={adminActionClass()} to={`/admin/variants?product=${encodeURIComponent(rowId(selected))}`}>Manage sizes and packs <ArrowRight size={16} aria-hidden="true" /></Link>}
-        {resource.path === '/admin/banners' && <AdminButton onClick={() => void showPreview(selected)}>Preview banner</AdminButton>}
-        {resource.path === '/admin/orders' && (selected.invoiceNumber
-          ? <AdminButton onClick={() => window.print()}>Print invoice</AdminButton>
-          : <AdminButton onClick={async () => {
-            try { setSelected(await api<Row>(resource.path + '/' + rowId(selected) + '/invoice')); }
-            catch (error) { setFailure(error instanceof Error ? error.message : 'Unable to load invoice.'); }
-          }}>Open invoice</AdminButton>)}
-        {rowActions(resource, selected, role).map(action => <AdminButton key={action.title} onClick={() => setEditor(action)}>{action.title}</AdminButton>)}
+
+    </div>
+    {resource === resources.variants && catalogProducts.length > 0 && <AdminPanel className="mb-4 print:hidden">
+      <h2 className="mb-2 text-base font-bold">Variants by product</h2>
+      <div className="grid gap-2 sm:grid-cols-2 xl:grid-cols-4">
+        {[{ id: '', name: 'All products' }, ...catalogProducts].map(product => {
+          const id = rowId(product);
+          const count = id ? rows?.filter(row => string(row.productId) === id).length : rows?.length;
+          return <button key={id} type="button" aria-pressed={(productFilter ?? '') === id}
+            onClick={() => filterVariants('product', id)}
+            className="flex min-h-12 items-center justify-between gap-2 rounded-md border border-neutral-200 px-3 text-left text-sm font-semibold hover:border-neutral-500 aria-pressed:border-black aria-pressed:bg-black aria-pressed:text-white">
+            <span>{string(product.name)}</span><span className="shrink-0 text-xs tabular-nums">{count ?? '–'}</span>
+          </button>;
+        })}
       </div>
     </AdminPanel>}
-    </div>
     <AdminPanel flush className="print:hidden" aria-label={resource.title}>
       <div className="flex min-w-0 flex-wrap items-center justify-between gap-3 px-4 py-3 text-sm text-neutral-700">
         <label className="flex min-w-[min(100%,13rem)] flex-1 items-center gap-2 sm:max-w-[21rem]">
           <Search size={17} aria-hidden="true" className="shrink-0" />
-          <input className={controlClass} type="search" aria-label={`Search ${resource.title.toLowerCase()}`} placeholder={`Search ${resource.title.toLowerCase()}`} value={search} onChange={event => setSearch(event.target.value)} />
+          <input className={controlClass} type="search" aria-label={`Search ${resource.title.toLowerCase()}`} placeholder={`Search ${resource.title.toLowerCase()}`} value={search} onChange={event => { setSearch(event.target.value); setPage(1); setChecked([]); }} />
         </label>
         {resource === resources.variants && catalogProducts.length > 0 && <SelectControl className={`${controlClass} sm:w-52`} aria-label="Filter variants by product" value={productFilter ?? ''}
           onChange={(event) => filterVariants('product', event.currentTarget.value)}>
@@ -445,7 +484,7 @@ function ResourcePage({ resource, role }: { resource: Resource; role: Role }) {
         <label className="inline-flex min-h-10 cursor-pointer items-center gap-2 text-sm">
           <input type="checkbox" className="size-4 accent-black" checked={allVisibleChecked} disabled={bulkBusy}
             onChange={() => setChecked(allVisibleChecked ? [] : matching.map(rowId))} />
-          Select all visible
+          Select all filtered results
         </label>
         {visibleSelection.length > 0 && <>
           <span className="text-sm font-semibold" role="status">{visibleSelection.length} selected</span>
@@ -455,24 +494,33 @@ function ResourcePage({ resource, role }: { resource: Resource; role: Role }) {
             setBulkIds(visibleSelection.map(rowId));
           }}>Bulk edit</AdminButton>
           <AdminButton size="small" disabled={bulkBusy || !!bulkIds} onClick={() => void setBulkActive(true)}>Activate</AdminButton>
-          <AdminButton size="small" disabled={bulkBusy || !!bulkIds} onClick={() => void setBulkActive(false)}>Remove from storefront</AdminButton>
+          <AdminButton size="small" disabled={bulkBusy || !!bulkIds} onClick={() => void setBulkActive(false)}>{inProductSection || resource === resources.variants ? 'Remove from storefront' : 'Deactivate'}</AdminButton>
           <AdminButton size="small" disabled={bulkBusy} onClick={() => setChecked([])}>Clear selection</AdminButton>
         </>}
       </div>}
       {loading ? <Preloader label="Loading records…" /> : matching.length === 0 ? <p className="p-4">No records found.</p> :
-        <Table rows={matching} columns={columns} selection={canBulkEdit ? { checked, toggle: toggleRow, disabled: bulkBusy } : undefined} onOpen={open} onEdit={(inProductSection || resource === resources.variants) && editable ? edit : undefined} />}
+        <Table rows={pageRows} columns={columns} selection={canBulkEdit ? { checked, toggle: toggleRow, disabled: bulkBusy } : undefined} onOpen={open} expanded={selectedId ? { id: selectedId, content: rowDetails } : undefined} onEdit={(inProductSection || resource === resources.variants) && editable ? edit : undefined} />}
+      {pageCount > 1 && <nav aria-label="Variant pages" className="flex flex-wrap items-center justify-between gap-2 border-t border-neutral-200 p-3">
+        <span className="text-sm tabular-nums">Page {currentPage} of {pageCount}</span>
+        <div className="flex gap-2">
+          <AdminButton size="small" disabled={currentPage === 1} onClick={() => { setSelected(undefined); setPage(currentPage - 1); }}>Previous</AdminButton>
+          <AdminButton size="small" disabled={currentPage === pageCount} onClick={() => { setSelected(undefined); setPage(currentPage + 1); }}>Next</AdminButton>
+        </div>
+      </nav>}
     </AdminPanel>
+    {rowDetails && <div className="hidden print:block">{rowDetails}</div>}
   </>;
 }
 
 function TableValue({ name, row }: { name: string; row: Row }) {
   const value = display(name, row[name]);
+  if (name === 'src' && row.mimeType) return <img className="h-16 w-20 rounded-md bg-neutral-100 object-contain" src={string(row.src)} alt={string(row.originalName)} loading="lazy" />;
   return /status/i.test(name) && row[name]
     ? <span className={`inline-block rounded-full border border-[#dbdbdb] px-2.5 py-1 text-xs font-semibold ${['Published', 'Preview'].includes(value) ? 'bg-[#e6e6e6]' : 'bg-white'}`}>{value}</span>
     : <>{value}</>;
 }
 
-function Table({ rows, columns, onOpen, onEdit, selection }: { rows: Row[]; columns: string[]; selection?: { checked: string[]; toggle: (row: Row) => void; disabled: boolean }; onOpen?: (row: Row) => void; onEdit?: (row: Row) => void }) {
+function Table({ rows, columns, onOpen, onEdit, selection, expanded }: { rows: Row[]; columns: string[]; expanded?: { id: string; content: ReactNode }; selection?: { checked: string[]; toggle: (row: Row) => void; disabled: boolean }; onOpen?: (row: Row) => void; onEdit?: (row: Row) => void }) {
   const cellClass = 'border-t border-[#eaeaea] px-4 py-3 align-middle';
   const headingClass = `${cellClass} whitespace-nowrap text-xs font-semibold text-neutral-700`;
   const checkbox = (row: Row) => selection && <input type="checkbox" className="size-4 accent-black"
@@ -481,7 +529,7 @@ function Table({ rows, columns, onOpen, onEdit, selection }: { rows: Row[]; colu
   const headings = onOpen || onEdit ? [...columns, 'Actions'] : columns;
   const [title, ...details] = columns;
   const actions = (row: Row) => <div className={actionGroup}>
-    {onOpen && <AdminButton size="small" onClick={() => onOpen(row)}>View</AdminButton>}
+    {onOpen && <AdminButton size="small" aria-expanded={expanded?.id === rowId(row)} onClick={() => onOpen(row)}>View</AdminButton>}
     {onEdit && <AdminButton size="small" aria-label={`Edit ${string(row.name) || rowId(row)}`} onClick={() => onEdit(row)}><Pencil size={14} aria-hidden="true" />Edit</AdminButton>}
   </div>;
   return <>
@@ -490,11 +538,13 @@ function Table({ rows, columns, onOpen, onEdit, selection }: { rows: Row[]; colu
         <thead className="bg-[#f3f3f3]"><tr>{selection && <th scope="col" className={headingClass}>Select</th>}{headings.map(key =>
           <th key={key} className={headingClass} scope="col">{label(key)}</th>,
         )}</tr></thead>
-        <tbody>{rows.map((row, index) => <tr className="hover:bg-[#fbfbfb]" key={rowId(row) + ':' + index}>
+        <tbody>{rows.map((row, index) => <Fragment key={rowId(row) + ':' + index}><tr className="hover:bg-[#fbfbfb]">
           {selection && <td className={cellClass}>{checkbox(row)}</td>}
           {columns.map(key => <td className={`${cellClass} wrap-anywhere ${key === title ? 'min-w-[11rem] font-semibold' : ''}`} key={key}><TableValue name={key} row={row} /></td>)}
           {(onOpen || onEdit) && <td className={`${cellClass} min-w-28`}>{actions(row)}</td>}
-        </tr>)}</tbody>
+        </tr>
+          {expanded?.id === rowId(row) && <tr><td className="bg-neutral-50 p-3" colSpan={headings.length + Number(Boolean(selection))}>{expanded.content}</td></tr>}
+        </Fragment>)}</tbody>
       </table>
     </div>
     <ul className="divide-y divide-[#e3e3e3] border-t border-[#e3e3e3] min-[761px]:hidden">
@@ -507,6 +557,7 @@ function Table({ rows, columns, onOpen, onEdit, selection }: { rows: Row[]; colu
           </div>)}
         </dl>}
         {(onOpen || onEdit) && actions(row)}
+        {expanded?.id === rowId(row) && expanded.content}
       </li>)}
     </ul>
   </>;

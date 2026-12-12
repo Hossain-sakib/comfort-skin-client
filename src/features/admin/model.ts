@@ -30,13 +30,13 @@ export function display(key: string, value: unknown): string {
 export function init(fields: Field[], initial: Row = {}): Row {
   return Object.fromEntries(fields.map(item => {
     let value = initial[item.key] ?? item.defaultValue;
-    if (item.key === 'colors' && Array.isArray(value)) value = value.join('\n');
+    if (item.kind === 'textList' && typeof value === 'string') value = value.split(/\r?\n/);
     if (item.kind === 'amount' && typeof value === 'number') value /= 100;
     if (item.kind === 'time' && typeof value === 'string' && Number.isFinite(Date.parse(value))) {
       value = new Date(Date.parse(value) + 6 * 60 * 60 * 1000).toISOString().slice(0, 16);
     }
     if (item.kind === 'array') value = asRows(value).map(row => init(item.fields ?? [], row));
-    return [item.key, value ?? (item.kind === 'check' ? false : ['many','array'].includes(item.kind ?? '') ? [] : '')];
+    return [item.key, value ?? (item.kind === 'check' ? false : ['many','array','textList'].includes(item.kind ?? '') ? [] : '')];
   }));
 }
 
@@ -48,7 +48,7 @@ export function encode(fields: Field[], values: Row): Row {
       if (item.nullable) result[item.key] = null;
       continue;
     }
-    if (item.key === 'colors') result[item.key] = String(value).split(/\r?\n/).map(color => color.trim()).filter(Boolean);
+    if (item.kind === 'textList') result[item.key] = [...new Set((Array.isArray(value) ? value : []).map(entry => String(entry).trim()).filter(Boolean))];
     else if (item.kind === 'amount') result[item.key] = Math.round(Number(value) * 100);
     else if (item.kind === 'number' || item.kind === 'lookup') result[item.key] = Number(value);
     else if (item.kind === 'time') result[item.key] = new Date(`${value}:00+06:00`).toISOString();

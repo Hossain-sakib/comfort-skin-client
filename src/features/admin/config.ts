@@ -3,7 +3,7 @@ import type { Role } from '../../lib/api';
 export interface Field {
   key: string;
   label: string;
-  kind?: 'number' | 'amount' | 'area' | 'check' | 'select' | 'lookup' | 'array' | 'many' | 'time' | 'image' | 'email' | 'password' | 'url' | 'color';
+  kind?: 'number' | 'amount' | 'area' | 'textList' | 'check' | 'select' | 'lookup' | 'array' | 'many' | 'time' | 'image' | 'email' | 'password' | 'url' | 'color';
   required?: boolean;
   options?: readonly string[];
   resource?: string;
@@ -59,7 +59,7 @@ export const resources: Record<string, Resource> = {
   products: { title: 'Products', group: 'Catalog', path: '/admin/products', columns: ['name','storefrontStatus','featured'], roles: catalog, fields: [
     required('name','Name'),required('slug','URL slug'),lookup('categoryId','Category','categories'),many('collectionIds','Collections','collections'),
     field('productType','Product type'),field('description','Description','area'),field('fabric','Fabric'),field('care','Care','area'),field('sizeGuide','Size guide','area'),
-    rows('images','Product gallery',[field('src','Image','image',{required:true}),required('alt','Image description'),choose('kind','Photo type',['product','packaging'],'product'),field('color','Single matching colour (optional)'),field('colors','Group photo colours (one per line)','area')],false),
+    rows('images','Product gallery',[field('src','Image','image',{required:true}),required('alt','Image description'),choose('kind','Photo type',['product','packaging'],'product'),field('color','Single matching colour (optional)'),field('colors','Group photo colours','textList')],false),
     field('featured','Featured','check'),field('demo','Demo product','check'),field('active','Publish on storefront','check'),
   ] },
   variants: { title: 'Variants', group: 'Catalog', path: '/admin/variants', columns: ['sku','color','size','packSize','price','active'], roles: catalog, writers: i, fields: [

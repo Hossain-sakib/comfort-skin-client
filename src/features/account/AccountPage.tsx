@@ -1,3 +1,4 @@
+import { ProfileSettings } from './ProfileSettings';
 import { PasswordChange } from './PasswordChange';
 import { Preloader } from '../../components/Preloader';
 import { useState, type FormEvent } from 'react';
@@ -9,7 +10,7 @@ import { AccountHistory } from '../orders/OrderPages';
 import PasswordlessAccount, { accountDestination } from './PasswordlessAccount';
 import type { VerificationSettings } from '../identity/contact';
 import { errorMessage, jsonBody, useAccount, useResource } from '../storefront/model';
-import { buttonOutline, field, fieldControl, narrowStack as narrow, optionalLabel as optional, outlinedPanel as panel, primarySubmit as submitButton, stacked as stack, underlinedLink } from '../storefront/styles';
+import { buttonOutline, field, fieldControl, narrowStack as narrow, optionalLabel as optional, primarySubmit as submitButton, stacked as stack, underlinedLink } from '../storefront/styles';
 
 const tab = 'flex min-h-11 items-center px-1.5 py-0.5 no-underline aria-[current=page]:border-b-2 aria-[current=page]:border-neutral-950 aria-[current=page]:font-[750]';
 
@@ -86,7 +87,11 @@ export function AccountPage() {
   return <Page title="Your account" summary={`Signed in as ${user.name}`}>
     {user.role !== 'customer' && <Link className={`${buttonOutline} mb-4 w-fit`} to="/admin">Open dashboard</Link>}
     <nav className="mb-4 flex flex-wrap gap-[.9rem] border-b border-neutral-300" aria-label="Account">
-      <NavLink className={tab} to="/account" end>Profile</NavLink><NavLink className={tab} to="/account/orders">Orders</NavLink><NavLink className={tab} to="/wholesale/portal">Wholesale portal</NavLink>
+      <NavLink className={tab} to="/account" end>Profile</NavLink>
+      <NavLink className={tab} to="/account/orders">Order history</NavLink>
+      <NavLink className={tab} to="/track">Track an order</NavLink>
+      <NavLink className={tab} to="/help">Help</NavLink>
+      <NavLink className={tab} to="/wholesale/portal">Wholesale portal</NavLink>
     </nav>
     <div className="mb-4">
       {problem && <Failure message={problem} />}
@@ -94,9 +99,10 @@ export function AccountPage() {
     </div>
     <Routes>
       <Route path="orders" element={<AccountHistory />} />
-      <Route path="*" element={<section className={`${panel} max-w-[580px]`}>
-        <h2 className="font-display text-[1.3rem] font-bold tracking-[-.04em]">Profile</h2><p>{user.name}</p>{user.email && <p className="[overflow-wrap:anywhere]">{user.email}</p>}{user.phone && <p>{user.phone}</p>}
-      <PasswordChange /></section>} />
+      <Route path="*" element={<div className="grid max-w-xl gap-4">
+        <ProfileSettings user={user} onSave={setUser} />
+        <PasswordChange />
+      </div>} />
     </Routes>
   </Page>;
 }

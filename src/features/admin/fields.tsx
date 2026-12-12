@@ -66,6 +66,15 @@ function FieldInput({ item, value, onValue }: { item: Field; value: unknown; onV
     </fieldset>;
   }
   const allowedValues = (Array.isArray(value) ? value : []).map(String);
+  if (item.kind === 'textList') return <fieldset className="col-span-full grid min-w-0 gap-2">
+    <legend className="mb-2 text-sm font-semibold">{item.label}</legend>
+    {allowedValues.map((entry, index) => <div className="flex items-center gap-2" key={index}>
+      <input className={controlClass} aria-label={`${item.label} ${index + 1}`} value={entry} maxLength={160}
+        onChange={(event) => onValue(allowedValues.map((current, i) => i === index ? event.target.value : current))} />
+      <AdminButton size="icon" aria-label={`Remove colour ${index + 1}`} onClick={() => onValue(allowedValues.filter((_, i) => i !== index))}><Trash2 size={16} /></AdminButton>
+    </div>)}
+    <AdminButton className="justify-self-start" onClick={() => onValue([...allowedValues, ''])}><Plus size={15} aria-hidden="true" /> Add colour</AdminButton>
+  </fieldset>;
   if (item.kind === 'many') return <div className={`min-w-0 ${fieldLabelClass}`}>
     <span id={id}>{item.label}</span>
     <details className="group rounded-md border border-[#afafaf] bg-white">
@@ -106,8 +115,11 @@ function FieldInput({ item, value, onValue }: { item: Field; value: unknown; onV
       : item.kind === 'lookup' ? <SelectControl className={controlClass} {...basic} onChange={onChange}><option value="">Select an option</option>{options.map(option => <option value={rowId(option)} key={rowId(option)}>{labelFor(option)}</option>)}</SelectControl>
       : item.kind === 'image' ? <>
         {basic.value && <img className="max-h-40 w-full rounded-md bg-[#efefef] object-contain" src={basic.value} alt="" loading="lazy" />}
-        <input className={controlClass} {...basic} onChange={onChange} list={id + '-library'} placeholder="Choose an uploaded image" />
-        <datalist id={id + '-library'}>{options.map(asset => <option key={rowId(asset)} value={string(asset.src)} label={string(asset.originalName)} />)}</datalist>
+        <SelectControl className={controlClass} {...basic} onChange={onChange}>
+          <option value="">Choose from Media Library</option>
+          {basic.value && !options.some(asset => asset.src === basic.value) && <option value={basic.value}>Current image</option>}
+          {options.map(asset => <option key={rowId(asset)} value={string(asset.src)}>{string(asset.originalName) || 'Image'}</option>)}
+        </SelectControl>
         <AssetUpload onUpload={onValue} />
       </> : <input className={controlClass} {...basic} type={inputType} step={item.kind === 'amount' ? '.01' : undefined} onChange={onChange} />}
     {lookupError && <small className="font-normal text-neutral-700" role="alert">{lookupError}</small>}

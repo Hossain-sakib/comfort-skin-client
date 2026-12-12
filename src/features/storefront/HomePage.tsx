@@ -5,7 +5,6 @@ import { inCollection } from '../catalog/collections';
 import { ProductGrid } from '../catalog/ProductGrid';
 import { BannerImage, bannerArtwork } from './CampaignBanner';
 import { Preloader } from '../../components/Preloader';
-import { BannerCarousel } from './BannerCarousel';
 import { Reveal } from './Reveal';
 import { bannerLink, useResource, type Banner, type Collection, type Product } from './model';
 import { contentWidth, underlinedLink } from './styles';
@@ -17,8 +16,8 @@ const lightLink = `${actionLink} bg-[#fafafa] text-[#171717] hover:bg-white`;
 const arrow = 'shrink-0 motion-safe:transition-transform motion-safe:group-hover:translate-x-0.5';
 function HomeHero({ banner }: { banner: Banner }) {
   const cta = banner.cta || banner.ctaLabel || banner.ctaText;
-  return <section className="relative isolate grid overflow-hidden rounded-lg border border-neutral-800 bg-neutral-950 text-white md:h-[470px] lg:h-[520px]">
-    <div className="relative aspect-[1.8] overflow-hidden bg-neutral-900 md:absolute md:inset-0 md:-z-10 md:aspect-auto md:after:absolute md:after:inset-0 md:after:bg-linear-to-r md:after:from-black md:after:via-black/65 md:after:to-black/5">
+  return <section className="relative isolate grid overflow-hidden rounded-lg border border-neutral-800 bg-neutral-950 text-white md:h-[540px] lg:h-[620px]">
+    <div className="relative aspect-[1.5] overflow-hidden bg-neutral-900 md:absolute md:inset-0 md:-z-10 md:aspect-auto md:after:absolute md:after:inset-0 md:after:bg-linear-to-r md:after:from-black md:after:via-black/65 md:after:to-black/5">
       <BannerImage banner={bannerArtwork(banner) ? banner : exportBanner} hero />
     </div>
     <div className="flex h-72 min-h-0 min-w-0 flex-col gap-3 overflow-y-auto px-5 py-5 sm:px-8 md:h-full md:max-w-[62%] md:gap-5 md:px-[clamp(2rem,5vw,5.5rem)] md:py-10">
@@ -41,22 +40,6 @@ const exportBanner: Banner = {
   desktopImage: '/catalog/comfort-skin-wholesale-banner.webp', mobileImage: '/catalog/comfort-skin-wholesale-banner-mobile.webp',
   alt: '',
 };
-
-const homeCampaigns: Banner[] = [
-  {
-    id: 'home-fit-guide', placement: 'hero', headline: 'Find your fit',
-    body: 'Use your waist measurement to find the right size before you order.',
-    cta: 'View size guide', destination: '/size-guide',
-    desktopImage: '/catalog/comfort-skin-home-studio.webp',
-    mobileImage: '/catalog/comfort-skin-home-studio-mobile.webp',
-  },
-  {
-    id: 'home-retail', placement: 'hero', headline: 'Shop single pairs and boxes',
-    body: 'Choose from Jockey, Tommy Hilfiger and Calvin Klein for everyday wear.',
-    cta: 'Shop the collection', destination: '/shop',
-    desktopImage: '/catalog/comfort-skin-trade-editorial.webp',
-  },
-];
 
 const featuredBrands = [
   { key: 'jockey', name: 'Jockey', logo: 'jockey.png', caption: 'Heather tones and contrast waistbands.' },
@@ -195,10 +178,9 @@ export function HomePage({ banners }: { banners: Banner[] }) {
   const featured = products.filter((product) => product.featured);
   const configured = banners.filter((banner) => ['hero', 'home'].includes(banner.placement));
   const wholesaleLead = configured.find((banner) => banner.destination?.split('?')[0] === '/wholesale');
-  const hero = [wholesaleLead ?? exportBanner, ...homeCampaigns, ...configured.filter((banner) => banner !== wholesaleLead)];
   return <div className="bg-white text-[#171717]">
     <div className={`${contentWidth} pt-3 sm:pt-5`}>
-      <BannerCarousel slides={hero} label="Shop campaigns" featured renderSlide={(slide) => <HomeHero banner={slide} />} />
+      <HomeHero banner={wholesaleLead ?? exportBanner} />
     </div>
     {catalog.error && <section className={`${contentWidth} py-6`} aria-label="Catalog status"><Failure message={catalog.error} retry={catalog.retry} /></section>}
     {!catalog.data && !catalog.error && <Preloader label="Loading the collection…" />}
