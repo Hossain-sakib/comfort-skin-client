@@ -1,3 +1,4 @@
+import { VariantGenerator } from './VariantGenerator';
 import { WholesaleContactSettings } from './WholesaleContactSettings';
 import { MetaSettings } from '../marketing/MetaSettings';
 import { ProfileSettings } from '../account/ProfileSettings';
@@ -287,6 +288,7 @@ function ResourcePage({ resource, role }: { resource: Resource; role: Role }) {
   const productFilter = resource === resources.variants ? params.get('product') : null;
   const colourFilter = resource === resources.variants ? params.get('colour') : null;
   const sizeFilter = resource === resources.variants ? params.get('size') : null;
+  const selectedProduct = catalogProducts.find(product => rowId(product) === productFilter);
   const packFilter = resource === resources.variants ? params.get('pack') : null;
   const productRows = (rows ?? []).filter((row) => !productFilter || string(row.productId) === productFilter);
   const variantFilters = [
@@ -398,6 +400,21 @@ function ResourcePage({ resource, role }: { resource: Resource; role: Role }) {
       </div>
     </AdminPanel>;
 
+  const largeEditor = Boolean(editor && (inProductSection || editor.fields.length > 8
+    || editor.fields.some(field => field.kind === 'array' || field.kind === 'image')));
+  const editForm = editor && <Editor key={editor.path + ':' + editor.title} title={editor.title} fields={editor.fields} initial={editor.initial} productMode={inProductSection} fullPage={largeEditor} onClose={() => setEditor(undefined)} onSave={async (data, key) => {
+      const saved = await saveTo(editor.path, editor.method ?? 'POST', data, key);
+      if (inProductSection && !editor.method) setSavedProductId(rowId(asRow(saved)));
+      refresh(inProductSection ? 'Product saved.' : 'Changes saved.');
+    }} />;
+
+  if (largeEditor) return <>
+    <AdminPageHeading group={resource.group} title={resource.title}>
+      <AdminButton onClick={() => setEditor(undefined)}>Back to list</AdminButton>
+    </AdminPageHeading>
+    {editForm}
+  </>;
+
   return <>
     <AdminPageHeading group={resource.group} title={resource.title}>
       <div className={actionGroup}>
@@ -432,11 +449,7 @@ function ResourcePage({ resource, role }: { resource: Resource; role: Role }) {
     {bulkIds && <Editor title={`Bulk edit ${bulkIds.length} selected`} fields={bulkFields}
       description="Fill in only the fields you want to change. Save to apply them to every selected row."
       onClose={() => setBulkIds(undefined)} onSave={(data, key) => applyBulk(bulkIds, data, key)} />}
-    {editor && <Editor key={editor.path + ':' + editor.title} title={editor.title} fields={editor.fields} initial={editor.initial} productMode={inProductSection} onClose={() => setEditor(undefined)} onSave={async (data, key) => {
-      const saved = await saveTo(editor.path, editor.method ?? 'POST', data, key);
-      if (inProductSection && !editor.method) setSavedProductId(rowId(asRow(saved)));
-      refresh(inProductSection ? 'Product saved.' : 'Changes saved.');
-    }} />}
+    {editForm}
     {preview && <AdminPanel className="mb-4">
       <AdminPanelHeading close={() => setPreview(undefined)}>Campaign preview</AdminPanelHeading>
       {string(preview.desktopImage) && <picture>
@@ -462,6 +475,8 @@ function ResourcePage({ resource, role }: { resource: Resource; role: Role }) {
         })}
       </div>
     </AdminPanel>}
+    {editable && selectedProduct && <VariantGenerator key={rowId(selectedProduct)} product={selectedProduct} variants={productRows}
+      onCreated={(created, skipped) => refresh(`${created} added · ${skipped} already existed.`)} />}
     <AdminPanel flush className="print:hidden" aria-label={resource.title}>
       <div className="flex min-w-0 flex-wrap items-center justify-between gap-3 px-4 py-3 text-sm text-neutral-700">
         <label className="flex min-w-[min(100%,13rem)] flex-1 items-center gap-2 sm:max-w-[21rem]">

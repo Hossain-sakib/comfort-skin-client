@@ -1,3 +1,4 @@
+import { estimatePhotoColour, galleryColour, type GalleryVariant } from './galleryColours';
 import { useEffect, useId, useLayoutEffect, useRef, useState, type FormEvent } from 'react';
 import { ChevronDown, ImagePlus, Plus, Trash2 } from 'lucide-react';
 import { SelectControl } from '../../components/SelectControl';
@@ -6,7 +7,7 @@ import { resources, titleCase, type Field } from './config';
 import { asRows, dataRows, encode, init, labelFor, rowId, string, type Row } from './model';
 import { AdminButton, AdminNotice, AdminPanelHeading, controlClass, fieldLabelClass, formGridClass } from './ui';
 
-export function AssetUpload({ onUpload }: { onUpload: (src: string) => void }) {
+export function AssetUpload({ onUpload, estimateColour = false }: { estimateColour?: boolean; onUpload: (src: string, filename: string, estimate?: string) => void }) {
   const [message, setMessage] = useState('');
   const [pending, setPending] = useState(false);
   return <div className="min-w-0">
@@ -20,7 +21,7 @@ export function AssetUpload({ onUpload }: { onUpload: (src: string) => void }) {
         setMessage('');
         try {
           const uploaded = await api<Row>('/admin/media', { method: 'POST', body: file, headers: { 'Content-Type': file.type, 'X-Filename': encodeURIComponent(file.name) } });
-          onUpload(string(uploaded.src ?? uploaded.url));
+          onUpload(string(uploaded.src ?? uploaded.url), file.name, estimateColour ? await estimatePhotoColour(file) : undefined);
         } catch (error) {
           setMessage(error instanceof Error ? error.message : 'Upload failed.');
         } finally {
@@ -32,7 +33,7 @@ export function AssetUpload({ onUpload }: { onUpload: (src: string) => void }) {
   </div>;
 }
 
-function MediaPicker({ id, options, value, onValue }: { id: string; options: Row[]; value: string; onValue: (src: string) => void }) {
+function MediaPicker({ id, options, value, onValue }: { id: string; options: Row[]; value: string; onValue: (src: string, filename: string) => void }) {
   const dialog = useRef<HTMLDialogElement>(null);
   const [query, setQuery] = useState('');
   const visible = options.filter(asset => string(asset.originalName).toLowerCase().includes(query.trim().toLowerCase()));
@@ -52,7 +53,7 @@ function MediaPicker({ id, options, value, onValue }: { id: string; options: Row
             const name = string(asset.originalName) || 'Image';
             return <button key={rowId(asset)} type="button" aria-pressed={src === value}
               className="min-w-0 overflow-hidden rounded-md border border-neutral-300 bg-white text-left text-neutral-950 hover:border-neutral-950 aria-pressed:border-neutral-950 aria-pressed:ring-1 aria-pressed:ring-neutral-950"
-              onClick={() => { onValue(src); dialog.current?.close(); }}>
+              onClick={() => { onValue(src, name); dialog.current?.close(); }}>
               <img className="aspect-square w-full bg-neutral-50 object-contain" alt="" src={src} loading="lazy" />
               <span className="block wrap-anywhere px-2 py-1.5 text-xs">{name}{src === value && ' · Selected'}</span>
             </button>;
@@ -62,7 +63,11 @@ function MediaPicker({ id, options, value, onValue }: { id: string; options: Row
   </>;
 }
 
-function FieldInput({ item, value, onValue }: { item: Field; value: unknown; onValue: (v: unknown) => void }) {
+function FieldInput({ item, value, onValue, variants, onImage }: {
+  item: Field; value: unknown; onValue: (v: unknown) => void;
+  variants?: readonly GalleryVariant[];
+  onImage?: (src: string, filename: string, estimate?: string) => void;
+}) {
   const id = useId();
   const [options, setOptions] = useState<Row[]>([]);
   const [lookupError, setLookupError] = useState('');
@@ -89,13 +94,20 @@ function FieldInput({ item, value, onValue }: { item: Field; value: unknown; onV
     return <fieldset className="col-span-full min-w-0 rounded-md border border-neutral-200 p-3">
       <legend className="px-1.5 font-semibold">{item.label}</legend>
       {rows.map((row, index) => {
+        const setPhoto = (src: string, filename: string, estimate?: string) => {
+          const colour = row.kind === 'packaging' ? undefined : galleryColour(filename, variants ?? [], estimate);
+          onValue(rows.map((current, i) => i === index ? {
+            ...current, src, ...(colour && !string(current.color) && !(Array.isArray(current.colors) && current.colors.some(Boolean)) ? { color: colour } : {}),
+          } : current));
+        };
         const render = (child: Field) => <FieldInput key={child.key} item={child} value={row[child.key]}
+          variants={variants} onImage={item.key === 'images' && child.key === 'src' ? setPhoto : undefined}
           onValue={next => onValue(rows.map((current, i) => i === index ? { ...current, [child.key]: next } : current))} />;
         const matching = fields.filter(child => child.key === 'color' || child.key === 'colors');
         return <div className={`mb-3 ${formGridClass}`} key={index}>
         {fields.filter(child => item.key !== 'images' || !matching.includes(child)).map(render)}
         {item.key === 'images' && <details className="col-span-full rounded-md border border-neutral-200 p-3">
-          <summary className="cursor-pointer text-sm font-semibold">Match photo to colours</summary>
+          <summary className="cursor-pointer text-sm font-semibold">Match photo to colours{string(row.color) && <span className="ml-2 font-normal text-neutral-600">{string(row.color)}</span>}</summary>
           <div className={`mt-3 ${formGridClass}`}>{matching.map(render)}</div>
         </details>}
         <AdminButton size="icon" aria-label={`Remove entry ${index + 1}`} onClick={() => onValue(rows.filter((_, i) => i !== index))}><Trash2 size={17} aria-hidden="true" /></AdminButton>
@@ -115,11 +127,19 @@ function FieldInput({ item, value, onValue }: { item: Field; value: unknown; onV
   </fieldset>;
   if (item.kind === 'many') return <div className={`min-w-0 ${fieldLabelClass}`}>
     <span id={id}>{item.label}</span>
-    <details className="group rounded-md border border-[#afafaf] bg-white">
-      <summary className="flex min-h-12 cursor-pointer list-none items-center justify-between gap-2 px-3 py-2.5 text-sm font-medium [&::-webkit-details-marker]:hidden" aria-describedby={id}>
+    <details className="group relative rounded-md border border-[#afafaf] bg-white" onBlur={event => {
+      if (!event.currentTarget.contains(event.relatedTarget)) event.currentTarget.open = false;
+    }} onKeyDown={event => {
+      if (event.key !== 'Escape' || !event.currentTarget.open) return;
+      event.preventDefault();
+      event.stopPropagation();
+      event.currentTarget.open = false;
+      event.currentTarget.querySelector('summary')?.focus();
+    }}>
+      <summary className="flex min-h-12 cursor-pointer list-none items-center justify-between gap-2 px-3 py-2.5 text-sm font-medium select-none [&::-webkit-details-marker]:hidden" aria-describedby={id}>
         {allowedValues.length ? `${allowedValues.length} selected` : 'Choose options'}<ChevronDown className="shrink-0 motion-safe:transition-transform group-open:rotate-180" size={16} aria-hidden="true" />
       </summary>
-      <ul className="max-h-52 overflow-y-auto border-t border-[#dedede] p-1" aria-labelledby={id}>
+      <ul className="absolute inset-x-0 top-full z-20 mt-1 max-h-52 overflow-y-auto rounded-md border border-neutral-300 bg-white p-1 shadow-lg" aria-labelledby={id}>
         {options.map((option) => {
           const key = rowId(option);
           const checked = allowedValues.includes(key);
@@ -151,33 +171,55 @@ function FieldInput({ item, value, onValue }: { item: Field; value: unknown; onV
     {item.kind === 'area' ? <textarea className={controlClass} {...basic} onChange={onChange} rows={3} />
       : item.kind === 'select' ? <SelectControl className={controlClass} {...basic} onChange={onChange}><option value="">Select an option</option>{item.options?.map(option => <option value={option} key={option}>{titleCase(option)}</option>)}</SelectControl>
       : item.kind === 'lookup' ? <SelectControl className={controlClass} {...basic} onChange={onChange}><option value="">Select an option</option>{options.map(option => <option value={rowId(option)} key={rowId(option)}>{labelFor(option)}</option>)}</SelectControl>
+      : item.key === 'color' && variants?.length ? <SelectControl className={controlClass} {...basic} onChange={onChange}>
+        <option value="">Choose a variant colour</option>
+        {[...new Set([...variants.map(variant => variant.colour), basic.value].filter(Boolean))].sort().map(colour =>
+          <option value={colour} key={colour}>{colour}</option>)}
+      </SelectControl>
       : item.kind === 'image' ? <>
         {basic.value && <img className="max-h-40 w-full rounded-md bg-[#efefef] object-contain" src={basic.value} alt="" loading="lazy" />}
-        <MediaPicker id={id} options={options} value={basic.value} onValue={onValue} />
-        <AssetUpload onUpload={onValue} />
+        <MediaPicker id={id} options={options} value={basic.value} onValue={onImage ?? onValue} />
+        <AssetUpload onUpload={onImage ?? onValue} estimateColour={Boolean(onImage)} />
       </> : <input className={controlClass} {...basic} type={inputType} step={item.kind === 'amount' ? '.01' : undefined} onChange={onChange} />}
     {lookupError && <small className="font-normal text-neutral-700" role="alert">{lookupError}</small>}
   </div>;
 }
 
-export function Editor({ title, fields, initial, onSave, onClose, description, productMode = false }: {
+export function Editor({ title, fields, initial, onSave, onClose, description, productMode = false, fullPage = false }: {
   title: string;
   fields: Field[];
   initial?: Row;
   description?: string;
   productMode?: boolean;
+  fullPage?: boolean;
   onSave: (data: Row, key: string) => Promise<void>;
   onClose: () => void;
 }) {
   const heading = useId();
   const popup = useRef<HTMLDialogElement>(null);
+  const workspace = useRef<HTMLElement>(null);
   useLayoutEffect(() => {
+    workspace.current?.focus();
     const dialog = popup.current;
     dialog?.showModal();
     return () => { if (dialog?.open) dialog.close(); };
   }, []);
 
   const [values, setValues] = useState<Row>(() => init(fields, initial));
+  const [galleryVariants, setGalleryVariants] = useState<GalleryVariant[]>([]);
+  const productId = productMode && initial ? rowId(initial) : '';
+  useEffect(() => {
+    if (!productId) return;
+    const abort = new AbortController();
+    void api<unknown>('/admin/variants', { signal: abort.signal }).then(response => {
+      if (abort.signal.aborted) return;
+      setGalleryVariants(dataRows(response)
+        .filter(variant => string(variant.productId) === productId && typeof variant.color === 'string')
+        .map(variant => ({ colour: string(variant.color), sku: string(variant.sku) })));
+    }).catch(() => { /* Manual colour matching remains available. */ });
+    return () => abort.abort();
+  }, [productId]);
+
   const [pending, setPending] = useState(false);
   const [failure, setFailure] = useState('');
   const attempt = useRef({ payload: '', key: '' });
@@ -197,7 +239,7 @@ export function Editor({ title, fields, initial, onSave, onClose, description, p
     });
   }
 
-  const render = (item: Field) => <FieldInput key={item.key} item={item} value={values[item.key]} onValue={value => update(item, value)} />;
+  const render = (item: Field) => <FieldInput key={item.key} item={item} value={values[item.key]} variants={galleryVariants} onValue={value => update(item, value)} />;
   const basics = ['name', 'categoryId', 'description'];
   const extras = fields.filter(item => !basics.includes(item.key) && item.key !== 'images' && item.key !== 'active');
 
@@ -228,13 +270,7 @@ export function Editor({ title, fields, initial, onSave, onClose, description, p
 
   const close = () => { if (!pending) onClose(); };
 
-  return <dialog ref={popup} aria-labelledby={heading}
-    className="m-auto max-h-[90dvh] w-[min(94vw,56rem)] overflow-auto rounded-lg border border-neutral-200 bg-white p-4 shadow-xl backdrop:bg-black/50 sm:p-6 print:hidden"
-    onCancel={(event) => {
-      if (event.target !== event.currentTarget) return;
-      event.preventDefault();
-      close();
-    }}>
+  const contents = <>
     <AdminPanelHeading id={heading} close={close}>{title}</AdminPanelHeading>
     {description && <p className="mb-3 text-sm text-neutral-700">{description}</p>}
     <form onSubmit={submit}>
@@ -253,5 +289,20 @@ export function Editor({ title, fields, initial, onSave, onClose, description, p
       {failure && <AdminNotice error>{failure}</AdminNotice>}
       <AdminButton type="submit" tone="primary" disabled={pending}>{pending ? 'Saving…' : productMode ? 'Save product' : 'Save changes'}</AdminButton>
     </form>
+  </>;
+
+  if (fullPage) return <section ref={workspace} tabIndex={-1} aria-labelledby={heading}
+    className="scroll-mt-23 rounded-lg border border-neutral-200 bg-white p-4 outline-none sm:p-6 print:hidden">
+    {contents}
+  </section>;
+
+  return <dialog ref={popup} aria-labelledby={heading}
+    className="m-auto max-h-[90dvh] w-[min(94vw,56rem)] overflow-auto rounded-lg border border-neutral-200 bg-white p-4 shadow-xl backdrop:bg-black/50 sm:p-6 print:hidden"
+    onCancel={(event) => {
+      if (event.target !== event.currentTarget) return;
+      event.preventDefault();
+      close();
+    }}>
+    {contents}
   </dialog>;
 }
