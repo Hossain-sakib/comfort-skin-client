@@ -167,9 +167,11 @@ function ProductContent({ product, initialColor }: { product: Product; initialCo
 
   return <section className={pageSection}>
     <nav className="mb-5 flex flex-wrap items-center gap-[.6rem] text-[.88rem] text-[#555] [&_a]:underline [&_a]:underline-offset-[.2em]" aria-label="Breadcrumb"><Link to="/">Home</Link><span>/</span><Link to="/shop">Men’s underwear</Link><span>/</span><span aria-current="page">{product.name}</span></nav>
-    <div className="grid w-full items-start gap-4 md:grid-cols-2 lg:gap-6">
-      <ProductGallery key={color + pack} product={product} color={color} pack={pack} setColors={slots} />
-      <div className="grid gap-4 rounded-md border border-neutral-200 bg-white p-4 leading-[1.55] md:p-6">
+    <div className="grid w-full min-w-0 gap-4 md:grid-cols-2 lg:gap-6">
+      <div className="min-w-0 rounded-md border border-neutral-200 bg-white" aria-label="Product gallery" role="region">
+        <ProductGallery key={color + pack} product={product} color={color} pack={pack} setColors={slots} />
+      </div>
+      <div className="flex min-w-0 flex-col gap-4 rounded-md border border-neutral-200 bg-white p-4 leading-[1.55] md:p-6">
         {category && <p className={`${kicker} text-[#555]`}>{category}</p>}
         <h1 className="font-display text-[clamp(1.65rem,3.1vw,2.9rem)] leading-[1.1] font-[710] tracking-[-.055em] text-balance wrap-anywhere">{product.name}</h1>
         {!product.preview && typeof price === 'number' && <p className="text-[1.22rem] font-[750] tabular-nums">{from ? 'From ' : ''}{money(price)}</p>}
@@ -234,7 +236,7 @@ function ProductContent({ product, initialColor }: { product: Product; initialCo
         </div>}
         {message && <p role="status" className={notice}>{message} <Link className="underline underline-offset-[.2em]" to="/cart">View bag</Link></p>}
         <Link className={`${underlinedLink} w-fit text-sm font-semibold`} to="/wholesale?contact=1">Buy wholesale</Link>
-        <div>
+        <div className="md:mt-auto">
           {product.material && <ProductDetails title="Fabric">{product.material}</ProductDetails>}
           {product.care && <ProductDetails title="Care">{product.care}</ProductDetails>}
           <ProductDetails title="Delivery and exchanges">Orders ship within Bangladesh. <Link className="underline" to="/help">Check delivery and exchange information.</Link></ProductDetails>

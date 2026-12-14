@@ -76,9 +76,9 @@ function WholesaleLanding({ banners }: { banners: Banner[] }) {
   ];
   return <>
     <section className={`${contentWidth} grid min-w-0 gap-5 bg-white py-6 md:py-10`}>
-      <BannerFrame featured fullImage artwork={
-        <img src="/catalog/campaign-model-tommy-red.webp" alt="Model wearing navy Tommy Hilfiger trunks with a red waistband"
-          className="absolute inset-0 size-full object-contain" />
+      <BannerFrame featured artwork={
+        <img src="/catalog/campaign-model-tommy-red-wide.webp" alt="Model wearing navy Tommy Hilfiger trunks with a red waistband"
+          className="absolute inset-0 size-full object-cover" />
       } actions={<>
         <button className={buttonWhite} type="button" onClick={() => dialog.current?.showModal()}>Buy wholesale</button>
         <Link className={secondaryBannerButton} to="/wholesale/portal">Wholesale sign in</Link>

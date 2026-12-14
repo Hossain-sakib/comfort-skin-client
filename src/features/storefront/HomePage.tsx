@@ -17,9 +17,7 @@ const lightLink = `${actionLink} border-transparent bg-[#fafafa] text-[#171717] 
 const arrow = 'shrink-0 motion-safe:transition-transform motion-safe:group-hover:translate-x-0.5';
 function HomeHero({ banner }: { banner: Banner }) {
   const artwork = bannerArtwork(banner) ? banner : exportBanner;
-  const source = bannerArtwork(artwork)?.desktop;
-  const portrait = source !== exportBanner.desktopImage && source?.startsWith('/catalog/campaign-model-');
-  return <BannerFrame featured fullImage={portrait} artwork={<BannerImage banner={artwork} hero />} actions={<BannerActions banner={banner} />}>
+  return <BannerFrame featured artwork={<BannerImage banner={artwork} hero />} actions={<BannerActions banner={banner} />}>
     <h2 className="mt-auto max-w-[16ch] font-display text-[clamp(1.75rem,4vw,3.75rem)] leading-[1.04] font-[750] tracking-[-.052em] text-balance wrap-anywhere">{banner.headline}</h2>
     {banner.body && <p className="mb-auto max-w-[40ch] text-sm leading-relaxed text-neutral-300 sm:text-base">{banner.body}</p>}
   </BannerFrame>;
@@ -37,7 +35,7 @@ const retailBanner: Banner = {
   id: 'home-retail', placement: 'hero', headline: 'Find your everyday pair',
   body: 'Explore single pairs and three-piece boxes in your preferred colours and sizes.',
   cta: 'Shop the collection', destination: '/shop',
-  desktopImage: '/catalog/campaign-model-tommy-beige.webp',
+  desktopImage: '/catalog/campaign-model-tommy-beige-wide.webp',
   alt: 'Model wearing beige Tommy Hilfiger trunks with a navy waistband',
 };
 
@@ -45,7 +43,7 @@ const boxBanner: Banner = {
   id: 'home-three-piece', placement: 'hero', headline: 'Three pairs. One box.',
   body: 'Choose three colours and your size to build a box for your everyday rotation.',
   cta: 'Browse trunks', destination: '/shop',
-  desktopImage: '/catalog/campaign-model-jockey-burgundy.webp',
+  desktopImage: '/catalog/campaign-model-jockey-burgundy-wide.webp',
   alt: 'Model wearing burgundy Jockey trunks with a plum waistband',
 };
 

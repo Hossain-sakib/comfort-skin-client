@@ -1,4 +1,4 @@
-import { useRef, useState } from 'react';
+import { useLayoutEffect, useRef, useState } from 'react';
 import { ChevronLeft, ChevronRight, Maximize2, X } from 'lucide-react';
 import { imageAt, type Product, type ProductImage } from '../storefront/model';
 import { CatalogImage, ProductArtworkPlaceholder } from './ProductGrid';
@@ -9,6 +9,7 @@ export function ProductGallery({ product, color, pack, setColors }: { product: P
   const [kind, setKind] = useState<'product' | 'packaging'>('product');
   const [selected, setSelected] = useState<string>();
   const dialog = useRef<HTMLDialogElement>(null);
+  const thumbnails = useRef<HTMLDivElement>(null);
   const touchStart = useRef<{ x: number; y: number } | null>(null);
   const swiped = useRef(false);
 
@@ -22,22 +23,32 @@ export function ProductGallery({ product, color, pack, setColors }: { product: P
   const photos = images.filter((image) => image.kind !== 'packaging');
   const boxes = images.filter((image) => image.kind === 'packaging');
   const currentKind = (kind === 'packaging' && boxes.length > 0) || photos.length === 0 ? 'packaging' : 'product';
-  const rank = (image: ProductImage) => image.color === color ? 0 : image.colors?.includes(color) ? 1 : image.color ? 3 : 2;
+  const shown = currentKind === 'packaging' ? boxes : photos;
+  const matchingPhotos = photos.filter(image => image.color === color);
   const printed = /print|camouflage|check/i.test(color);
-  const gallery = currentKind === 'packaging'
-    ? [...boxes].sort((a, b) => Number(b.url.includes('print-retail') === printed) - Number(a.url.includes('print-retail') === printed))
-    : [...photos].sort((a, b) => rank(a) - rank(b));
-  const matchingPhotos = photos.filter((image) => image.color === color);
-  const shown = pack === 3 && currentKind === 'product' && matchingPhotos.length ? matchingPhotos : gallery;
-  const index = Math.max(0, shown.findIndex((image) => image.url === selected));
+  const preferred = currentKind === 'packaging'
+    ? boxes.find(image => image.url.includes('print-retail') === printed)
+    : matchingPhotos[0] ?? photos.find(image => image.colors?.includes(color));
+  const index = Math.max(0, shown.findIndex(image => image.url === (selected ?? preferred?.url)));
   const photo = shown[index];
+
+  useLayoutEffect(() => {
+    const strip = thumbnails.current;
+    const active = strip?.querySelector('[aria-pressed="true"]');
+    if (!strip || !active || !strip.clientWidth) return;
+    const bounds = strip.getBoundingClientRect();
+    const position = active.getBoundingClientRect();
+    if (position.left < bounds.left) strip.scrollLeft -= bounds.left - position.left;
+    else if (position.right > bounds.right) strip.scrollLeft += position.right - bounds.right;
+  }, [photo?.url]);
+
   if (!photo) return <div className="relative aspect-square overflow-hidden"><ProductArtworkPlaceholder /></div>;
 
   const navigate = (step: number) => setSelected(shown[(index + step + shown.length) % shown.length].url);
   const chooseKind = (next: typeof kind) => { setKind(next); setSelected(undefined); };
 
   const setPhotos = setColors.flatMap((slot) => photos.find((image) => image.color === slot) ?? []);
-  const showSet = pack === 3 && currentKind === 'product' && setPhotos.length === 3;
+  const showSet = pack === 3 && currentKind === 'product' && !selected && setPhotos.length === 3;
   const setPreview = showSet && <div role="img" aria-label={`Three selected pairs · ${setColors.join(' / ')}`} className="mx-auto grid aspect-square w-full max-w-[min(100%,75vh)] md:max-w-[min(100%,clamp(14rem,calc(100dvh-15rem),52rem))] grid-cols-2 content-center px-4 sm:px-7">
     {setPhotos.map((entry, pair) => <CatalogImage key={pair} image={{ ...entry, alt: '' }}
       className={pair === 2 ? 'col-span-2 mx-auto max-w-1/2 object-contain' : 'object-contain'} sizes="(max-width: 550px) 45vw, 260px" />)}
@@ -60,7 +71,7 @@ export function ProductGallery({ product, color, pack, setColors }: { product: P
     </div>
   );
 
-  return <div className="grid w-full min-w-0 self-start gap-3 rounded-md border border-neutral-200 bg-white p-3 md:sticky md:top-24 md:p-6">
+  return <div className="grid w-full min-w-0 gap-3 p-3 md:sticky md:top-24 md:p-6">
     {photos.length > 0 && boxes.length > 0 && <div className="grid grid-cols-2 gap-1 rounded-md bg-neutral-100 p-1 md:flex md:gap-4 md:rounded-none md:border-b md:border-neutral-200 md:bg-transparent md:p-0" role="group" aria-label="Gallery type">
       {([['product', pack === 3 && matchingPhotos.length ? 'Set preview' : 'Product photos'], ['packaging', 'Box photos']] as const).map(([value, label]) => <button
         key={value} type="button" aria-pressed={currentKind === value} onClick={() => chooseKind(value)}
@@ -99,9 +110,9 @@ export function ProductGallery({ product, color, pack, setColors }: { product: P
       <span className="text-center text-xs font-semibold tabular-nums" aria-live="polite">Photo {index + 1} of {shown.length}</span>
       <button type="button" className="grid size-11 place-items-center" aria-label="Next photo" onClick={() => navigate(1)}><ChevronRight size={18} /></button>
     </div>}
-    {shown.length > 1 && <div className="hidden gap-2 overflow-x-auto md:flex p-1 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden" role="group" aria-label="Select a photo">
+    {shown.length > 1 && <div ref={thumbnails} className="hidden min-w-0 gap-2 overflow-x-auto md:flex p-1 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden" role="group" aria-label="Select a photo">
       {shown.map((entry) => <button key={entry.url} type="button" aria-pressed={entry.url === photo.url} aria-label={entry.alt}
-        className="size-16 shrink-0 overflow-hidden rounded border border-neutral-300 bg-white aria-pressed:border-black aria-pressed:ring-1 aria-pressed:ring-black sm:size-20"
+        className="size-16 shrink-0 overflow-hidden rounded border border-neutral-300 bg-white aria-pressed:border-2 aria-pressed:border-black sm:size-20"
         onClick={() => setSelected(entry.url)}>
         <CatalogImage image={entry} className="size-full object-contain" sizes="80px" />
       </button>)}

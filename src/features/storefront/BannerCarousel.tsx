@@ -52,7 +52,7 @@ export function BannerCarousel({ slides, label, featured = false, renderSlide }:
 export const packBanner: Banner = {
   id: 'three-piece-boxes', placement: 'collection', headline: 'Three-piece boxes',
   body: 'Shop by pack size and find the styles you want to keep in rotation.', cta: 'Browse boxes of three',
-  destination: '/shop?pack=3', desktopImage: '/catalog/campaign-model-calvin-camouflage.webp',
+  destination: '/shop?pack=3', desktopImage: '/catalog/campaign-model-calvin-camouflage-wide.webp',
   alt: 'Model wearing olive camouflage Calvin Klein trunks',
 };
 
