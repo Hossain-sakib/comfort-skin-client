@@ -78,10 +78,16 @@ function BrandCollection({ collections, products }: { collections: Collection[];
         {featuredBrands.map(({ name, key, logo, caption }) => {
           const collection = collections.find((entry) => (entry.slug === key || entry.slug === `brand-${key}`) && products.some((product) => inCollection(product, entry)));
           return <Link key={key} aria-label={`Shop ${name}`} to={collection ? `/collections/${encodeURIComponent(collection.slug)}` : `/shop?q=${encodeURIComponent(name)}`}
-            className="group grid min-h-20 grid-cols-[minmax(0,1fr)_auto] content-center items-center gap-x-3 gap-y-1.5 rounded-lg border border-neutral-200 bg-neutral-50 px-4 py-3 sm:min-h-36 sm:content-between sm:gap-4 sm:p-5 no-underline hover:border-neutral-950 hover:bg-neutral-50 motion-safe:transition-[background-color,border-color,translate] motion-safe:hover:-translate-y-0.5">
-            <img className="h-7 w-32 object-contain object-left sm:col-span-2 sm:h-10 sm:w-40" src={`/brand/retail/${logo}`} alt={name} loading="lazy" />
-            <p className="row-start-2 text-xs text-neutral-700 sm:text-sm">{caption}</p>
-            <ArrowUpRight className={`${arrow} col-start-2 row-span-2 row-start-1 sm:row-span-1 sm:row-start-2`} size={19} aria-hidden="true" />
+            className="group grid min-w-0 grid-cols-[minmax(5.5rem,30%)_minmax(0,1fr)] overflow-hidden rounded-md border border-neutral-200 bg-neutral-50 no-underline hover:border-neutral-950 motion-safe:transition-colors sm:grid-cols-1 sm:grid-rows-[auto_1fr]">
+            <div className="relative min-h-24 overflow-hidden bg-neutral-100 sm:aspect-[1.45]">
+              <img className="absolute inset-0 size-full object-cover motion-safe:transition-transform motion-safe:duration-500 motion-safe:group-hover:scale-105"
+                src={`/catalog/brand-studio-${key}.webp`} alt="" loading="lazy" />
+            </div>
+            <div className="grid grid-cols-[minmax(0,1fr)_auto] content-center items-center gap-x-3 gap-y-1.5 p-3 sm:gap-y-3 sm:p-5">
+              <img className="h-7 w-32 max-w-full object-contain object-left sm:h-10 sm:w-40" src={`/brand/retail/${logo}`} alt="" loading="lazy" />
+              <ArrowUpRight className={`${arrow} col-start-2 row-span-2 row-start-1`} size={19} aria-hidden="true" />
+              <p className="row-start-2 text-xs text-neutral-700 sm:text-sm">{caption}</p>
+            </div>
           </Link>;
         })}
       </div>

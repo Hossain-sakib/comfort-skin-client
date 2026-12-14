@@ -108,11 +108,13 @@ function WholesaleLanding({ banners }: { banners: Banner[] }) {
         <h2 className="font-bold">{title}</h2><p className="mt-2 text-sm text-neutral-700">{detail}</p>
       </div>)}
     </section>
-    <section className={`${contentWidth} grid gap-5 border-t border-neutral-200 bg-neutral-50 py-8 md:grid-cols-2 md:gap-10 md:py-12`} aria-labelledby="wholesale-details">
+    <section className={`${contentWidth} grid gap-5 border-t border-neutral-200 bg-neutral-50 py-8 md:grid-cols-2 md:items-start md:gap-10 md:py-12`} aria-labelledby="wholesale-details">
       <div>
         <h2 id="wholesale-details" className="text-2xl font-bold tracking-tight md:text-3xl">Plan your wholesale order</h2>
         <p className="mt-3 max-w-[42ch] text-sm leading-relaxed text-neutral-700">For retailers and resellers. Start with the brands you want to carry and the size range you expect to sell.</p>
         <button className={`${buttonPrimary} mt-4`} type="button" onClick={() => dialog.current?.showModal()}>Request a quote</button>
+        <img src="/catalog/comfort-skin-trade-studio.webp" alt="" loading="lazy"
+          className="mt-5 aspect-[2] w-full rounded-md bg-neutral-100 object-cover sm:mt-6" />
       </div>
       <div className="divide-y divide-neutral-200 rounded-lg border border-neutral-200 bg-white">
         {[
