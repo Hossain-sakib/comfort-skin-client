@@ -13,9 +13,9 @@ function FooterNavigation({ title, label, links }: { title: string; label: strin
 }
 
 export function StoreFooter() {
-  return <footer className="bg-[#171717] py-[clamp(2.6rem,6vw,5rem)] text-white">
+  return <footer className="bg-[#171717] pt-6 pb-4 sm:pt-8 sm:pb-5 text-white">
     <div className={contentWidth}>
-      <div className="grid grid-cols-[1.7fr_1fr_1fr] gap-8 max-[620px]:grid-cols-2 max-[620px]:gap-[1.35rem]">
+      <div className="grid grid-cols-[1.4fr_1fr_1fr] gap-5 max-[620px]:grid-cols-2 max-[620px]:gap-[1.35rem]">
         <div className="max-[620px]:col-span-full">
           <Link className="inline-flex items-center no-underline" to="/"><Brand inverse className="w-[153px] max-[880px]:w-[126px]" /></Link>
           <p className="mt-3 max-w-[35ch] leading-[1.55] text-[#d0d0d0]">Men’s trunks in single pairs and boxes of three.</p>
@@ -36,13 +36,18 @@ export function StoreFooter() {
           { to: '/shop', text: 'All underwear' }, { to: '/size-guide', text: 'Size guide' }, { to: '/wholesale', text: 'Wholesale' },
         ]} />
         <FooterNavigation title="Help" label="Order help" links={[
-          { to: '/track', text: 'Track an order' }, { to: '/shipping', text: 'Shipping' }, { to: '/returns', text: 'Returns' }, { to: '/privacy', text: 'Privacy' }, { to: '/terms', text: 'Terms' }, { to: '/account', text: 'My account' },
+          { to: '/track', text: 'Track an order' }, { to: '/shipping', text: 'Shipping' }, { to: '/account', text: 'My account' },
         ]} />
       </div>
-      <div className="mt-8 flex justify-between gap-4 border-t border-[#444] pt-4 text-[.86rem] text-[#ccc] max-[620px]:flex-wrap">
+      <div className="mt-5 flex flex-wrap items-center justify-between gap-x-5 gap-y-2 border-t border-[#444] pt-2 text-[.82rem] text-[#ccc]">
         <span>© {new Date().getFullYear()} Comfort Skin</span>
         <span>Bangladesh · BDT</span>
-        <CookieNotice />
+        <nav className="flex flex-wrap items-center gap-x-4 gap-y-1" aria-label="Store policies">
+          <Link className="hover:underline" to="/returns">Returns</Link>
+          <Link className="hover:underline" to="/privacy">Privacy</Link>
+          <Link className="hover:underline" to="/terms">Terms</Link>
+          <CookieNotice />
+        </nav>
       </div>
     </div>
   </footer>;

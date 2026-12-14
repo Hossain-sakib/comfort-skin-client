@@ -44,13 +44,13 @@ export function StoreHeader({ announcement }: { announcement?: Banner }) {
     { name: 'Size guide', to: '/size-guide' },
   ];
   return <>
-    <div className="hidden min-h-7 flex-wrap md:flex items-center justify-center gap-x-7 gap-y-0.5 bg-[#111] px-3 py-2 sm:px-5 text-center text-[.72rem] tracking-[.07em] text-white">
+    <div className="hidden min-h-7 flex-wrap md:flex items-center justify-center gap-x-10 gap-y-0.5 bg-[#111] px-3 py-2 sm:px-5 text-center text-[.72rem] tracking-[.07em] text-white">
       {announcement?.headline
         ? <a className="underline underline-offset-3" href={bannerLink(announcement.destination, '/shop')}>{announcement.headline}</a>
         : <span>Delivery across Bangladesh</span>}
-      <div className="flex flex-wrap items-center justify-center gap-x-4 gap-y-0.5 tracking-normal sm:gap-x-6 sm:border-l sm:border-white/30 sm:pl-7">
-        <a className="inline-flex min-h-6 items-center gap-2 hover:underline" href={`mailto:${storeEmail}`}><Mail size={13} aria-hidden="true" />shop@comfortskinbd.com</a>
-        <a className="inline-flex min-h-6 items-center gap-2 hover:underline" href={`tel:${storePhone}`}><Phone size={13} aria-hidden="true" />+880 1887-531210</a>
+      <div className="flex flex-wrap items-center justify-center gap-x-4 gap-y-0.5 tracking-normal sm:gap-x-10 sm:border-l sm:border-white/30 sm:pl-10">
+        <a className="inline-flex min-h-6 items-center gap-2.5 hover:underline" href={`mailto:${storeEmail}`}><Mail size={13} aria-hidden="true" />shop@comfortskinbd.com</a>
+        <a className="inline-flex min-h-6 items-center gap-2.5 hover:underline" href={`tel:${storePhone}`}><Phone size={13} aria-hidden="true" />+880 1887-531210</a>
       </div>
     </div>
     <header className="sticky top-0 z-30 border-b border-[#d3d3d3] bg-white/95 backdrop-blur-md" onKeyDown={(event) => {
