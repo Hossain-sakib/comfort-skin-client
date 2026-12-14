@@ -15,7 +15,8 @@ import SalesAnalytics from './SalesAnalytics';
 import { adjustFields, resources, titleCase, type Resource } from './config';
 import { rowActions, type Action } from './actions';
 import { SelectControl } from '../../components/SelectControl';
-import { AssetUpload, Editor } from './fields';
+import { Editor } from './Editor';
+import { AssetUpload } from './media';
 import { asRow, dataRows, display, rowId, string, type Row } from './model';
 import { AdminButton, AdminNotice, AdminPageHeading, AdminPanel, AdminPanelHeading, adminActionClass, controlClass, fieldLabelClass } from './ui';
 
@@ -51,6 +52,14 @@ export default function Admin() {
       if (!(error instanceof ApiError && error.status === 401)) setFailure(error.message);
     });
   }, []);
+  useEffect(() => {
+    if (!menu) return;
+    const closeOnEscape = (event: KeyboardEvent) => {
+      if (event.key === 'Escape') setMenu(false);
+    };
+    window.addEventListener('keydown', closeOnEscape);
+    return () => window.removeEventListener('keydown', closeOnEscape);
+  }, [menu]);
   if (user === undefined) return <main className={authLayout}><Preloader label="Loading workspace…" /></main>;
   if (!staff(user)) return <SignIn notice={failure || (user ? 'Sign in with a staff account.' : '')} onSignIn={setUser} />;
 
@@ -83,8 +92,10 @@ export default function Admin() {
       {primaryResources.filter(({ id }) => resources[id].roles.includes(user.role)).map(({ id, title, Icon }) =>
         <NavLink className={mobileNav} key={id} to={`/admin/${id}`} onClick={() => setMenu(false)}><Icon size={18} aria-hidden="true" />{title}</NavLink>)}
     </nav>
-    <div className="min-h-[calc(100vh-70px)] min-[761px]:grid min-[761px]:grid-cols-[13.875rem_minmax(0,1fr)] print:block">
-      <aside id="admin-navigation" className={`${menu ? 'block' : 'hidden'} max-h-[65vh] overflow-y-auto [scrollbar-width:none] [&::-webkit-scrollbar]:hidden border-r border-neutral-200 bg-white px-3 pt-4 pb-8 text-neutral-950 min-[761px]:sticky min-[761px]:top-[68px] min-[761px]:block min-[761px]:max-h-[calc(100dvh-68px)] min-[761px]:self-start print:hidden`}>
+    {menu && <button type="button" aria-label="Close workspace navigation" onClick={() => setMenu(false)}
+      className="fixed inset-0 z-20 bg-black/40 min-[761px]:hidden" />}
+    <div className="min-h-[calc(100vh-70px)] min-[761px]:grid min-[761px]:grid-cols-[14.5rem_minmax(0,1fr)] print:block">
+      <aside id="admin-navigation" className={`${menu ? 'block' : 'hidden'} fixed inset-x-0 top-[68px] bottom-15 z-30 overflow-y-auto motion-safe:transition-opacity motion-safe:starting:opacity-0 min-[761px]:inset-x-auto min-[761px]:bottom-auto [scrollbar-width:none] [&::-webkit-scrollbar]:hidden border-r border-neutral-200 bg-white px-3 pt-4 pb-8 text-neutral-950 min-[761px]:sticky min-[761px]:top-[68px] min-[761px]:block min-[761px]:max-h-[calc(100dvh-68px)] min-[761px]:self-start print:hidden`}>
         <div className="flex items-center gap-3 px-2 pt-1 pb-5">
           <span aria-hidden="true" className="grid size-10 shrink-0 place-items-center rounded-md bg-neutral-950 font-semibold text-white">{user.name.slice(0, 1).toUpperCase()}</span>
           <div className="min-w-0 wrap-anywhere"><strong className="block text-sm">{user.name}</strong><small className="block text-xs text-neutral-600">{titleCase(user.role)}</small></div>
@@ -199,7 +210,11 @@ function Dashboard({ user }: { user: User }) {
   const missingVerification = settings.data?.verificationRequired && !settings.data.verificationMethods?.length;
   const quickLinks = [...primaryResources, { id: 'variants', title: 'Variants', Icon: Layers3 }, { id: 'banners', title: 'Banners & promotions', Icon: Store }, { id: 'discounts', title: 'Discounts', Icon: Pencil }, { id: 'audit', title: 'Edit history', Icon: ClipboardList }, { id: 'users', title: 'Staff accounts', Icon: LayoutDashboard }].filter(({ id }) => resources[id].roles.includes(user.role));
   return <>
-    <AdminPageHeading title="Overview" />
+    <AdminPageHeading title="Overview">
+      {['admin', 'inventory', 'marketing'].includes(user.role) && <Link className={adminActionClass('primary')} to="/admin/products?add=1">
+        <Plus size={17} aria-hidden="true" /> Add product
+      </Link>}
+    </AdminPageHeading>
     {missingVerification && <div className="mb-4"><AdminNotice error>Customer sign-in and new online orders are paused. Enable an email or mobile verification provider in the hosting settings.</AdminNotice></div>}
     {quickLinks.length > 0 && <div className="mb-5 grid gap-2 sm:grid-cols-2 sm:gap-3 2xl:grid-cols-4" aria-label="Quick actions">
       {quickLinks.map(({ id, title, Icon }) => <Link to={`/admin/${id}`} key={id} className="group flex min-h-16 min-w-0 items-center gap-3 rounded-lg border border-[#dfdfdf] bg-white px-4 py-3 text-sm font-semibold no-underline hover:border-neutral-400 focus-visible:outline-2 motion-safe:transition-colors">
@@ -216,16 +231,6 @@ function Dashboard({ user }: { user: User }) {
       </AdminPanel>)}
     </div>}
     {resources.sales.roles.includes(user.role) && <SalesAnalytics />}
-    <AdminPanel>
-      <h2 className="font-display text-xl font-bold tracking-tight">Workspace shortcuts</h2>
-      <div className="mt-3 grid grid-cols-[repeat(auto-fit,minmax(min(100%,9.75rem),1fr))] gap-2">
-        {Object.entries(resources).filter(([, value]) => value.roles.includes(user.role)).slice(0, 6).map(([key, value]) =>
-          <Link className="flex min-h-11 items-center gap-2 rounded-md border border-neutral-200 p-2.5 no-underline hover:bg-neutral-100 focus-visible:outline-2 focus-visible:outline-offset-2" key={key} to={`/admin/${key}`}>
-            <ClipboardList size={17} aria-hidden="true" />{value.title}
-          </Link>,
-        )}
-      </div>
-    </AdminPanel>
   </>;
 }
 
@@ -254,7 +259,18 @@ function ResourcePage({ resource, role }: { resource: Resource; role: Role }) {
   const [rows, setRows] = useState<Row[]>();
   const [catalogProducts, setCatalogProducts] = useState<Row[]>([]);
   const [selected, setSelected] = useState<Row>();
-  const [editor, setEditor] = useState<Action>();
+  const [editor, setEditor] = useState<Action | undefined>(() =>
+    resource === resources.products && params.get('add') === '1' && resource.fields
+      ? { title: 'Add product', path: resource.path, fields: resource.fields }
+      : undefined);
+  function closeEditor() {
+    setEditor(undefined);
+    if (params.has('add')) {
+      const next = new URLSearchParams(params);
+      next.delete('add');
+      setParams(next, { replace: true });
+    }
+  }
   const [preview, setPreview] = useState<Row>();
   const [version, setVersion] = useState(0);
   const [search, setSearch] = useState('');
@@ -400,12 +416,14 @@ function ResourcePage({ resource, role }: { resource: Resource; role: Role }) {
 
   const largeEditor = Boolean(editor && (inProductSection || editor.fields.length > 8
     || editor.fields.some(field => field.kind === 'array' || field.kind === 'image')));
-  const editForm = editor && <Editor key={editor.path + ':' + editor.title} title={editor.title} fields={editor.fields} initial={editor.initial} productMode={inProductSection} canSetUpVariants={canManageCatalog && !editor.method} fullPage={largeEditor} twoColumns={resource === resources.users} onClose={() => setEditor(undefined)} onSave={async (data, key) => {
+  const editForm = editor && <Editor key={editor.path + ':' + editor.title} title={editor.title} fields={editor.fields} initial={editor.initial} productMode={inProductSection} canSetUpVariants={canManageCatalog && !editor.method} fullPage={largeEditor} twoColumns={resource === resources.users} onClose={closeEditor} onSave={async (data, key) => {
       const saved = await saveTo(editor.path, editor.method ?? 'POST', data, key);
+      closeEditor();
       if (inProductSection && !editor.method) setSavedProductId(rowId(asRow(saved)));
       refresh(inProductSection ? 'Product saved.' : 'Changes saved.');
     }} />;
 
+  if (largeEditor && inProductSection) return editForm;
   if (largeEditor) return <>
     <AdminPageHeading group={resource.group} title={resource.title}>
       <AdminButton onClick={() => setEditor(undefined)}>Back to list</AdminButton>
@@ -428,9 +446,9 @@ function ResourcePage({ resource, role }: { resource: Resource; role: Role }) {
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div>
           <h2 className="font-display text-lg font-bold tracking-tight">Manage the shop catalog</h2>
-          <p className="mt-1 text-sm text-neutral-700">Add the product details and photos first. Then set its sizes, colours and prices.</p>
+          <p className="mt-1 text-sm text-neutral-700">Upload photos and set prices and stock in Add product.</p>
         </div>
-        {savedProductId && <Link className={adminActionClass('primary')} to={`/admin/variants?product=${encodeURIComponent(savedProductId)}`}>Set sizes and prices <ArrowRight size={16} /></Link>}
+        {savedProductId && <Link className={adminActionClass('primary')} to={`/admin/variants?product=${encodeURIComponent(savedProductId)}`}>Manage variants <ArrowRight size={16} /></Link>}
         <Link className={adminActionClass()} to="/shop">View storefront <ArrowRight size={16} /></Link>
       </div>
     </AdminPanel>}

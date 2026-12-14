@@ -1,4 +1,4 @@
-import { ArrowRight, ArrowUpRight, Boxes, ChevronDown, Droplets, Ruler, Truck } from 'lucide-react';
+import { ArrowRight, ArrowUpRight, Boxes, ChevronDown, Ruler, Truck } from 'lucide-react';
 import { Link } from 'react-router-dom';
 import { Failure } from '../../components/Page';
 import { inCollection } from '../catalog/collections';
@@ -157,17 +157,6 @@ function ShoppingGuide() {
           <Link className={`${lightLink} mt-6`} to="/size-guide">View the size guide <ArrowUpRight size={16} aria-hidden="true" /></Link>
         </Reveal>
       </div>
-    </section>
-    <section className={`${section} grid gap-6 md:grid-cols-[.82fr_1.18fr] md:items-start`} aria-labelledby="care-title">
-      <Reveal>
-        <Droplets className="mb-4" size={26} strokeWidth={1.5} aria-hidden="true" />
-        <h2 id="care-title" className={title}>Make each pair last</h2>
-      </Reveal>
-      <Reveal className="grid gap-3 text-[#505050]">
-        <p>Follow the care label for the style you buy. Wash dark and light colours separately, and avoid high heat where the label calls for a gentler setting.</p>
-        <p>Keep the box and order reference if an item arrives damaged or incorrect.</p>
-        <Link className={`${underlinedLink} w-fit gap-2 text-sm font-semibold`} to="/help">Delivery and returns <ArrowRight size={15} aria-hidden="true" /></Link>
-      </Reveal>
     </section>
     <section className={`${section} border-t border-[#dbdbdb]`} aria-labelledby="help-heading">
       <Reveal className="grid items-start gap-8 lg:grid-cols-[.87fr_1.13fr] lg:gap-16">

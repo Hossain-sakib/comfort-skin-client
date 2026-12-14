@@ -97,35 +97,41 @@ export function VariantFields({ images, variants = [], defaultAllSizes = false }
             }} />
             {colour}
           </label>
-          {checked && <div className="mt-2 grid gap-2">
-            <span className="text-xs font-semibold">Main colour</span>
-            <SwatchPicker label={`Main colour for ${colour}`} value={swatch.body}
-              onChange={value => setSwatches(current => new Map(current).set(colour, { ...swatch, body: value }))} />
-            <span className="text-xs font-semibold">Waistband colour</span>
-            <SwatchPicker label={`Waistband colour for ${colour}`} value={swatch.band}
-              onChange={value => setSwatches(current => new Map(current).set(colour, { ...swatch, band: value }))} />
-            {swatch.body !== initial.body && <input type="hidden" name={`variant-swatch:${colour}`} value={swatch.body} />}
-            {swatch.band !== initial.band && <input type="hidden" name={`variant-band:${colour}`} value={swatch.band} />}
-          </div>}
+          {checked && <details className="mt-1">
+            <summary className="cursor-pointer text-xs font-medium text-neutral-700">Swatches</summary>
+            <div className="mt-2 grid gap-2">
+              <span className="text-xs font-semibold">Main colour</span>
+              <SwatchPicker label={`Main colour for ${colour}`} value={swatch.body}
+                onChange={value => setSwatches(current => new Map(current).set(colour, { ...swatch, body: value }))} />
+              <span className="text-xs font-semibold">Waistband colour</span>
+              <SwatchPicker label={`Waistband colour for ${colour}`} value={swatch.band}
+                onChange={value => setSwatches(current => new Map(current).set(colour, { ...swatch, band: value }))} />
+              {swatch.body !== initial.body && <input type="hidden" name={`variant-swatch:${colour}`} value={swatch.body} />}
+              {swatch.band !== initial.band && <input type="hidden" name={`variant-band:${colour}`} value={swatch.band} />}
+            </div>
+          </details>}
         </div>;
       })}</div>}
       <div className="grid gap-3 rounded-md border border-neutral-200 p-3">
-        <div className="grid gap-3 sm:grid-cols-2">
-          <div className={fieldLabelClass}>
-            <span>Main colour</span>
-            <SwatchPicker label="New main colour" value={body} onChange={setBody} />
-          </div>
-          <div className={fieldLabelClass}>
-            <span>Waistband colour</span>
-            <SwatchPicker label="New waistband colour" value={band} onChange={setBand} />
-          </div>
-        </div>
         <div className="flex flex-wrap items-center gap-2">
           <input className={`${controlClass} sm:max-w-80`} aria-label="New colour" placeholder={autoName || 'Colour name (optional with main colour)'} maxLength={160}
             value={newColour} onChange={event => setNewColour(event.target.value)}
             onKeyDown={event => { if (event.key === 'Enter') { event.preventDefault(); addColour(); } }} />
           <AdminButton onClick={addColour} disabled={!canAdd}>Add colour</AdminButton>
         </div>
+        <details>
+          <summary className="cursor-pointer text-sm font-medium">Pick main and waistband colours</summary>
+          <div className="mt-3 grid gap-3 sm:grid-cols-2">
+            <div className={fieldLabelClass}>
+              <span>Main colour</span>
+              <SwatchPicker label="New main colour" value={body} onChange={setBody} />
+            </div>
+            <div className={fieldLabelClass}>
+              <span>Waistband colour</span>
+              <SwatchPicker label="New waistband colour" value={band} onChange={setBand} />
+            </div>
+          </div>
+        </details>
       </div>
     </fieldset>
     <fieldset>
@@ -142,9 +148,6 @@ export function VariantFields({ images, variants = [], defaultAllSizes = false }
       <label className={alignedLabel}><span>Opening stock per variant</span>
         <input className={controlClass} name="variant-stock" type="number" min="0" max="10000" step="1" defaultValue="0" required />
       </label>
-      <label className={alignedLabel}><span>SKU prefix <small className="font-normal">(optional)</small></span>
-        <input className={controlClass} name="variant-sku-prefix" maxLength={60} pattern="[A-Za-z0-9][A-Za-z0-9._\-]*" placeholder="Generated automatically" />
-      </label>
       <label className={alignedLabel}><span>Inventory location</span>
         <SelectControl className={controlClass} name="variant-location" value={stockLocation} onChange={event => setLocation(event.target.value)}>
           <option value="">Choose a stock location</option>
@@ -152,6 +155,12 @@ export function VariantFields({ images, variants = [], defaultAllSizes = false }
         </SelectControl>
       </label>
     </div>
+    <details>
+      <summary className="cursor-pointer text-sm font-medium">Use a custom SKU prefix</summary>
+      <label className={`${fieldLabelClass} mt-2 max-w-sm`}><span>SKU prefix <small className="font-normal">(optional)</small></span>
+        <input className={controlClass} name="variant-sku-prefix" maxLength={60} pattern="[A-Za-z0-9][A-Za-z0-9._\-]*" placeholder="Generated automatically" />
+      </label>
+    </details>
     <p className="text-sm text-neutral-600">{count} {count === 1 ? 'variant' : 'variants'} from the selected colours and sizes. SKUs are generated automatically.</p>
   </div>;
 }

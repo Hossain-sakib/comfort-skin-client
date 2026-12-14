@@ -44,8 +44,8 @@ export function CatalogPage({ banners }: { banners: Banner[] }) {
   const summary = selectedPack === 1 ? 'Single pairs' : selectedPack === 3 ? 'Boxes of three' : collection?.description || 'Export-quality men’s trunks.';
 
   return <Page title={collection?.name ?? 'Shop trunks'} summary={summary}>
-    <div className={`grid gap-4 ${publishedCollections.length ? 'lg:grid-cols-[11rem_minmax(0,1fr)] lg:gap-8' : ''}`}>
-    {publishedCollections.length > 0 && <nav className="flex h-fit min-w-0 items-center gap-2 overflow-x-auto lg:grid lg:items-start" aria-label="Collections">
+    <div className="grid min-w-0 gap-4">
+    {publishedCollections.length > 0 && <nav className="flex min-w-0 flex-wrap items-center gap-2 border-b border-neutral-200 pb-4" aria-label="Collections">
       {[{ name: 'All styles', to: '/shop' }, ...publishedCollections.map((entry) => ({ name: entry.name, to: `/collections/${encodeURIComponent(entry.slug)}` }))].map(({ name, to }) => <NavLink className="inline-flex min-h-11 shrink-0 items-center rounded-sm border border-neutral-200 px-3 text-sm font-medium whitespace-nowrap text-neutral-700 no-underline hover:border-black aria-[current=page]:border-black aria-[current=page]:bg-black aria-[current=page]:text-white" to={to} key={to} end>{name}</NavLink>)}
     </nav>}
     <div className="min-w-0">
