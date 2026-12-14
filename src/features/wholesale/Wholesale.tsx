@@ -84,8 +84,8 @@ function WholesaleLanding({ banners }: { banners: Banner[] }) {
             <Link className="inline-flex min-h-12 items-center rounded-md border border-neutral-500 px-4 py-2 text-center text-sm font-semibold text-white no-underline hover:bg-neutral-800" to="/wholesale/portal">Wholesale sign in</Link>
           </div>
         </div>
-        <div className="relative aspect-[1.65] min-h-52 bg-neutral-900 md:aspect-auto md:min-h-96">
-          <img src="/catalog/comfort-skin-trade-editorial.webp" alt="" className="absolute inset-0 size-full object-cover motion-safe:transition-opacity motion-safe:duration-500 motion-safe:starting:opacity-0" />
+        <div className="relative aspect-[1.65] min-h-52 bg-neutral-900 md:aspect-auto md:min-h-[clamp(24rem,28vw,38rem)]">
+          <img src="/catalog/campaign-model-tommy-red.webp" alt="Model wearing navy Tommy Hilfiger trunks with a red waistband" className="absolute inset-0 size-full object-cover object-[center_72%] motion-safe:transition-opacity motion-safe:duration-500 motion-safe:starting:opacity-0" />
         </div>
       </div>
     </section>

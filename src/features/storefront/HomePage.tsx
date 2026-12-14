@@ -18,11 +18,8 @@ const arrow = 'shrink-0 motion-safe:transition-transform motion-safe:group-hover
 function HomeHero({ banner }: { banner: Banner }) {
   const cta = banner.cta || banner.ctaLabel || banner.ctaText;
   const artwork = bannerArtwork(banner) ? banner : exportBanner;
-  const crop = bannerArtwork(artwork)?.desktop === exportBanner.desktopImage
-    ? '[&_img]:absolute [&_img]:inset-x-0 [&_img]:bottom-0 [&_img]:h-[145%] [&_img]:object-bottom'
-    : '[&_img]:object-top';
   return <section className="relative isolate grid overflow-hidden rounded-lg border border-neutral-800 bg-neutral-950 text-white md:h-[540px] lg:h-[620px]">
-    <div className={`relative aspect-[1.5] overflow-hidden bg-white md:absolute md:inset-y-0 md:right-0 md:left-1/2 md:-z-10 md:aspect-auto [&_img]:object-cover ${crop}`}>
+    <div className={`relative aspect-[1.5] overflow-hidden bg-white md:absolute md:inset-y-0 md:right-0 md:left-1/2 md:-z-10 md:aspect-auto [&_img]:object-cover [&_img]:object-[center_72%]`}>
       <BannerImage banner={artwork} hero />
     </div>
     <div className="flex h-72 min-h-0 min-w-0 flex-col gap-3 overflow-y-auto px-5 py-5 sm:px-8 md:h-full md:max-w-1/2 md:gap-5 md:px-[clamp(2rem,5vw,5.5rem)] md:py-10">
@@ -42,24 +39,24 @@ const exportBanner: Banner = {
   id: 'export-quality', placement: 'hero', headline: 'Men’s trunks for wholesale',
   body: 'Trade quotes for Jockey, Tommy Hilfiger and Calvin Klein trunks.',
   cta: 'Request a quote', destination: '/wholesale?contact=1',
-  desktopImage: '/catalog/comfort-skin-model-campaign.webp',
-  alt: 'Studio crop of an adult model wearing dark trunks',
+  desktopImage: '/catalog/campaign-model-jockey-navy.webp',
+  alt: 'Model wearing navy Jockey trunks with a tonal waistband',
 };
 
 const retailBanner: Banner = {
   id: 'home-retail', placement: 'hero', headline: 'Find your everyday pair',
   body: 'Explore single pairs and three-piece boxes in your preferred colours and sizes.',
   cta: 'Shop the collection', destination: '/shop',
-  desktopImage: '/catalog/comfort-skin-catalog-editorial.webp', mobileImage: '/catalog/comfort-skin-catalog-editorial-mobile.webp',
-  alt: 'Black fabric ribbons in angled studio light',
+  desktopImage: '/catalog/campaign-model-tommy-beige.webp',
+  alt: 'Model wearing beige Tommy Hilfiger trunks with a navy waistband',
 };
 
 const boxBanner: Banner = {
   id: 'home-three-piece', placement: 'hero', headline: 'Three pairs. One box.',
   body: 'Choose three colours and your size to build a box for your everyday rotation.',
   cta: 'Browse trunks', destination: '/shop',
-  desktopImage: '/catalog/comfort-skin-trade-studio.webp',
-  alt: 'Monochrome studio arrangement of boxes and fabric',
+  desktopImage: '/catalog/campaign-model-jockey-burgundy.webp',
+  alt: 'Model wearing burgundy Jockey trunks with a plum waistband',
 };
 
 const featuredBrands = [
@@ -199,7 +196,8 @@ export function HomePage({ banners }: { banners: Banner[] }) {
   const featured = products.filter((product) => product.featured);
   const configured = banners.filter((banner) => ['hero', 'home'].includes(banner.placement));
   const wholesaleLead = configured.find((banner) => banner.destination?.split('?')[0] === '/wholesale');
-  const legacyArtwork = bannerArtwork(wholesaleLead)?.desktop === '/catalog/jockey-classic-colours.webp';
+  const leadImage = bannerArtwork(wholesaleLead)?.desktop;
+  const legacyArtwork = leadImage === '/catalog/jockey-classic-colours.webp' || leadImage === '/catalog/comfort-skin-model-campaign.webp';
   const lead = wholesaleLead && {
     ...wholesaleLead,
     ...((legacyArtwork || !bannerArtwork(wholesaleLead)) && {
