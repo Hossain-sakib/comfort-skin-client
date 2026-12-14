@@ -1,4 +1,5 @@
-import { useState, type FormEvent } from 'react';
+import { Plus, Trash2 } from 'lucide-react';
+import { useRef, useState, type FormEvent } from 'react';
 import { Link } from 'react-router-dom';
 import { api, money } from '../../lib/api';
 import { pickedColourName } from './galleryColours';
@@ -18,12 +19,13 @@ function toggle<T>(values: T[], value: T) {
 
 export function readVariantSetup(form: HTMLFormElement) {
   const inputs = new FormData(form);
-  const colours = inputs.getAll('variant-colour').map(String);
+  if (inputs.has('unnamed-variant-colour')) throw new Error('Pick a main colour or enter a colour name for each new waistband.');
+  const colours = [...new Set(inputs.getAll('variant-colour').map(String))];
   const sizes = inputs.getAll('variant-size').map(String);
   const swatches = colours.flatMap(colour => {
-    const value = inputs.get(`variant-swatch:${colour}`);
-    const band = inputs.get(`variant-band:${colour}`);
-    return value === null && band === null ? [] : [{
+    const value = inputs.getAll(`variant-swatch:${colour}`).at(-1);
+    const band = inputs.getAll(`variant-band:${colour}`).at(-1);
+    return value === undefined && band === undefined ? [] : [{
       colour,
       ...(typeof value === 'string' && { value: value || null }),
       ...(typeof band === 'string' && { band: band || null }),
@@ -45,53 +47,55 @@ export function VariantFields({ images, variants = [], defaultAllSizes = false }
     .map(variant => [string(variant.color), { body: string(variant.swatchBody), band: string(variant.swatchBand) }]));
   const existingColours = [...existingSwatches.keys()];
   const [swatches, setSwatches] = useState(new Map<string, { body: string; band: string }>());
-  const [custom, setCustom] = useState<string[]>([]);
+  const nextColourId = useRef(0);
+  const [drafts, setDrafts] = useState<{ id: number; name: string; body: string; band: string }[]>([]);
   const [excluded, setExcluded] = useState<string[]>([]);
   const [selectedExisting, setSelectedExisting] = useState<string[]>([]);
-  const [newColour, setNewColour] = useState('');
-  const [body, setBody] = useState('');
-  const [band, setBand] = useState('');
   const [selectedSizes, setSelectedSizes] = useState<string[]>(defaultAllSizes ? sizes : []);
-  const options = [...new Map([...photoColours, ...existingColours, ...custom].map(colour => [colour.toLowerCase(), colour])).values()];
+  const options = [...new Map([...photoColours, ...existingColours].map(colour => [colour.toLowerCase(), colour])).values()];
   const [location, setLocation] = useState('');
   const locations = useResource<unknown>('/admin/locations');
   const activeLocations = dataRows(locations.data).filter(row => Boolean(row.active));
   const stockLocation = location || (activeLocations.length === 1 ? rowId(activeLocations[0]) : '');
   const alignedLabel = `${fieldLabelClass} row-span-2 grid-rows-subgrid`;
 
-  const bodyName = pickedColourName(body);
-  const bandName = pickedColourName(band);
-  const autoName = bodyName && (bandName ? `${bodyName} with ${bandName} waistband` : bodyName);
-  const canAdd = Boolean(newColour.trim() || autoName);
-  const isAutomatic = (colour: string) => photoColours.some(photo => photo.toLowerCase() === colour.toLowerCase()) || custom.includes(colour);
+  const isAutomatic = (colour: string) => photoColours.some(photo => photo.toLowerCase() === colour.toLowerCase());
   const isSelected = (colour: string) => isAutomatic(colour) ? !excluded.includes(colour) : selectedExisting.includes(colour);
-  const count = options.filter(isSelected).length * selectedSizes.length;
-
-  function addColour() {
-    if (!canAdd) return;
-    const customName = newColour.trim();
-    let colour = customName || autoName;
-    const existingName = (name: string) => options.find(option => option.toLowerCase() === name.toLowerCase());
-    if (!customName) {
+  const picked = options.filter(isSelected);
+  const assigned = new Map(options.map(colour => [colour.toLowerCase(), {
+    colour, ...(swatches.get(colour) ?? existingSwatches.get(colour) ?? { body: '', band: '' }),
+  }]));
+  const rows = drafts.map(draft => {
+    const bodyName = pickedColourName(draft.body);
+    const bandName = pickedColourName(draft.band);
+    const autoName = bodyName && (bandName ? `${bodyName} with ${bandName} waistband` : bodyName);
+    const manual = draft.name.trim();
+    const name = manual || autoName;
+    if (!name) return { ...draft, autoName, colour: '' };
+    let colour = name;
+    if (!manual) {
       let suffix = 2;
-      for (let match = existingName(colour); match; match = existingName(colour)) {
-        const saved = swatches.get(match) ?? existingSwatches.get(match);
-        if ((!saved?.body || saved.body.toLowerCase() === body.toLowerCase()) &&
-            (!saved?.band || saved.band.toLowerCase() === band.toLowerCase())) break;
-        colour = `${autoName} ${suffix++}`;
+      for (let match = assigned.get(colour.toLowerCase()); match; match = assigned.get(colour.toLowerCase())) {
+        if ((!match.body || match.body.toLowerCase() === draft.body.toLowerCase()) &&
+            (!match.band || match.band.toLowerCase() === draft.band.toLowerCase())) break;
+        colour = `${name} ${suffix++}`;
       }
     }
-    colour = existingName(colour) ?? colour;
-    if (!options.includes(colour)) setCustom(current => [...current, colour]);
-    setExcluded(current => current.filter(option => option !== colour));
-    setSelectedExisting(current => current.includes(colour) ? current : [...current, colour]);
-    if (body || band) setSwatches(current => {
-      const previous = current.get(colour) ?? existingSwatches.get(colour);
-      return new Map(current).set(colour, { body: body || previous?.body || '', band: band || previous?.band || '' });
-    });
-    setNewColour('');
-    setBody('');
-    setBand('');
+    const previous = assigned.get(colour.toLowerCase());
+    colour = previous?.colour ?? colour;
+    assigned.set(colour.toLowerCase(), { colour, body: draft.body || previous?.body || '', band: draft.band || previous?.band || '' });
+    return { ...draft, autoName, colour };
+  });
+  const colourCount = new Set([...picked, ...rows.map(row => row.colour).filter(Boolean)]).size;
+  const count = colourCount * selectedSizes.length;
+
+  function addRow() {
+    const id = nextColourId.current++;
+    setDrafts(current => [...current, { id, name: '', body: '', band: '' }]);
+  }
+
+  function updateRow(id: number, field: 'name' | 'body' | 'band', value: string) {
+    setDrafts(current => current.map(row => row.id === id ? { ...row, [field]: value } : row));
   }
 
   return <div className="grid gap-4">
@@ -111,7 +115,7 @@ export function VariantFields({ images, variants = [], defaultAllSizes = false }
     </div>
     <details className="rounded-md border border-neutral-200 p-3" open={!defaultAllSizes || options.length === 0 || undefined}>
       <summary className="cursor-pointer text-sm font-semibold">Colours and sizes
-        <span className="ml-2 font-normal text-neutral-600">{options.filter(isSelected).length} colours · {selectedSizes.length} sizes</span>
+        <span className="ml-2 font-normal text-neutral-600">{colourCount} colours · {selectedSizes.length} sizes</span>
       </summary>
       <div className="mt-3 grid gap-4">
         <fieldset className="grid gap-2">
@@ -143,27 +147,35 @@ export function VariantFields({ images, variants = [], defaultAllSizes = false }
               </details>}
             </div>;
           })}</div>}
-          <div className="grid gap-3 rounded-md border border-neutral-200 p-3">
-            <div className="flex flex-wrap items-center gap-2">
-              <input className={`${controlClass} sm:max-w-80`} aria-label="New colour" placeholder={autoName || 'Colour name (optional with main colour)'} maxLength={160}
-                value={newColour} onChange={event => setNewColour(event.target.value)}
-                onKeyDown={event => { if (event.key === 'Enter') { event.preventDefault(); addColour(); } }} />
-              <AdminButton onClick={addColour} disabled={!canAdd}>Add colour</AdminButton>
+          {rows.map((row, index) => <fieldset key={row.id} className="grid min-w-0 gap-3 rounded-md border border-neutral-200 p-3" aria-label={`New colour ${index + 1}`}>
+            <div className="flex items-center gap-2">
+              <input className={controlClass} aria-label={`Colour name ${index + 1}`} autoFocus placeholder={row.autoName || 'Colour name (optional with main colour)'} maxLength={160}
+                value={row.name} onChange={event => updateRow(row.id, 'name', event.target.value)}
+                onKeyDown={event => { if (event.key === 'Enter') event.preventDefault(); }} />
+              <AdminButton className="shrink-0" size="icon" aria-label={`Remove new colour ${index + 1}`}
+                onClick={() => setDrafts(current => current.filter(item => item.id !== row.id))}>
+                <Trash2 size={16} aria-hidden="true" />
+              </AdminButton>
             </div>
-            <details>
-              <summary className="cursor-pointer text-sm font-medium">Pick main and waistband colours</summary>
-              <div className="mt-3 grid gap-3 sm:grid-cols-2">
-                <div className={fieldLabelClass}>
-                  <span>Main colour</span>
-                  <SwatchPicker label="New main colour" value={body} onChange={setBody} />
-                </div>
-                <div className={fieldLabelClass}>
-                  <span>Waistband colour</span>
-                  <SwatchPicker label="New waistband colour" value={band} onChange={setBand} />
-                </div>
+            <div className="grid gap-3 sm:grid-cols-2">
+              <div className={fieldLabelClass}>
+                <span>Main colour</span>
+                <SwatchPicker label={`Main colour ${index + 1}`} value={row.body} onChange={value => updateRow(row.id, 'body', value)} />
               </div>
-            </details>
-          </div>
+              <div className={fieldLabelClass}>
+                <span>Waistband colour</span>
+                <SwatchPicker label={`Waistband colour ${index + 1}`} value={row.band} onChange={value => updateRow(row.id, 'band', value)} />
+              </div>
+            </div>
+            {row.colour ? <>
+              <input type="hidden" name="variant-colour" value={row.colour} />
+              {row.body && <input type="hidden" name={`variant-swatch:${row.colour}`} value={row.body} />}
+              {row.band && <input type="hidden" name={`variant-band:${row.colour}`} value={row.band} />}
+            </> : row.band && <input type="hidden" name="unnamed-variant-colour" value="1" />}
+          </fieldset>)}
+          <AdminButton className="justify-self-start" size="icon" aria-label="Add another colour" title="Add another colour" onClick={addRow}>
+            <Plus size={18} aria-hidden="true" />
+          </AdminButton>
         </fieldset>
         <fieldset>
           <legend className="mb-2 text-sm font-semibold">Sizes</legend>
