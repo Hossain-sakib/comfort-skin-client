@@ -416,7 +416,7 @@ function ResourcePage({ resource, role }: { resource: Resource; role: Role }) {
 
   const largeEditor = Boolean(editor && (inProductSection || editor.fields.length > 8
     || editor.fields.some(field => field.kind === 'array' || field.kind === 'image')));
-  const editForm = editor && <Editor key={editor.path + ':' + editor.title} title={editor.title} fields={editor.fields} initial={editor.initial} productMode={inProductSection} canSetUpVariants={canManageCatalog && !editor.method} fullPage={largeEditor} twoColumns={resource === resources.users} onClose={closeEditor} onSave={async (data, key) => {
+  const editForm = editor && <Editor key={editor.path + ':' + editor.title} title={editor.title} fields={editor.fields} initial={editor.initial} productMode={inProductSection} canSetUpVariants={canManageCatalog} fullPage={largeEditor} twoColumns={resource === resources.users} onClose={closeEditor} onSave={async (data, key) => {
       const saved = await saveTo(editor.path, editor.method ?? 'POST', data, key);
       closeEditor();
       if (inProductSection && !editor.method) setSavedProductId(rowId(asRow(saved)));

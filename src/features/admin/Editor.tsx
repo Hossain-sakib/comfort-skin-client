@@ -1,11 +1,11 @@
 import { useEffect, useId, useLayoutEffect, useRef, useState, type FormEvent } from 'react';
 import { api } from '../../lib/api';
-import type { Field } from './config';
+import { resources, type Field } from './config';
 import { FieldInput } from './fields';
-import { galleryColour, type GalleryVariant } from './galleryColours';
+import { galleryColour } from './galleryColours';
 import { AssetUpload } from './media';
 import { asRows, dataRows, encode, init, rowId, string, type Row } from './model';
-import { readVariantSetup, VariantFields } from './VariantGenerator';
+import { ExistingVariants, readVariantSetup, VariantFields } from './VariantGenerator';
 import { AdminButton, AdminNotice, AdminPanelHeading, formGridClass } from './ui';
 
 export function Editor({ title, fields, initial, onSave, onClose, description, productMode = false, fullPage = false, twoColumns = false, canSetUpVariants = false }: {
@@ -30,22 +30,26 @@ export function Editor({ title, fields, initial, onSave, onClose, description, p
     return () => { if (dialog?.open) dialog.close(); };
   }, []);
 
-  const [setUpVariants, setSetUpVariants] = useState(canSetUpVariants);
+  const [setUpVariants, setSetUpVariants] = useState(canSetUpVariants && !initial);
   const [uploading, setUploading] = useState(false);
   const [values, setValues] = useState<Row>(() => init(fields, initial));
-  const [galleryVariants, setGalleryVariants] = useState<GalleryVariant[]>([]);
   const productId = productMode && initial ? rowId(initial) : '';
+  const [variants, setVariants] = useState<Row[]>();
+  const [variantVersion, setVariantVersion] = useState(0);
+  const [editingVariant, setEditingVariant] = useState<Row>();
+  const [variantError, setVariantError] = useState('');
   useEffect(() => {
     if (!productId) return;
     const abort = new AbortController();
-    void api<unknown>('/admin/variants', { signal: abort.signal }).then(response => {
-      if (abort.signal.aborted) return;
-      setGalleryVariants(dataRows(response)
-        .filter(variant => string(variant.productId) === productId && typeof variant.color === 'string')
-        .map(variant => ({ colour: string(variant.color), sku: string(variant.sku) })));
-    }).catch(() => { /* Manual colour matching remains available. */ });
+    void api<unknown>(`/admin/variants?productId=${encodeURIComponent(productId)}`, { signal: abort.signal }).then(response => {
+      if (!abort.signal.aborted) setVariants(dataRows(response));
+    }).catch(error => {
+      if (!abort.signal.aborted) setVariantError(error.message);
+    });
     return () => abort.abort();
-  }, [productId]);
+  }, [productId, variantVersion]);
+  const singleVariants = variants?.filter(variant => Number(variant.packSize) === 1);
+  const galleryVariants = (singleVariants ?? []).map(variant => ({ colour: string(variant.color), sku: string(variant.sku) }));
 
   const [pending, setPending] = useState(false);
   const [failure, setFailure] = useState('');
@@ -136,13 +140,15 @@ export function Editor({ title, fields, initial, onSave, onClose, description, p
             <fieldset className="mt-3 min-w-0" disabled={uploading}>{render(gallery)}</fieldset>
           </details>
         </section>}
-        {canSetUpVariants && <section className="grid gap-3 rounded-md border border-neutral-200 p-4" aria-label="Product variants">
-          <h3 className="text-base font-bold">Price and stock</h3>
-          <label className="flex items-center gap-2 font-semibold">
+        {(canSetUpVariants || productId) && <section className="grid gap-3 rounded-md border border-neutral-200 p-4" aria-label="Product variants">
+          <h3 className="text-base font-bold">Variants</h3>
+          {productId && <ExistingVariants productId={productId} variants={singleVariants} error={variantError} onEdit={canSetUpVariants ? setEditingVariant : undefined} />}
+          {canSetUpVariants && <label className="flex items-center gap-2 font-semibold">
             <input type="checkbox" className="size-4 accent-neutral-950" checked={setUpVariants}
-              onChange={event => setSetUpVariants(event.target.checked)} /> Create variants when I save
-          </label>
-          {setUpVariants && <VariantFields images={values.images} defaultAllSizes />}
+              disabled={Boolean(productId && !variants)}
+              onChange={event => setSetUpVariants(event.target.checked)} /> {productId ? 'Add variants when I save' : 'Create variants when I save'}
+          </label>}
+          {setUpVariants && <VariantFields images={values.images} variants={singleVariants} defaultAllSizes />}
         </section>}
         <details className="rounded-md border border-neutral-200 p-4">
           <summary className="cursor-pointer font-semibold">More product settings</summary>
@@ -155,10 +161,23 @@ export function Editor({ title, fields, initial, onSave, onClose, description, p
     </form>
   </>;
 
-  if (fullPage) return <section ref={workspace} tabIndex={-1} aria-labelledby={heading}
-    className="scroll-mt-23 rounded-lg border border-neutral-200 bg-white p-4 outline-none sm:p-6 print:hidden">
-    {contents}
-  </section>;
+  if (fullPage) return <>
+    <section ref={workspace} tabIndex={-1} aria-labelledby={heading}
+      className="scroll-mt-23 rounded-lg border border-neutral-200 bg-white p-4 outline-none sm:p-6 print:hidden">
+      {contents}
+    </section>
+    {editingVariant && <Editor title={`Edit ${string(editingVariant.sku)}`} initial={editingVariant}
+      fields={resources.variants.fields ?? []} onClose={() => setEditingVariant(undefined)}
+      onSave={async (data, key) => {
+        const result = await api<Row>(`/admin/variants/${encodeURIComponent(rowId(editingVariant))}`, {
+          method: 'PATCH', body: JSON.stringify(data), headers: { 'Idempotency-Key': key },
+        });
+        setVariants(previous => previous?.map(variant => rowId(variant) === rowId(result) ? result : variant));
+        setEditingVariant(undefined);
+        setVariantError('');
+        setVariantVersion(version => version + 1);
+      }} />}
+  </>;
 
   return <dialog ref={popup} aria-labelledby={heading}
     className="m-auto max-h-[90dvh] w-[min(94vw,56rem)] overflow-auto rounded-lg border border-neutral-200 bg-white p-4 shadow-xl backdrop:bg-black/50 sm:p-6 print:hidden"

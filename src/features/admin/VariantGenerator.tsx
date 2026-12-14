@@ -1,11 +1,12 @@
 import { useState, type FormEvent } from 'react';
-import { api } from '../../lib/api';
+import { Link } from 'react-router-dom';
+import { api, money } from '../../lib/api';
 import { pickedColourName } from './galleryColours';
 import { SwatchPicker } from './SwatchPicker';
 import { SelectControl } from '../../components/SelectControl';
 import { errorMessage, jsonBody, useResource } from '../storefront/model';
 import { asRows, dataRows, rowId, string, type Row } from './model';
-import { AdminButton, AdminNotice, AdminPanel, controlClass, fieldLabelClass } from './ui';
+import { AdminButton, AdminNotice, AdminPanel, adminActionClass, controlClass, fieldLabelClass } from './ui';
 
 const sizes = ['S', 'M', 'L', 'XL', 'XXL'];
 const checkInput = 'size-4 shrink-0 accent-neutral-950';
@@ -180,6 +181,41 @@ export function VariantFields({ images, variants = [], defaultAllSizes = false }
       </label>
     </details>
     <p className="text-sm text-neutral-600">{count} {count === 1 ? 'variant' : 'variants'} from the selected colours and sizes. SKUs are generated automatically.</p>
+  </div>;
+}
+
+export function ExistingVariants({ productId, variants, error, onEdit }: { productId: string; variants?: Row[]; error: string; onEdit?: (variant: Row) => void }) {
+  const byColour = new Map<string, Row[]>();
+  for (const variant of variants ?? []) {
+    const colour = string(variant.color);
+    const matches = byColour.get(colour);
+    if (matches) matches.push(variant);
+    else byColour.set(colour, [variant]);
+  }
+  return <div className="grid gap-2">
+    <div className="flex flex-wrap items-center justify-between gap-2">
+      {error ? <p className="text-sm text-neutral-700" role="alert">Could not load variants. {error}</p>
+        : <p className="text-sm text-neutral-700">{!variants ? 'Loading variants…' : variants.length
+          ? `${variants.length} ${variants.length === 1 ? 'variant' : 'variants'} across ${byColour.size} ${byColour.size === 1 ? 'colour' : 'colours'}`
+          : 'This product has no variants yet.'}</p>}
+      <Link className={adminActionClass('secondary', 'small')} to={`/admin/variants?product=${encodeURIComponent(productId)}`}>Manage variants</Link>
+    </div>
+    {byColour.size > 0 && <ul className="divide-y divide-neutral-200 rounded-md border border-neutral-200">
+      {[...byColour].sort(([a], [b]) => a.localeCompare(b)).map(([colour, rows]) => <li key={colour}>
+        <details className="px-3 py-2">
+          <summary className="cursor-pointer text-sm font-semibold wrap-anywhere">
+            {colour} <span className="ml-1 font-normal text-neutral-600">{[...new Set(rows.map(row => string(row.size)))].join(', ')}</span>
+          </summary>
+          <ul className="mt-2 grid gap-1.5 text-sm">
+            {rows.map(row => <li className="flex flex-wrap items-center gap-x-3 gap-y-1 wrap-anywhere" key={rowId(row)}>
+              <strong>{string(row.size)}</strong><span>{string(row.sku)}</span><span>{money(Number(row.price))}</span>
+              {!row.active && <span className="text-neutral-600">Inactive</span>}
+              {onEdit && <AdminButton size="small" aria-label={`Edit ${string(row.sku)}`} onClick={() => onEdit(row)}>Edit</AdminButton>}
+            </li>)}
+          </ul>
+        </details>
+      </li>)}
+    </ul>}
   </div>;
 }
 
