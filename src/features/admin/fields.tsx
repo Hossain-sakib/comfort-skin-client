@@ -289,7 +289,7 @@ export function Editor({ title, fields, initial, onSave, onClose, description, p
             <input type="checkbox" className="size-4 accent-neutral-950" checked={setUpVariants}
               onChange={event => setSetUpVariants(event.target.checked)} /> Create variants when I save
           </label>
-          {setUpVariants && <VariantFields images={values.images} />}
+          {setUpVariants && <VariantFields images={values.images} defaultAllSizes />}
         </section>}
         <details className="rounded-md border border-neutral-200 p-4">
           <summary className="cursor-pointer font-semibold">More product settings</summary>
