@@ -5,6 +5,7 @@ import { useEffect, useRef, useState, type FormEvent, type ReactNode } from 'rea
 import { Link, Route, Routes, useNavigate, useSearchParams } from 'react-router-dom';
 import { api, money, type User } from '../../lib/api';
 import { BannerCarousel } from '../storefront/BannerCarousel';
+import { BannerFrame, secondaryBannerButton } from '../storefront/CampaignBanner';
 import { Failure, Page } from '../../components/Page';
 import type { VerificationSettings } from '../identity/contact';
 import { AddressFields, readAddress } from '../checkout/AddressFields';
@@ -75,19 +76,16 @@ function WholesaleLanding({ banners }: { banners: Banner[] }) {
   ];
   return <>
     <section className={`${contentWidth} grid min-w-0 gap-5 bg-white py-6 md:py-10`}>
-      <div className="grid overflow-hidden rounded-md border border-neutral-900 bg-neutral-950 text-white md:grid-cols-2">
-        <div className="grid content-center gap-5 p-[clamp(1.25rem,4.5vw,4.5rem)]">
-          <h1 className="max-w-[15ch] text-balance font-display text-[clamp(1.8rem,4.1vw,3.65rem)] leading-[1.08] font-bold tracking-[-.06em]">Wholesale for your business</h1>
-          <p className="max-w-[40ch] text-neutral-300">Tell us the brands, sizes, and quantities you need. We’ll confirm availability and pricing with you.</p>
-          <div className="flex flex-wrap gap-3">
-            <button className={buttonWhite} type="button" onClick={() => dialog.current?.showModal()}>Buy wholesale</button>
-            <Link className="inline-flex min-h-12 items-center rounded-md border border-neutral-500 px-4 py-2 text-center text-sm font-semibold text-white no-underline hover:bg-neutral-800" to="/wholesale/portal">Wholesale sign in</Link>
-          </div>
-        </div>
-        <div className="relative aspect-[1.65] min-h-52 bg-neutral-900 md:aspect-auto md:min-h-[clamp(24rem,28vw,38rem)]">
-          <img src="/catalog/campaign-model-tommy-red.webp" alt="Model wearing navy Tommy Hilfiger trunks with a red waistband" className="absolute inset-0 size-full object-cover object-[center_72%] motion-safe:transition-opacity motion-safe:duration-500 motion-safe:starting:opacity-0" />
-        </div>
-      </div>
+      <BannerFrame featured fullImage artwork={
+        <img src="/catalog/campaign-model-tommy-red.webp" alt="Model wearing navy Tommy Hilfiger trunks with a red waistband"
+          className="absolute inset-0 size-full object-contain" />
+      } actions={<>
+        <button className={buttonWhite} type="button" onClick={() => dialog.current?.showModal()}>Buy wholesale</button>
+        <Link className={secondaryBannerButton} to="/wholesale/portal">Wholesale sign in</Link>
+      </>}>
+        <h1 className="mt-auto max-w-[15ch] text-balance font-display text-[clamp(1.8rem,4.1vw,3.65rem)] leading-[1.08] font-bold tracking-[-.06em]">Wholesale for your business</h1>
+        <p className="mb-auto max-w-[40ch] text-neutral-300">Tell us the brands, sizes, and quantities you need. We’ll confirm availability and pricing with you.</p>
+      </BannerFrame>
     </section>
     <dialog ref={dialog} onClose={() => { if (search.has('contact')) setSearch({}, { replace: true }); }} aria-labelledby="wholesale-contact-title" className="m-auto w-[min(94vw,28rem)] rounded-lg border border-neutral-200 bg-white p-5 shadow-xl backdrop:bg-black/60">
       <div className="flex items-start justify-between gap-3">
@@ -108,23 +106,26 @@ function WholesaleLanding({ banners }: { banners: Banner[] }) {
         <h2 className="font-bold">{title}</h2><p className="mt-2 text-sm text-neutral-700">{detail}</p>
       </div>)}
     </section>
-    <section className={`${contentWidth} grid gap-5 border-t border-neutral-200 bg-neutral-50 py-8 md:grid-cols-2 md:items-start md:gap-10 md:py-12`} aria-labelledby="wholesale-details">
-      <div>
-        <h2 id="wholesale-details" className="text-2xl font-bold tracking-tight md:text-3xl">Plan your wholesale order</h2>
-        <p className="mt-3 max-w-[42ch] text-sm leading-relaxed text-neutral-700">For retailers and resellers. Start with the brands you want to carry and the size range you expect to sell.</p>
-        <button className={`${buttonPrimary} mt-4`} type="button" onClick={() => dialog.current?.showModal()}>Request a quote</button>
-        <img src="/catalog/comfort-skin-trade-studio.webp" alt="" loading="lazy"
-          className="mt-5 aspect-[2] w-full rounded-md bg-neutral-100 object-cover sm:mt-6" />
+    <section className={`${contentWidth} grid gap-5 border-t border-neutral-200 bg-neutral-50 py-8 md:grid-cols-2 md:gap-10 md:py-12`} aria-labelledby="wholesale-details">
+      <div className="relative order-2 aspect-[2] overflow-hidden rounded-md bg-neutral-100 md:order-1 md:aspect-auto">
+        <img src="/catalog/comfort-skin-trade-studio.webp" alt="" loading="lazy" className="absolute inset-0 size-full object-cover" />
       </div>
-      <div className="divide-y divide-neutral-200 rounded-lg border border-neutral-200 bg-white">
-        {[
-          ['What should I include in my enquiry?', 'List the brand or style, the sizes, how many pairs or boxes you need, and your delivery district. If you’re restocking, include your previous order reference.'],
-          ['How are trade prices and minimum quantities set?', 'Our team confirms trade pricing, any minimum quantities, and available colour and size combinations for your request before you commit.'],
-          ['When will I know the delivery cost and payment details?', 'We confirm delivery options, charges, and payment terms with your quote. You can review those details before approving the order.'],
-        ].map(([question, answer]) => <details key={question} className="px-4 py-3 sm:px-5">
-          <summary className="cursor-pointer text-sm font-semibold">{question}</summary>
-          <p className="mt-2 text-sm leading-relaxed text-neutral-700">{answer}</p>
-        </details>)}
+      <div className="order-1 flex min-w-0 flex-col gap-5 self-center md:order-2">
+        <div>
+          <h2 id="wholesale-details" className="text-2xl font-bold tracking-tight md:text-3xl">Plan your wholesale order</h2>
+          <p className="mt-3 max-w-[46ch] text-sm leading-relaxed text-neutral-700">For retailers and resellers. Start with the brands you want to carry and the size range you expect to sell.</p>
+          <button className={`${buttonPrimary} mt-4`} type="button" onClick={() => dialog.current?.showModal()}>Request a quote</button>
+        </div>
+        <div className="divide-y divide-neutral-200 rounded-md border border-neutral-200 bg-white">
+          {[
+            ['What should I include in my enquiry?', 'List the brand or style, the sizes, how many pairs or boxes you need, and your delivery district. If you’re restocking, include your previous order reference.'],
+            ['How are trade prices and minimum quantities set?', 'Our team confirms trade pricing, any minimum quantities, and available colour and size combinations for your request before you commit.'],
+            ['When will I know the delivery cost and payment details?', 'We confirm delivery options, charges, and payment terms with your quote. You can review those details before approving the order.'],
+          ].map(([question, answer]) => <details key={question} className="px-4 py-3 sm:px-5">
+            <summary className="cursor-pointer text-sm font-semibold">{question}</summary>
+            <p className="mt-2 text-sm leading-relaxed text-neutral-700">{answer}</p>
+          </details>)}
+        </div>
       </div>
     </section>
     {banners.length > 0 && <div className={`${contentWidth} pb-8`}><BannerCarousel slides={banners} label="Wholesale campaigns" /></div>}

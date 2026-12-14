@@ -3,8 +3,6 @@ import { useId, useRef, useState, type ReactNode } from 'react';
 import { CampaignBanner } from './CampaignBanner';
 import type { Banner } from './model';
 
-const control = 'grid min-h-10 w-8 shrink-0 place-items-center rounded-sm text-[#1f1f1f] hover:bg-[#e4e4e4] focus-visible:outline-offset-[-3px] motion-safe:transition-colors';
-
 export function BannerCarousel({ slides, label, featured = false, renderSlide }: {
   slides: Banner[]; label: string; featured?: boolean; renderSlide?: (slide: Banner) => ReactNode;
 }) {
@@ -41,12 +39,12 @@ export function BannerCarousel({ slides, label, featured = false, renderSlide }:
         {renderSlide ? renderSlide(slide) : <CampaignBanner banner={slide} />}
       </div>
     </div>
-    {count > 1 && <div role="group" aria-label="Banner navigation" className={`flex max-w-full items-center overflow-x-auto ${featured ? 'mx-auto mt-3 w-fit gap-1 rounded-md border border-neutral-200 bg-neutral-50 px-1 shadow-sm' : 'absolute right-3 bottom-3 z-10 rounded-md border border-black/10 bg-white/95 shadow-sm'}`}>
-      {featured && <button className="grid size-11 shrink-0 place-items-center rounded-md hover:bg-neutral-200" type="button" aria-label="Previous banner" aria-controls={id} onClick={() => move(-1)}><ChevronLeft size={18} aria-hidden="true" /></button>}
-      {slides.map((item, itemIndex) => <button key={item.id} className={featured ? 'grid size-9 shrink-0 place-items-center rounded-md hover:bg-neutral-200' : control} type="button" aria-label={`Show ${item.headline}`} aria-current={index === itemIndex ? 'true' : undefined} aria-controls={id} onClick={() => setPosition(itemIndex)}>
-        <span className={`h-2 rounded-full border border-[#2b2b2b] motion-safe:transition-[width,background-color] ${featured && index === itemIndex ? 'w-5' : 'w-2'} ${index === itemIndex ? 'bg-[#2b2b2b]' : 'bg-transparent'}`} aria-hidden="true" />
+    {count > 1 && <div role="group" aria-label="Banner navigation" className="mx-auto mt-3 flex w-fit max-w-full items-center gap-1 overflow-x-auto rounded-md border border-neutral-200 bg-neutral-50 px-1 shadow-sm">
+      <button className="grid size-11 shrink-0 place-items-center rounded-md hover:bg-neutral-200" type="button" aria-label="Previous banner" aria-controls={id} onClick={() => move(-1)}><ChevronLeft size={18} aria-hidden="true" /></button>
+      {slides.map((item, itemIndex) => <button key={item.id} className="grid size-9 shrink-0 place-items-center rounded-md hover:bg-neutral-200" type="button" aria-label={`Show ${item.headline}`} aria-current={index === itemIndex ? 'true' : undefined} aria-controls={id} onClick={() => setPosition(itemIndex)}>
+        <span className={`h-2 rounded-full border border-[#2b2b2b] motion-safe:transition-[width,background-color] ${index === itemIndex ? 'w-5' : 'w-2'} ${index === itemIndex ? 'bg-[#2b2b2b]' : 'bg-transparent'}`} aria-hidden="true" />
       </button>)}
-      {featured && <button className="grid size-11 shrink-0 place-items-center rounded-md hover:bg-neutral-200" type="button" aria-label="Next banner" aria-controls={id} onClick={() => move(1)}><ChevronRight size={18} aria-hidden="true" /></button>}
+      <button className="grid size-11 shrink-0 place-items-center rounded-md hover:bg-neutral-200" type="button" aria-label="Next banner" aria-controls={id} onClick={() => move(1)}><ChevronRight size={18} aria-hidden="true" /></button>
     </div>}
   </section>;
 }
@@ -61,13 +59,13 @@ export const packBanner: Banner = {
 export const fitBanner: Banner = {
   id: 'find-your-size', placement: 'collection', headline: 'Find your size',
   body: 'Measure where the waistband sits and check each style’s size guide.', cta: 'Open the size guide',
-  destination: '/size-guide', desktopImage: '/catalog/comfort-skin-textile-editorial.webp', mobileImage: '/catalog/comfort-skin-textile-editorial-mobile.webp',
+  destination: '/size-guide', desktopImage: '/catalog/comfort-skin-waist-guide.webp', alt: 'A measuring tape held level around the waist',
 };
 
 export const wholesaleBanner: Banner = {
   id: 'bulk-trunks', placement: 'wholesale', headline: 'Buy for your business',
   body: 'Apply for trade pricing and request quotes for orders by size and SKU.', cta: 'Apply for a trade account',
-  destination: '/wholesale/portal', desktopImage: '/catalog/comfort-skin-studio-ribbon.webp', mobileImage: '/catalog/comfort-skin-studio-ribbon-mobile.webp',
+  destination: '/wholesale/portal', desktopImage: '/catalog/comfort-skin-trade-studio.webp', alt: 'Retail packaging arranged in a studio',
 };
 
 export const shopBanners = [packBanner, fitBanner, wholesaleBanner];

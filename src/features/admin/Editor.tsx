@@ -132,11 +132,12 @@ export function Editor({ title, fields, initial, onSave, onClose, description, p
             </li>)}
           </ul>}
           <details className="rounded-md border border-neutral-200 p-3">
-            <summary className="cursor-pointer text-sm font-semibold">Manage photos and colours</summary>
+            <summary className="cursor-pointer text-sm font-semibold">Manage photos</summary>
             <fieldset className="mt-3 min-w-0" disabled={uploading}>{render(gallery)}</fieldset>
           </details>
         </section>}
         {canSetUpVariants && <section className="grid gap-3 rounded-md border border-neutral-200 p-4" aria-label="Product variants">
+          <h3 className="text-base font-bold">Price and stock</h3>
           <label className="flex items-center gap-2 font-semibold">
             <input type="checkbox" className="size-4 accent-neutral-950" checked={setUpVariants}
               onChange={event => setSetUpVariants(event.target.checked)} /> Create variants when I save

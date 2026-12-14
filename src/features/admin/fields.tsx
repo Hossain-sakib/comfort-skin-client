@@ -51,28 +51,14 @@ export function FieldInput({ item, value, onValue, variants, onImage }: {
         const render = (child: Field) => <FieldInput key={child.key} item={child} value={row[child.key]}
           variants={variants} onImage={item.key === 'images' && child.key === 'src' ? setPhoto : undefined}
           onValue={next => onValue(rows.map((current, i) => i === index ? { ...current, [child.key]: next } : current))} />;
-        const matching = fields.filter(child => child.key === 'color' || child.key === 'colors');
         return <div className={`mb-3 ${formGridClass}`} key={index}>
-        {fields.filter(child => item.key !== 'images' || !matching.includes(child)).map(render)}
-        {item.key === 'images' && <details className="col-span-full row-span-2 rounded-md border border-neutral-200 p-3">
-          <summary className="cursor-pointer text-sm font-semibold">Match photo to colours{string(row.color) && <span className="ml-2 font-normal text-neutral-600">{string(row.color)}</span>}</summary>
-          <div className={`mt-3 ${formGridClass}`}>{matching.map(render)}</div>
-        </details>}
+        {fields.filter(child => item.key !== 'images' || (child.key !== 'color' && child.key !== 'colors')).map(render)}
         <AdminButton className="row-span-2" size="icon" aria-label={`Remove entry ${index + 1}`} onClick={() => onValue(rows.filter((_, i) => i !== index))}><Trash2 size={17} aria-hidden="true" /></AdminButton>
       </div>})}
       <AdminButton onClick={() => onValue([...rows, init(fields)])}><Plus size={15} aria-hidden="true" /> {item.key === 'images' ? 'Add gallery photo' : 'Add entry'}</AdminButton>
     </fieldset>;
   }
   const allowedValues = (Array.isArray(value) ? value : []).map(String);
-  if (item.kind === 'textList') return <fieldset className="col-span-full row-span-2 grid min-w-0 gap-2">
-    <legend className="mb-2 text-sm font-semibold">{item.label}</legend>
-    {allowedValues.map((entry, index) => <div className="flex items-center gap-2" key={index}>
-      <input className={controlClass} aria-label={`${item.label} ${index + 1}`} value={entry} maxLength={160}
-        onChange={(event) => onValue(allowedValues.map((current, i) => i === index ? event.target.value : current))} />
-      <AdminButton size="icon" aria-label={`Remove colour ${index + 1}`} onClick={() => onValue(allowedValues.filter((_, i) => i !== index))}><Trash2 size={16} /></AdminButton>
-    </div>)}
-    <AdminButton className="justify-self-start" onClick={() => onValue([...allowedValues, ''])}><Plus size={15} aria-hidden="true" /> Add colour</AdminButton>
-  </fieldset>;
   if (item.kind === 'many') return <div className={`min-w-0 ${alignedField}`}>
     <span id={id}>{item.label}</span>
     <div><details className="group relative rounded-md border border-[#afafaf] bg-white" onBlur={event => {
@@ -114,11 +100,6 @@ export function FieldInput({ item, value, onValue, variants, onImage }: {
     <div className="min-w-0">{item.kind === 'area' ? <textarea className={controlClass} {...basic} onChange={onChange} rows={3} />
       : item.kind === 'select' ? <SelectControl className={controlClass} {...basic} onChange={onChange}><option value="">Select an option</option>{item.options?.map(option => <option value={option} key={option}>{titleCase(option)}</option>)}</SelectControl>
       : item.kind === 'lookup' ? <SelectControl className={controlClass} {...basic} onChange={onChange}><option value="">Select an option</option>{options.map(option => <option value={rowId(option)} key={rowId(option)}>{labelFor(option)}</option>)}</SelectControl>
-      : item.key === 'color' && variants?.length ? <SelectControl className={controlClass} {...basic} onChange={onChange}>
-        <option value="">Choose a variant colour</option>
-        {[...new Set([...variants.map(variant => variant.colour), basic.value].filter(Boolean))].sort().map(colour =>
-          <option value={colour} key={colour}>{colour}</option>)}
-      </SelectControl>
       : item.kind === 'image' ? <div className="grid gap-2">
         {basic.value && <img className="max-h-40 w-full rounded-md bg-[#efefef] object-contain" src={basic.value} alt="" loading="lazy" />}
         <MediaPicker id={id} options={options} value={basic.value} onValue={onImage ?? onValue} />

@@ -4,11 +4,11 @@ import { Failure } from '../../components/Page';
 import { inCollection } from '../catalog/collections';
 import { ProductGrid } from '../catalog/ProductGrid';
 import { BannerCarousel } from './BannerCarousel';
-import { BannerImage, bannerArtwork } from './CampaignBanner';
+import { BannerActions, BannerFrame, BannerImage, bannerArtwork } from './CampaignBanner';
 import { Preloader } from '../../components/Preloader';
 import { Reveal } from './Reveal';
-import { bannerLink, useResource, type Banner, type Collection, type Product } from './model';
-import { contentWidth, underlinedLink } from './styles';
+import { useResource, type Banner, type Collection, type Product } from './model';
+import { buttonOutline, buttonPrimary, contentWidth, underlinedLink } from './styles';
 
 const title = 'font-display text-[clamp(1.45rem,3vw,2.75rem)] leading-[1.12] font-[720] tracking-[-.045em] text-balance';
 const section = `${contentWidth} scroll-mt-20 py-[clamp(2.25rem,5.5vw,5rem)]`;
@@ -16,30 +16,18 @@ const actionLink = 'group inline-flex min-h-12 w-fit items-center justify-center
 const lightLink = `${actionLink} border-transparent bg-[#fafafa] text-[#171717] hover:bg-white`;
 const arrow = 'shrink-0 motion-safe:transition-transform motion-safe:group-hover:translate-x-0.5';
 function HomeHero({ banner }: { banner: Banner }) {
-  const cta = banner.cta || banner.ctaLabel || banner.ctaText;
   const artwork = bannerArtwork(banner) ? banner : exportBanner;
-  return <section className="relative isolate grid overflow-hidden rounded-lg border border-neutral-800 bg-neutral-950 text-white md:h-[540px] lg:h-[620px]">
-    <div className={`relative aspect-[1.5] overflow-hidden bg-white md:absolute md:inset-y-0 md:right-0 md:left-1/2 md:-z-10 md:aspect-auto [&_img]:object-cover [&_img]:object-[center_72%]`}>
-      <BannerImage banner={artwork} hero />
-    </div>
-    <div className="flex h-72 min-h-0 min-w-0 flex-col gap-3 overflow-y-auto px-5 py-5 sm:px-8 md:h-full md:max-w-1/2 md:gap-5 md:px-[clamp(2rem,5vw,5.5rem)] md:py-10">
-      <h1 className="mt-auto shrink-0 max-w-[16ch] font-display text-[clamp(1.75rem,4vw,3.75rem)] leading-[1.04] font-[750] tracking-[-.052em] text-balance wrap-anywhere">{banner.headline}</h1>
-      {banner.body && <p className="max-w-[40ch] text-sm leading-relaxed text-neutral-300 sm:text-base">{banner.body}</p>}
-      <div className="mb-auto flex shrink-0 flex-wrap items-center gap-x-4 gap-y-1">
-        <Link className="group inline-flex min-h-12 w-fit items-center gap-3 rounded-md bg-white py-1 pr-1 pl-4 text-sm font-bold text-neutral-950 no-underline hover:bg-neutral-200 motion-safe:transition-colors" to={bannerLink(banner.destination, '/shop')}>
-          {cta || 'Shop trunks'}<span className="grid size-9 shrink-0 place-items-center rounded-sm bg-neutral-950 text-white motion-safe:transition-transform motion-safe:group-hover:rotate-12"><ArrowUpRight size={17} aria-hidden="true" /></span>
-        </Link>
-        {banner.destination !== '/shop' && <Link className={`${actionLink} border-neutral-500 bg-neutral-800 text-white hover:bg-neutral-700`} to="/shop">Shop retail</Link>}
-      </div>
-    </div>
-  </section>;
+  return <BannerFrame featured fullImage={bannerArtwork(artwork)?.desktop.startsWith('/catalog/campaign-model-')} artwork={<BannerImage banner={artwork} hero />} actions={<BannerActions banner={banner} />}>
+    <h2 className="mt-auto max-w-[16ch] font-display text-[clamp(1.75rem,4vw,3.75rem)] leading-[1.04] font-[750] tracking-[-.052em] text-balance wrap-anywhere">{banner.headline}</h2>
+    {banner.body && <p className="mb-auto max-w-[40ch] text-sm leading-relaxed text-neutral-300 sm:text-base">{banner.body}</p>}
+  </BannerFrame>;
 }
 
 const exportBanner: Banner = {
   id: 'export-quality', placement: 'hero', headline: 'Men’s trunks for wholesale',
   body: 'Trade quotes for Jockey, Tommy Hilfiger and Calvin Klein trunks.',
   cta: 'Request a quote', destination: '/wholesale?contact=1',
-  desktopImage: '/catalog/campaign-model-jockey-navy.webp',
+  desktopImage: '/catalog/campaign-model-jockey-full.webp',
   alt: 'Model wearing navy Jockey trunks with a tonal waistband',
 };
 
@@ -109,24 +97,37 @@ function FeaturedProducts({ products }: { products: Product[] }) {
 
 function PackOptions() {
   const options = [
-    { pairs: 1, title: 'Single pairs', copy: 'Choose one pair in your preferred colour and size.', image: 'comfort-skin-home-studio.webp' },
-    { pairs: 3, title: 'Boxes of three', copy: 'Choose the three colours you want in your box.', image: 'comfort-skin-fabric-campaign.webp' },
+    {
+      pairs: 1, title: 'Single pairs', copy: 'Choose one pair in your preferred colour and size.',
+      image: 'jockey-trunks-near-black-gray-logo-studio.webp', alt: 'Single pair of black Jockey trunks',
+      secondary: { to: '/size-guide', label: 'Size guide' },
+    },
+    {
+      pairs: 3, title: 'Boxes of three', copy: 'Choose the three colours you want in your box.',
+      image: 'calvin-prints.webp', alt: 'Three Calvin Klein trunks displayed with their retail box',
+      secondary: { to: '/wholesale', label: 'Buy wholesale' },
+    },
   ] as const;
   return <section className={section} aria-labelledby="pack-options-heading">
     <Reveal>
       <h2 id="pack-options-heading" className={`${title} mb-7 lg:mb-10`}>Choose your pack</h2>
       <div className="grid gap-3 sm:grid-cols-2 lg:gap-4">
-        {options.map((option) => <Link to={`/shop?pack=${option.pairs}`} key={option.pairs}
-          className="group grid min-w-0 grid-rows-[auto_1fr] overflow-hidden rounded-md border border-neutral-200 bg-neutral-50 no-underline hover:border-neutral-950 motion-safe:transition-colors">
-          <div className="aspect-[2.3] overflow-hidden bg-neutral-200">
-            <img className="size-full object-cover motion-safe:transition-transform motion-safe:duration-500 motion-safe:group-hover:scale-105" src={`/catalog/${option.image}`} alt="" loading="lazy" />
+        {options.map(option => <article key={option.pairs}
+          className="grid min-w-0 grid-rows-[auto_1fr] overflow-hidden rounded-md border border-neutral-200 bg-neutral-50">
+          <div className="aspect-[1.8] overflow-hidden border-b border-neutral-200 bg-white">
+            <img className="size-full object-contain" src={`/catalog/${option.image}`} alt={option.alt} loading="lazy" />
           </div>
-          <div className="grid min-h-40 content-start gap-2 p-5 sm:p-6">
-            <h3 className="font-display text-[clamp(1.25rem,2.8vw,2.25rem)] leading-tight font-[750] tracking-[-.05em]">{option.title}</h3>
-            <p className="text-sm leading-relaxed text-neutral-700 sm:text-base">{option.copy}</p>
-            <span className="inline-flex items-center gap-2 pt-2 text-sm font-semibold">Browse styles <ArrowRight className={arrow} size={17} aria-hidden="true" /></span>
+          <div className="grid gap-3 p-5 sm:p-6">
+            <div>
+              <h3 className="font-display text-[clamp(1.25rem,2.8vw,2.25rem)] leading-tight font-[750] tracking-[-.05em]">{option.title}</h3>
+              <p className="mt-2 text-sm leading-relaxed text-neutral-700 sm:text-base">{option.copy}</p>
+            </div>
+            <div className="mt-auto grid max-w-[25rem] grid-cols-2 gap-2 [&>*]:px-2">
+              <Link className={buttonPrimary} to={`/shop?pack=${option.pairs}`}>Browse styles</Link>
+              <Link className={buttonOutline} to={option.secondary.to}>{option.secondary.label}</Link>
+            </div>
           </div>
-        </Link>)}
+        </article>)}
       </div>
     </Reveal>
   </section>;
@@ -192,7 +193,7 @@ export function HomePage({ banners }: { banners: Banner[] }) {
   const configured = banners.filter((banner) => ['hero', 'home'].includes(banner.placement));
   const wholesaleLead = configured.find((banner) => banner.destination?.split('?')[0] === '/wholesale');
   const leadImage = bannerArtwork(wholesaleLead)?.desktop;
-  const legacyArtwork = leadImage === '/catalog/jockey-classic-colours.webp' || leadImage === '/catalog/comfort-skin-model-campaign.webp';
+  const legacyArtwork = leadImage === '/catalog/jockey-classic-colours.webp' || leadImage === '/catalog/comfort-skin-model-campaign.webp' || leadImage === '/catalog/campaign-model-jockey-navy.webp';
   const lead = wholesaleLead && {
     ...wholesaleLead,
     ...((legacyArtwork || !bannerArtwork(wholesaleLead)) && {
@@ -203,6 +204,7 @@ export function HomePage({ banners }: { banners: Banner[] }) {
   const extraCampaigns = configured.filter((banner) => banner !== wholesaleLead);
   const slides = [lead ?? exportBanner, ...[...extraCampaigns, retailBanner, boxBanner].slice(0, 2)];
   return <div className="bg-white text-[#171717]">
+    <h1 className="sr-only">Men’s trunks for retail and wholesale in Bangladesh</h1>
     <div className={`${contentWidth} pt-3 sm:pt-5`}>
       <BannerCarousel slides={slides} label="Homepage campaigns" featured renderSlide={banner => <HomeHero banner={banner} />} />
     </div>

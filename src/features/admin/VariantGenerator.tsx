@@ -1,5 +1,6 @@
 import { useState, type FormEvent } from 'react';
 import { api } from '../../lib/api';
+import { pickedColourName } from './galleryColours';
 import { SwatchPicker } from './SwatchPicker';
 import { SelectControl } from '../../components/SelectControl';
 import { errorMessage, jsonBody, useResource } from '../storefront/model';
@@ -57,19 +58,29 @@ export function VariantFields({ images, variants = [], defaultAllSizes = false }
   const stockLocation = location || (activeLocations.length === 1 ? rowId(activeLocations[0]) : '');
   const alignedLabel = `${fieldLabelClass} row-span-2 grid-rows-subgrid`;
 
-  const validHex = (value: string) => /^#[0-9a-f]{6}$/i.test(value);
-  const autoName = validHex(body) && (!band || validHex(band))
-    ? [body.toUpperCase(), band && `with ${band.toUpperCase()} waistband`].filter(Boolean).join(' ')
-    : '';
-  const canAdd = Boolean(newColour.trim() || autoName) && (!body || validHex(body)) && (!band || validHex(band));
+  const bodyName = pickedColourName(body);
+  const bandName = pickedColourName(band);
+  const autoName = bodyName && (bandName ? `${bodyName} with ${bandName} waistband` : bodyName);
+  const canAdd = Boolean(newColour.trim() || autoName);
   const isAutomatic = (colour: string) => photoColours.some(photo => photo.toLowerCase() === colour.toLowerCase()) || custom.includes(colour);
   const isSelected = (colour: string) => isAutomatic(colour) ? !excluded.includes(colour) : selectedExisting.includes(colour);
   const count = options.filter(isSelected).length * selectedSizes.length;
 
   function addColour() {
     if (!canAdd) return;
-    const name = newColour.trim() || autoName;
-    const colour = options.find(option => option.toLowerCase() === name.toLowerCase()) ?? name;
+    const customName = newColour.trim();
+    let colour = customName || autoName;
+    const existingName = (name: string) => options.find(option => option.toLowerCase() === name.toLowerCase());
+    if (!customName) {
+      let suffix = 2;
+      for (let match = existingName(colour); match; match = existingName(colour)) {
+        const saved = swatches.get(match) ?? existingSwatches.get(match);
+        if ((!saved?.body || saved.body.toLowerCase() === body.toLowerCase()) &&
+            (!saved?.band || saved.band.toLowerCase() === band.toLowerCase())) break;
+        colour = `${autoName} ${suffix++}`;
+      }
+    }
+    colour = existingName(colour) ?? colour;
     if (!options.includes(colour)) setCustom(current => [...current, colour]);
     setExcluded(current => current.filter(option => option !== colour));
     setSelectedExisting(current => current.includes(colour) ? current : [...current, colour]);
@@ -83,64 +94,6 @@ export function VariantFields({ images, variants = [], defaultAllSizes = false }
   }
 
   return <div className="grid gap-4">
-    <fieldset className="grid gap-2">
-      <legend className="mb-2 text-sm font-semibold">Colours</legend>
-      {options.length > 0 && <div className="grid gap-2 sm:grid-cols-2">{options.map(colour => {
-        const checked = isSelected(colour);
-        const initial = existingSwatches.get(colour) ?? { body: '', band: '' };
-        const swatch = swatches.get(colour) ?? initial;
-        return <div className="min-w-0 rounded-md border border-neutral-200 p-2" key={colour}>
-          <label className="flex min-h-8 items-center gap-2 text-sm wrap-anywhere">
-            <input className={checkInput} type="checkbox" name="variant-colour" value={colour} checked={checked} onChange={() => {
-              if (isAutomatic(colour)) setExcluded(current => toggle(current, colour));
-              else setSelectedExisting(current => toggle(current, colour));
-            }} />
-            {colour}
-          </label>
-          {checked && <details className="mt-1">
-            <summary className="cursor-pointer text-xs font-medium text-neutral-700">Swatches</summary>
-            <div className="mt-2 grid gap-2">
-              <span className="text-xs font-semibold">Main colour</span>
-              <SwatchPicker label={`Main colour for ${colour}`} value={swatch.body}
-                onChange={value => setSwatches(current => new Map(current).set(colour, { ...swatch, body: value }))} />
-              <span className="text-xs font-semibold">Waistband colour</span>
-              <SwatchPicker label={`Waistband colour for ${colour}`} value={swatch.band}
-                onChange={value => setSwatches(current => new Map(current).set(colour, { ...swatch, band: value }))} />
-              {swatch.body !== initial.body && <input type="hidden" name={`variant-swatch:${colour}`} value={swatch.body} />}
-              {swatch.band !== initial.band && <input type="hidden" name={`variant-band:${colour}`} value={swatch.band} />}
-            </div>
-          </details>}
-        </div>;
-      })}</div>}
-      <div className="grid gap-3 rounded-md border border-neutral-200 p-3">
-        <div className="flex flex-wrap items-center gap-2">
-          <input className={`${controlClass} sm:max-w-80`} aria-label="New colour" placeholder={autoName || 'Colour name (optional with main colour)'} maxLength={160}
-            value={newColour} onChange={event => setNewColour(event.target.value)}
-            onKeyDown={event => { if (event.key === 'Enter') { event.preventDefault(); addColour(); } }} />
-          <AdminButton onClick={addColour} disabled={!canAdd}>Add colour</AdminButton>
-        </div>
-        <details>
-          <summary className="cursor-pointer text-sm font-medium">Pick main and waistband colours</summary>
-          <div className="mt-3 grid gap-3 sm:grid-cols-2">
-            <div className={fieldLabelClass}>
-              <span>Main colour</span>
-              <SwatchPicker label="New main colour" value={body} onChange={setBody} />
-            </div>
-            <div className={fieldLabelClass}>
-              <span>Waistband colour</span>
-              <SwatchPicker label="New waistband colour" value={band} onChange={setBand} />
-            </div>
-          </div>
-        </details>
-      </div>
-    </fieldset>
-    <fieldset>
-      <legend className="mb-2 text-sm font-semibold">Sizes</legend>
-      <div className="flex flex-wrap gap-2">{sizes.map(size => <label className={checkbox} key={size}>
-        <input className={checkInput} type="checkbox" name="variant-size" value={size} checked={selectedSizes.includes(size)} onChange={() => setSelectedSizes(current => toggle(current, size))} />
-        {size}
-      </label>)}</div>
-    </fieldset>
     <div className="grid gap-3 sm:grid-cols-2">
       <label className={alignedLabel}><span>Price per pair (BDT)</span>
         <input className={controlClass} name="variant-price" type="number" min="0" step="0.01" required />
@@ -148,13 +101,78 @@ export function VariantFields({ images, variants = [], defaultAllSizes = false }
       <label className={alignedLabel}><span>Opening stock per variant</span>
         <input className={controlClass} name="variant-stock" type="number" min="0" max="10000" step="1" defaultValue="0" required />
       </label>
-      <label className={alignedLabel}><span>Inventory location</span>
+      {activeLocations.length === 1 ? <input type="hidden" name="variant-location" value={stockLocation} /> : <label className={alignedLabel}><span>Inventory location</span>
         <SelectControl className={controlClass} name="variant-location" value={stockLocation} onChange={event => setLocation(event.target.value)}>
           <option value="">Choose a stock location</option>
           {activeLocations.map(row => <option key={rowId(row)} value={rowId(row)}>{string(row.name)}</option>)}
         </SelectControl>
-      </label>
+      </label>}
     </div>
+    <details className="rounded-md border border-neutral-200 p-3" open={!defaultAllSizes || options.length === 0 || undefined}>
+      <summary className="cursor-pointer text-sm font-semibold">Colours and sizes
+        <span className="ml-2 font-normal text-neutral-600">{options.filter(isSelected).length} colours · {selectedSizes.length} sizes</span>
+      </summary>
+      <div className="mt-3 grid gap-4">
+        <fieldset className="grid gap-2">
+          <legend className="mb-2 text-sm font-semibold">Colours</legend>
+          {options.length > 0 && <div className="grid gap-2 sm:grid-cols-2">{options.map(colour => {
+            const checked = isSelected(colour);
+            const initial = existingSwatches.get(colour) ?? { body: '', band: '' };
+            const swatch = swatches.get(colour) ?? initial;
+            return <div className="min-w-0 rounded-md border border-neutral-200 p-2" key={colour}>
+              <label className="flex min-h-8 items-center gap-2 text-sm wrap-anywhere">
+                <input className={checkInput} type="checkbox" name="variant-colour" value={colour} checked={checked} onChange={() => {
+                  if (isAutomatic(colour)) setExcluded(current => toggle(current, colour));
+                  else setSelectedExisting(current => toggle(current, colour));
+                }} />
+                {colour}
+              </label>
+              {checked && <details className="mt-1">
+                <summary className="cursor-pointer text-xs font-medium text-neutral-700">Swatches</summary>
+                <div className="mt-2 grid gap-2">
+                  <span className="text-xs font-semibold">Main colour</span>
+                  <SwatchPicker label={`Main colour for ${colour}`} value={swatch.body}
+                    onChange={value => setSwatches(current => new Map(current).set(colour, { ...swatch, body: value }))} />
+                  <span className="text-xs font-semibold">Waistband colour</span>
+                  <SwatchPicker label={`Waistband colour for ${colour}`} value={swatch.band}
+                    onChange={value => setSwatches(current => new Map(current).set(colour, { ...swatch, band: value }))} />
+                  {swatch.body !== initial.body && <input type="hidden" name={`variant-swatch:${colour}`} value={swatch.body} />}
+                  {swatch.band !== initial.band && <input type="hidden" name={`variant-band:${colour}`} value={swatch.band} />}
+                </div>
+              </details>}
+            </div>;
+          })}</div>}
+          <div className="grid gap-3 rounded-md border border-neutral-200 p-3">
+            <div className="flex flex-wrap items-center gap-2">
+              <input className={`${controlClass} sm:max-w-80`} aria-label="New colour" placeholder={autoName || 'Colour name (optional with main colour)'} maxLength={160}
+                value={newColour} onChange={event => setNewColour(event.target.value)}
+                onKeyDown={event => { if (event.key === 'Enter') { event.preventDefault(); addColour(); } }} />
+              <AdminButton onClick={addColour} disabled={!canAdd}>Add colour</AdminButton>
+            </div>
+            <details>
+              <summary className="cursor-pointer text-sm font-medium">Pick main and waistband colours</summary>
+              <div className="mt-3 grid gap-3 sm:grid-cols-2">
+                <div className={fieldLabelClass}>
+                  <span>Main colour</span>
+                  <SwatchPicker label="New main colour" value={body} onChange={setBody} />
+                </div>
+                <div className={fieldLabelClass}>
+                  <span>Waistband colour</span>
+                  <SwatchPicker label="New waistband colour" value={band} onChange={setBand} />
+                </div>
+              </div>
+            </details>
+          </div>
+        </fieldset>
+        <fieldset>
+          <legend className="mb-2 text-sm font-semibold">Sizes</legend>
+          <div className="flex flex-wrap gap-2">{sizes.map(size => <label className={checkbox} key={size}>
+            <input className={checkInput} type="checkbox" name="variant-size" value={size} checked={selectedSizes.includes(size)} onChange={() => setSelectedSizes(current => toggle(current, size))} />
+            {size}
+          </label>)}</div>
+        </fieldset>
+      </div>
+    </details>
     <details>
       <summary className="cursor-pointer text-sm font-medium">Use a custom SKU prefix</summary>
       <label className={`${fieldLabelClass} mt-2 max-w-sm`}><span>SKU prefix <small className="font-normal">(optional)</small></span>

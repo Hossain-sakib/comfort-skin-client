@@ -1,5 +1,6 @@
 import { useId } from 'react';
-import { AdminButton, controlClass } from './ui';
+import { pickedColourName } from './galleryColours';
+import { AdminButton } from './ui';
 
 export function SwatchPicker({ id, label, value, onChange, resettable = true }: {
   id?: string;
@@ -14,8 +15,7 @@ export function SwatchPicker({ id, label, value, onChange, resettable = true }: 
       className="h-12 w-12 shrink-0 cursor-pointer rounded border border-neutral-300 bg-white p-1"
       value={/^#[0-9a-f]{6}$/i.test(value) ? value : '#171717'}
       onChange={event => onChange(event.target.value)} />
-    <input className={controlClass} aria-label={label + ' hex'} placeholder="Automatic" value={value}
-      pattern="#[0-9a-fA-F]{6}" onChange={event => onChange(event.target.value)} />
+    <span className="min-w-0 flex-1 text-sm font-normal text-neutral-700" aria-live="polite">{pickedColourName(value) || 'Automatic'}</span>
     {resettable && value && <AdminButton size="small" onClick={() => onChange('')}>Reset</AdminButton>}
   </div>;
 }
