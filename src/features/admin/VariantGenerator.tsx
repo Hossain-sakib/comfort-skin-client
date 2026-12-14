@@ -1,11 +1,13 @@
 import { useState, type FormEvent } from 'react';
 import { api } from '../../lib/api';
+import { SwatchPicker } from './SwatchPicker';
 import { SelectControl } from '../../components/SelectControl';
 import { errorMessage, jsonBody, useResource } from '../storefront/model';
 import { asRows, dataRows, rowId, string, type Row } from './model';
 import { AdminButton, AdminNotice, AdminPanel, controlClass, fieldLabelClass } from './ui';
 
 const sizes = ['S', 'M', 'L', 'XL', 'XXL'];
+const checkInput = 'size-4 shrink-0 accent-neutral-950';
 const checkbox = 'flex min-h-11 items-center gap-2 rounded border border-neutral-200 px-3 text-sm';
 
 function toggle<T>(values: T[], value: T) {
@@ -16,18 +18,26 @@ export function readVariantSetup(form: HTMLFormElement) {
   const inputs = new FormData(form);
   const colours = inputs.getAll('variant-colour').map(String);
   const sizes = inputs.getAll('variant-size').map(String);
+  const swatches = colours.flatMap(colour => {
+    const value = inputs.get(`variant-swatch:${colour}`);
+    return typeof value === 'string' ? [{ colour, value: value || null }] : [];
+  });
   if (!colours.length || !sizes.length) throw new Error('Select at least one colour and one size.');
   const price = Math.round(Number(inputs.get('variant-price')) * 100);
   const quantity = Number(inputs.get('variant-stock'));
   const locationId = String(inputs.get('variant-location') ?? '');
   const skuPrefix = String(inputs.get('variant-sku-prefix') ?? '').trim();
   if (quantity > 0 && !locationId) throw new Error('Choose an inventory location for the opening stock.');
-  return { colours, sizes, packs: [{ packSize: 1, price, quantity }], locationId: locationId || undefined, skuPrefix: skuPrefix || undefined };
+  return { colours, sizes, swatches, packs: [{ packSize: 1, price, quantity }], locationId: locationId || undefined, skuPrefix: skuPrefix || undefined };
 }
 
-export function VariantFields({ images, existingColours = [] }: { images: unknown; existingColours?: string[] }) {
+export function VariantFields({ images, variants = [] }: { images: unknown; variants?: Row[] }) {
   const gallery = asRows(images).filter(photo => photo.kind !== 'packaging');
   const photoColours = gallery.flatMap(photo => [string(photo.color), ...(Array.isArray(photo.colors) ? photo.colors.map(string) : [])]).filter(Boolean);
+  const existingSwatches = new Map(variants.filter(variant => variant.color)
+    .map(variant => [string(variant.color), string(variant.swatchBody)]));
+  const existingColours = [...existingSwatches.keys()];
+  const [swatches, setSwatches] = useState(new Map<string, string>());
   const [custom, setCustom] = useState<string[]>([]);
   const [excluded, setExcluded] = useState<string[]>([]);
   const [selectedExisting, setSelectedExisting] = useState<string[]>([]);
@@ -52,17 +62,26 @@ export function VariantFields({ images, existingColours = [] }: { images: unknow
   return <div className="grid gap-4">
     <fieldset className="grid gap-2">
       <legend className="mb-2 text-sm font-semibold">Colours</legend>
-      <div className="flex flex-wrap gap-2">{options.map(colour => {
-        const automatic = photoColours.includes(colour) || custom.includes(colour);
+      {options.length > 0 && <div className="grid gap-2 sm:grid-cols-2">{options.map(colour => {
+        const automatic = photoColours.some(photo => photo.toLowerCase() === colour.toLowerCase()) || custom.includes(colour);
         const checked = automatic ? !excluded.includes(colour) : selectedExisting.includes(colour);
-        return <label className={checkbox} key={colour}>
-          <input type="checkbox" name="variant-colour" value={colour} checked={checked} onChange={() => {
-            if (automatic) setExcluded(current => toggle(current, colour));
-            else setSelectedExisting(current => toggle(current, colour));
-          }} />
-          {colour}
-        </label>;
-      })}</div>
+        const initial = existingSwatches.get(colour) ?? '';
+        const swatch = swatches.get(colour) ?? initial;
+        return <div className="min-w-0 rounded-md border border-neutral-200 p-2" key={colour}>
+          <label className="flex min-h-8 items-center gap-2 text-sm wrap-anywhere">
+            <input className={checkInput} type="checkbox" name="variant-colour" value={colour} checked={checked} onChange={() => {
+              if (automatic) setExcluded(current => toggle(current, colour));
+              else setSelectedExisting(current => toggle(current, colour));
+            }} />
+            {colour}
+          </label>
+          {checked && <div className="mt-2">
+            <SwatchPicker label={`Swatch colour for ${colour}`} value={swatch}
+              onChange={value => setSwatches(current => new Map(current).set(colour, value))} />
+            {swatch !== initial && <input type="hidden" name={`variant-swatch:${colour}`} value={swatch} />}
+          </div>}
+        </div>;
+      })}</div>}
       <div className="flex flex-wrap items-center gap-2">
         <input className={`${controlClass} sm:max-w-64`} aria-label="New colour" placeholder="Add a colour" maxLength={160}
           value={newColour} onChange={event => setNewColour(event.target.value)}
@@ -73,7 +92,7 @@ export function VariantFields({ images, existingColours = [] }: { images: unknow
     <fieldset>
       <legend className="mb-2 text-sm font-semibold">Sizes</legend>
       <div className="flex flex-wrap gap-2">{sizes.map(size => <label className={checkbox} key={size}>
-        <input type="checkbox" name="variant-size" value={size} />
+        <input className={checkInput} type="checkbox" name="variant-size" value={size} />
         {size}
       </label>)}</div>
     </fieldset>
@@ -124,7 +143,7 @@ export function VariantGenerator({ product, variants, onCreated }: {
     <details open={variants.length === 0 || undefined}>
       <summary className="cursor-pointer text-base font-bold">Generate variants</summary>
       <form className="mt-4 grid gap-4" onSubmit={generate}>
-        <VariantFields images={product.images} existingColours={variants.map(variant => string(variant.color)).filter(Boolean)} />
+        <VariantFields images={product.images} variants={variants} />
         {error && <AdminNotice error>{error}</AdminNotice>}
         <AdminButton type="submit" tone="primary" className="justify-self-start" disabled={pending}>
           {pending ? 'Generating…' : 'Generate variants'}

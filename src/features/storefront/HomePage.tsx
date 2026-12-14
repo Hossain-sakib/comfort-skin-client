@@ -17,9 +17,13 @@ const lightLink = `${actionLink} border-transparent bg-[#fafafa] text-[#171717] 
 const arrow = 'shrink-0 motion-safe:transition-transform motion-safe:group-hover:translate-x-0.5';
 function HomeHero({ banner }: { banner: Banner }) {
   const cta = banner.cta || banner.ctaLabel || banner.ctaText;
+  const artwork = bannerArtwork(banner) ? banner : exportBanner;
+  const crop = bannerArtwork(artwork)?.desktop === exportBanner.desktopImage
+    ? '[&_img]:absolute [&_img]:inset-x-0 [&_img]:bottom-0 [&_img]:h-[145%] [&_img]:object-bottom'
+    : '[&_img]:object-top';
   return <section className="relative isolate grid overflow-hidden rounded-lg border border-neutral-800 bg-neutral-950 text-white md:h-[540px] lg:h-[620px]">
-    <div className="relative aspect-[1.5] overflow-hidden bg-white md:absolute md:inset-y-0 md:right-0 md:left-1/2 md:-z-10 md:aspect-auto [&_img]:object-cover [&_img]:object-top">
-      <BannerImage banner={bannerArtwork(banner) ? banner : exportBanner} hero />
+    <div className={`relative aspect-[1.5] overflow-hidden bg-white md:absolute md:inset-y-0 md:right-0 md:left-1/2 md:-z-10 md:aspect-auto [&_img]:object-cover ${crop}`}>
+      <BannerImage banner={artwork} hero />
     </div>
     <div className="flex h-72 min-h-0 min-w-0 flex-col gap-3 overflow-y-auto px-5 py-5 sm:px-8 md:h-full md:max-w-1/2 md:gap-5 md:px-[clamp(2rem,5vw,5.5rem)] md:py-10">
       <h1 className="mt-auto shrink-0 max-w-[16ch] font-display text-[clamp(1.75rem,4vw,3.75rem)] leading-[1.04] font-[750] tracking-[-.052em] text-balance wrap-anywhere">{banner.headline}</h1>
@@ -39,7 +43,7 @@ const exportBanner: Banner = {
   body: 'Trade quotes for Jockey, Tommy Hilfiger and Calvin Klein trunks.',
   cta: 'Request a quote', destination: '/wholesale?contact=1',
   desktopImage: '/catalog/comfort-skin-model-campaign.webp',
-  alt: 'Adult model wearing dark trunks in a studio',
+  alt: 'Studio crop of an adult model wearing dark trunks',
 };
 
 const retailBanner: Banner = {

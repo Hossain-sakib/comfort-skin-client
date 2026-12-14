@@ -1,6 +1,7 @@
 import { estimatePhotoColour, galleryColour, type GalleryVariant } from './galleryColours';
 import { useEffect, useId, useLayoutEffect, useRef, useState, type FormEvent } from 'react';
 import { ChevronDown, ImagePlus, Plus, Trash2 } from 'lucide-react';
+import { SwatchPicker } from './SwatchPicker';
 import { readVariantSetup, VariantFields } from './VariantGenerator';
 import { SelectControl } from '../../components/SelectControl';
 import { api } from '../../lib/api';
@@ -160,12 +161,7 @@ function FieldInput({ item, value, onValue, variants, onImage }: {
   const onChange = (event: { target: { value: string } }) => onValue(event.target.value);
   if (item.kind === 'color') return <div className={alignedField}>
     <label htmlFor={id}>{item.label}</label>
-    <div className="flex min-w-0 items-center gap-2">
-      <input id={id} type="color" className="h-12 w-12 shrink-0 cursor-pointer rounded border border-neutral-300 bg-white p-1"
-        value={/^#[0-9a-f]{6}$/i.test(basic.value) ? basic.value : '#171717'} onChange={onChange} />
-      <input className={controlClass} aria-label={item.label + ' hex'} placeholder="Automatic" value={basic.value} pattern="#[0-9a-fA-F]{6}" onChange={onChange} />
-      {item.nullable && basic.value && <AdminButton size="small" onClick={() => onValue('')}>Reset</AdminButton>}
-    </div>
+    <SwatchPicker id={id} label={item.label} value={basic.value} onChange={onValue} resettable={item.nullable ?? false} />
   </div>;
   const inputType = item.kind === 'time' ? 'datetime-local' : item.kind === 'number' || item.kind === 'amount' ? 'number' : item.kind === 'password' || item.kind === 'email' || item.kind === 'url' ? item.kind : 'text';
 
