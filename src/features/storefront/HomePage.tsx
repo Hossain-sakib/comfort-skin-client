@@ -1,4 +1,4 @@
-import { ArrowRight, ArrowUpRight, Boxes, ChevronDown, Droplets, Layers, Package, Ruler, Truck } from 'lucide-react';
+import { ArrowRight, ArrowUpRight, Boxes, ChevronDown, Droplets, Ruler, Truck } from 'lucide-react';
 import { Link } from 'react-router-dom';
 import { Failure } from '../../components/Page';
 import { inCollection } from '../catalog/collections';
@@ -18,10 +18,10 @@ const arrow = 'shrink-0 motion-safe:transition-transform motion-safe:group-hover
 function HomeHero({ banner }: { banner: Banner }) {
   const cta = banner.cta || banner.ctaLabel || banner.ctaText;
   return <section className="relative isolate grid overflow-hidden rounded-lg border border-neutral-800 bg-neutral-950 text-white md:h-[540px] lg:h-[620px]">
-    <div className="relative aspect-[1.5] overflow-hidden bg-white md:absolute md:inset-y-0 md:right-0 md:left-[48%] md:-z-10 md:aspect-auto [&_img]:object-cover [&_img]:object-top">
+    <div className="relative aspect-[1.5] overflow-hidden bg-white md:absolute md:inset-y-0 md:right-0 md:left-1/2 md:-z-10 md:aspect-auto [&_img]:object-cover [&_img]:object-top">
       <BannerImage banner={bannerArtwork(banner) ? banner : exportBanner} hero />
     </div>
-    <div className="flex h-72 min-h-0 min-w-0 flex-col gap-3 overflow-y-auto px-5 py-5 sm:px-8 md:h-full md:max-w-[48%] md:gap-5 md:px-[clamp(2rem,5vw,5.5rem)] md:py-10">
+    <div className="flex h-72 min-h-0 min-w-0 flex-col gap-3 overflow-y-auto px-5 py-5 sm:px-8 md:h-full md:max-w-1/2 md:gap-5 md:px-[clamp(2rem,5vw,5.5rem)] md:py-10">
       <h1 className="mt-auto shrink-0 max-w-[16ch] font-display text-[clamp(1.75rem,4vw,3.75rem)] leading-[1.04] font-[750] tracking-[-.052em] text-balance wrap-anywhere">{banner.headline}</h1>
       {banner.body && <p className="max-w-[40ch] text-sm leading-relaxed text-neutral-300 sm:text-base">{banner.body}</p>}
       <div className="mb-auto flex shrink-0 flex-wrap items-center gap-x-4 gap-y-1">
@@ -46,7 +46,7 @@ const retailBanner: Banner = {
   id: 'home-retail', placement: 'hero', headline: 'Find your everyday pair',
   body: 'Explore single pairs and three-piece boxes in your preferred colours and sizes.',
   cta: 'Shop the collection', destination: '/shop',
-  desktopImage: '/catalog/comfort-skin-catalog-editorial.webp',
+  desktopImage: '/catalog/comfort-skin-catalog-editorial.webp', mobileImage: '/catalog/comfort-skin-catalog-editorial-mobile.webp',
   alt: 'Black fabric ribbons in angled studio light',
 };
 
@@ -102,22 +102,22 @@ function FeaturedProducts({ products }: { products: Product[] }) {
 
 function PackOptions() {
   const options = [
-    { pairs: 1, title: 'Single pairs', copy: 'Choose one pair in your preferred colour and size.', className: 'bg-[#e9e9e9]' },
-    { pairs: 3, title: 'Boxes of three', copy: 'Stock up with three pairs per box.', className: 'bg-[#e3e3e3]' },
+    { pairs: 1, title: 'Single pairs', copy: 'Choose one pair in your preferred colour and size.', image: 'comfort-skin-home-studio.webp' },
+    { pairs: 3, title: 'Boxes of three', copy: 'Choose the three colours you want in your box.', image: 'comfort-skin-fabric-campaign.webp' },
   ] as const;
   return <section className={section} aria-labelledby="pack-options-heading">
     <Reveal>
       <h2 id="pack-options-heading" className={`${title} mb-7 lg:mb-10`}>Choose your pack</h2>
       <div className="grid gap-3 sm:grid-cols-2 lg:gap-4">
         {options.map((option) => <Link to={`/shop?pack=${option.pairs}`} key={option.pairs}
-          className={`group relative isolate flex min-h-[12rem] overflow-hidden rounded-md border border-black/10 p-5 no-underline hover:border-black motion-safe:transition-[border-color,translate] motion-safe:hover:-translate-y-0.5 sm:p-7 lg:min-h-[15rem] lg:p-8 ${option.className}`}>
-          <div className="pointer-events-none absolute right-5 bottom-4 text-neutral-400 sm:right-8" aria-hidden="true">
-            {option.pairs === 1 ? <Layers size={56} strokeWidth={1} /> : <Package size={56} strokeWidth={1} />}
+          className="group grid min-w-0 grid-rows-[auto_1fr] overflow-hidden rounded-md border border-neutral-200 bg-neutral-50 no-underline hover:border-neutral-950 motion-safe:transition-colors">
+          <div className="aspect-[2.3] overflow-hidden bg-neutral-200">
+            <img className="size-full object-cover motion-safe:transition-transform motion-safe:duration-500 motion-safe:group-hover:scale-105" src={`/catalog/${option.image}`} alt="" loading="lazy" />
           </div>
-          <div className="relative flex max-w-[65%] flex-col items-start">
-            <h3 className="font-display text-[clamp(1.25rem,2.8vw,2.25rem)] leading-tight font-[790] tracking-[-.06em]">{option.title}</h3>
-            <p className="mt-1.5 max-w-[24ch] text-sm leading-relaxed text-[#464646] sm:text-base">{option.copy}</p>
-            <span className="mt-auto flex min-h-10 items-end gap-2 pt-3 text-sm font-semibold">Browse styles <ArrowRight className={arrow} size={17} aria-hidden="true" /></span>
+          <div className="grid min-h-40 content-start gap-2 p-5 sm:p-6">
+            <h3 className="font-display text-[clamp(1.25rem,2.8vw,2.25rem)] leading-tight font-[750] tracking-[-.05em]">{option.title}</h3>
+            <p className="text-sm leading-relaxed text-neutral-700 sm:text-base">{option.copy}</p>
+            <span className="inline-flex items-center gap-2 pt-2 text-sm font-semibold">Browse styles <ArrowRight className={arrow} size={17} aria-hidden="true" /></span>
           </div>
         </Link>)}
       </div>

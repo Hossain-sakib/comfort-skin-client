@@ -147,7 +147,9 @@ export function responsiveMedia(url: string): string | undefined {
 }
 
 export function productPacks(product: Product) {
-  return product.preview ? product.packOptions ?? [] : product.variants ?? [];
+  if (product.preview) return product.packOptions ?? [];
+  return (product.variants ?? []).filter(variant => variant.pack === 1)
+    .flatMap(({ price }) => [{ pack: 1, price }, { pack: 3, price: price * 3 }]);
 }
 
 export function itemPrice(product: Product, pack?: number): number | undefined {

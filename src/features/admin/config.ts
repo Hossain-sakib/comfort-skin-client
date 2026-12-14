@@ -62,8 +62,8 @@ export const resources: Record<string, Resource> = {
     rows('images','Product gallery',[field('src','Image','image',{required:true}),field('alt','Image description (optional)'),choose('kind','Photo type',['product','packaging'],'product'),field('color','Single matching colour (optional)'),field('colors','Group photo colours','textList')],false),
     field('featured','Featured','check'),field('demo','Demo product','check'),field('active','Publish on storefront','check'),
   ] },
-  variants: { title: 'Variants', group: 'Catalog', path: '/admin/variants', columns: ['sku','color','size','packSize','price','active'], roles: catalog, writers: i, fields: [
-    lookup('productId','Product','products'),required('sku','SKU'),required('color','Colour'),field('swatchBody','Swatch colour','color',{nullable:true}),required('size','Size'),field('packSize','Pack size','number',{defaultValue:1}),required('price','Price in BDT','amount'),active,
+  variants: { title: 'Variants', group: 'Catalog', path: '/admin/variants', columns: ['sku','color','size','price','active'], roles: catalog, writers: i, fields: [
+    lookup('productId','Product','products'),required('sku','SKU'),required('color','Colour'),field('swatchBody','Swatch colour','color',{nullable:true}),required('size','Size'),required('price','Price in BDT','amount'),active,
   ] },
   categories: { title: 'Categories', group: 'Catalog', path: '/admin/categories', columns: ['name','slug','active'], roles: catalog, fields: named },
   collections: { title: 'Collections', group: 'Catalog', path: '/admin/collections', columns: ['name','slug','active'], roles: catalog, fields: named },
@@ -92,7 +92,7 @@ export const resources: Record<string, Resource> = {
   receivables: { title:'Receivables',group:'Reports',path:'/admin/reports/receivables',columns:[],roles:f },
   users: { title: 'Staff and account access', group: 'Settings', path: '/admin/users', columns: ['name','email','phone','role','active'], roles: ['admin'], fields: [
     required('name','Staff name'), required('email','Email address','email'),
-    required('password','Initial password (at least 12 characters)','password'),
+    required('password','Initial password','password'),
     choose('role','Role',['orders','inventory','finance','marketing','admin'],'orders'),
   ] },
   audit: { title: 'Edit history', group: 'Settings', path: '/admin/audit', columns: ['action','entity','entityId','actor','createdAt'], roles: ['admin'] },

@@ -86,7 +86,7 @@ export default function Admin() {
     <div className="min-h-[calc(100vh-70px)] min-[761px]:grid min-[761px]:grid-cols-[13.875rem_minmax(0,1fr)] print:block">
       <aside id="admin-navigation" className={`${menu ? 'block' : 'hidden'} max-h-[65vh] overflow-y-auto [scrollbar-width:none] [&::-webkit-scrollbar]:hidden border-r border-neutral-200 bg-white px-3 pt-4 pb-8 text-neutral-950 min-[761px]:sticky min-[761px]:top-[68px] min-[761px]:block min-[761px]:max-h-[calc(100dvh-68px)] min-[761px]:self-start print:hidden`}>
         <div className="flex items-center gap-3 px-2 pt-1 pb-5">
-          <span aria-hidden="true" className="grid size-10 shrink-0 place-items-center rounded-full bg-neutral-950 font-semibold text-white">{user.name.slice(0, 1).toUpperCase()}</span>
+          <span aria-hidden="true" className="grid size-10 shrink-0 place-items-center rounded-md bg-neutral-950 font-semibold text-white">{user.name.slice(0, 1).toUpperCase()}</span>
           <div className="min-w-0 wrap-anywhere"><strong className="block text-sm">{user.name}</strong><small className="block text-xs text-neutral-600">{titleCase(user.role)}</small></div>
         </div>
         <nav aria-label="Workspace">
@@ -242,7 +242,7 @@ function Section({ role }: { role: Role }) {
 
 const batchFields: Record<string, string[]> = {
   products: ['categoryId', 'productType', 'fabric', 'care', 'sizeGuide'],
-  variants: ['color', 'size', 'packSize', 'price', 'swatchBody'],
+  variants: ['color', 'size', 'price', 'swatchBody'],
   categories: ['description'],
   collections: ['description'],
   locations: ['lowStockThreshold'],
@@ -289,16 +289,14 @@ function ResourcePage({ resource, role }: { resource: Resource; role: Role }) {
   const colourFilter = resource === resources.variants ? params.get('colour') : null;
   const sizeFilter = resource === resources.variants ? params.get('size') : null;
   const selectedProduct = catalogProducts.find(product => rowId(product) === productFilter);
-  const packFilter = resource === resources.variants ? params.get('pack') : null;
-  const productRows = (rows ?? []).filter((row) => !productFilter || string(row.productId) === productFilter);
+  const productRows = (rows ?? []).filter((row) => (resource !== resources.variants || Number(row.packSize) === 1) && (!productFilter || string(row.productId) === productFilter));
   const variantFilters = [
     { key: 'colour', label: 'Colour', value: colourFilter, choices: [...new Set(productRows.map((row) => string(row.color)).filter(Boolean))].sort() },
     { key: 'size', label: 'Size', value: sizeFilter, choices: [...new Set(productRows.map((row) => string(row.size)).filter(Boolean))] },
-    { key: 'pack', label: 'Pack', value: packFilter, choices: [...new Set(productRows.map((row) => string(row.packSize)).filter(Boolean))].sort() },
   ];
   function filterVariants(key: string, value: string) {
     const next = new URLSearchParams(params);
-    if (key === 'product') { next.delete('colour'); next.delete('size'); next.delete('pack'); }
+    if (key === 'product') { next.delete('colour'); next.delete('size'); }
     if (value) next.set(key, value);
     else next.delete(key);
     setChecked([]);
@@ -308,7 +306,7 @@ function ResourcePage({ resource, role }: { resource: Resource; role: Role }) {
   const loading = rows === undefined;
   const columns = resource.columns.length ? resource.columns : Object.keys(rows?.[0] ?? {});
   const query = search.trim().toLowerCase();
-  const matching = productRows.filter(row => (!colourFilter || string(row.color) === colourFilter) && (!sizeFilter || string(row.size) === sizeFilter) && (!packFilter || string(row.packSize) === packFilter) &&
+  const matching = productRows.filter(row => (!colourFilter || string(row.color) === colourFilter) && (!sizeFilter || string(row.size) === sizeFilter) &&
     (!query || Object.values(row).some(value => string(value).toLowerCase().includes(query))));
   const bulkKeys = batchFields[resource.path.split('/').at(-1) ?? ''];
   const canBulkEdit = Boolean(editable && bulkKeys);
@@ -388,7 +386,7 @@ function ResourcePage({ resource, role }: { resource: Resource; role: Role }) {
       <RecordDetails row={selected} />
       <div className={`${actionGroup} mt-4 print:hidden`}>
         {editable && !['/admin/purchase-orders', '/admin/users'].includes(resource.path) && <AdminButton onClick={() => edit(selected)}>Edit</AdminButton>}
-        {inProductSection && <Link className={adminActionClass()} to={`/admin/variants?product=${encodeURIComponent(rowId(selected))}`}>Manage sizes and packs <ArrowRight size={16} aria-hidden="true" /></Link>}
+        {inProductSection && <Link className={adminActionClass()} to={`/admin/variants?product=${encodeURIComponent(rowId(selected))}`}>Manage colours and sizes <ArrowRight size={16} aria-hidden="true" /></Link>}
         {resource.path === '/admin/banners' && <AdminButton onClick={() => void showPreview(selected)}>Preview banner</AdminButton>}
         {resource.path === '/admin/orders' && (selected.invoiceNumber
           ? <AdminButton onClick={() => window.print()}>Print invoice</AdminButton>
@@ -402,7 +400,7 @@ function ResourcePage({ resource, role }: { resource: Resource; role: Role }) {
 
   const largeEditor = Boolean(editor && (inProductSection || editor.fields.length > 8
     || editor.fields.some(field => field.kind === 'array' || field.kind === 'image')));
-  const editForm = editor && <Editor key={editor.path + ':' + editor.title} title={editor.title} fields={editor.fields} initial={editor.initial} productMode={inProductSection} fullPage={largeEditor} onClose={() => setEditor(undefined)} onSave={async (data, key) => {
+  const editForm = editor && <Editor key={editor.path + ':' + editor.title} title={editor.title} fields={editor.fields} initial={editor.initial} productMode={inProductSection} canSetUpVariants={canManageCatalog && !editor.method} fullPage={largeEditor} twoColumns={resource === resources.users} onClose={() => setEditor(undefined)} onSave={async (data, key) => {
       const saved = await saveTo(editor.path, editor.method ?? 'POST', data, key);
       if (inProductSection && !editor.method) setSavedProductId(rowId(asRow(saved)));
       refresh(inProductSection ? 'Product saved.' : 'Changes saved.');
@@ -430,7 +428,7 @@ function ResourcePage({ resource, role }: { resource: Resource; role: Role }) {
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div>
           <h2 className="font-display text-lg font-bold tracking-tight">Manage the shop catalog</h2>
-          <p className="mt-1 text-sm text-neutral-700">Add the product details and photos first. Then set its sizes, colours, packs and prices.</p>
+          <p className="mt-1 text-sm text-neutral-700">Add the product details and photos first. Then set its sizes, colours and prices.</p>
         </div>
         {savedProductId && <Link className={adminActionClass('primary')} to={`/admin/variants?product=${encodeURIComponent(savedProductId)}`}>Set sizes and prices <ArrowRight size={16} /></Link>}
         <Link className={adminActionClass()} to="/shop">View storefront <ArrowRight size={16} /></Link>
@@ -532,7 +530,7 @@ function TableValue({ name, row }: { name: string; row: Row }) {
   const value = display(name, row[name]);
   if (name === 'src' && row.mimeType) return <img className="h-16 w-20 rounded-md bg-neutral-100 object-contain" src={string(row.src)} alt={string(row.originalName)} loading="lazy" />;
   return /status/i.test(name) && row[name]
-    ? <span className={`inline-block rounded-full border border-[#dbdbdb] px-2.5 py-1 text-xs font-semibold ${['Published', 'Preview'].includes(value) ? 'bg-[#e6e6e6]' : 'bg-white'}`}>{value}</span>
+    ? <span className={`inline-block rounded-md border border-[#dbdbdb] px-2.5 py-1 text-xs font-semibold ${['Published', 'Preview'].includes(value) ? 'bg-[#e6e6e6]' : 'bg-white'}`}>{value}</span>
     : <>{value}</>;
 }
 

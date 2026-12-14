@@ -99,37 +99,38 @@ function SwatchSample({ color, className, bodyColor }: { color: string; classNam
 
 function ProductContent({ product, initialColor }: { product: Product; initialColor: string | null }) {
   const { add } = useCart();
-  const variants = product.variants ?? [];
+  const variants = (product.variants ?? []).filter(variant => variant.pack === 1);
   const available = variants.find((variant) => variant.availability > 0) ?? variants[0];
   const [color, setColor] = useState(() => variants.find((variant) => variant.color === (initialColor ?? imageAt(product, 0)?.color))?.color ?? available?.color ?? '');
   const [slots, setSlots] = useState(() => [color, color, color]);
   const [activeSlot, setActiveSlot] = useState(0);
   const [size, setSize] = useState('');
-  const [pack, setPack] = useState(available?.pack ?? 1);
+  const [pack, setPack] = useState(1);
   const [quantity, setQuantity] = useState(1);
   const [message, setMessage] = useState('');
-  const mixed = pack === 3 && new Set(slots).size > 1;
-  const colors = [...new Set(variants.filter((variant) => variant.pack === pack || (pack === 3 && variant.pack === 1)).map((variant) => variant.color))];
-  const packs = [...new Set(variants.map((variant) => variant.pack))].sort((a, b) => a - b);
-  const colorVariants = variants.filter((variant) => variant.color === color && variant.pack === pack);
-  const singles = variants.filter((variant) => variant.pack === 1);
-  const sizes = mixed ? [...new Set(singles.filter((variant) => slots.includes(variant.color)).map((variant) => variant.size))]
-    .filter((candidate) => slots.every((slot) => singles.some((variant) => variant.color === slot && variant.size === candidate)))
+  const buildingBox = pack === 3;
+  const colors = [...new Set(variants.map((variant) => variant.color))];
+  const packs = variants.length ? [1, 3] : [];
+  const colorVariants = variants.filter((variant) => variant.color === color);
+  const sizes = buildingBox ? [...new Set(variants.filter((variant) => slots.includes(variant.color)).map((variant) => variant.size))]
+    .filter((candidate) => slots.every((slot) => variants.some((variant) => variant.color === slot && variant.size === candidate)))
     : [...new Set(colorVariants.map((variant) => variant.size))];
-  const selectedPairs = mixed ? slots.flatMap((slot) => singles.find((entry) => entry.color === slot && entry.size === size) ?? []) : [];
-  const chosen = !mixed ? colorVariants.find((variant) => variant.size === size) : undefined;
+  const selectedPairs = buildingBox ? slots.flatMap((slot) => variants.find((entry) => entry.color === slot && entry.size === size) ?? []) : [];
+  const chosen = !buildingBox ? colorVariants.find((variant) => variant.size === size) : undefined;
   const components = [...new Set(selectedPairs.map((variant) => variant.id))].map((variantId) => {
     const matches = selectedPairs.filter((variant) => variant.id === variantId);
     return { variantId, quantity: matches.length, color: matches[0].color, availability: matches[0].availability };
   });
-  const availability = mixed && selectedPairs.length === 3
+  const availability = buildingBox && selectedPairs.length === 3
     ? Math.min(...components.map((entry) => Math.floor(Math.min(entry.availability, 99) / entry.quantity)))
     : chosen?.availability;
   const packPrices = colorVariants.map((variant) => variant.price);
-  const price = mixed
-    ? (selectedPairs.length === 3 ? selectedPairs.reduce((sum, variant) => sum + variant.price, 0) : undefined)
+  const boxPrices = sizes.map(candidate => slots.reduce((sum, slot) =>
+    sum + variants.find(variant => variant.size === candidate && variant.color === slot)!.price, 0));
+  const price = buildingBox
+    ? (selectedPairs.length === 3 ? selectedPairs.reduce((sum, variant) => sum + variant.price, 0) : boxPrices.length ? Math.min(...boxPrices) : undefined)
     : chosen?.price ?? (packPrices.length ? Math.min(...packPrices) : itemPrice(product));
-  const from = !mixed && !chosen && new Set(packPrices).size > 1;
+  const from = buildingBox ? !size && new Set(boxPrices).size > 1 : !chosen && new Set(packPrices).size > 1;
   const quantityLimit = Math.max(1, Math.min(99, availability ?? 1));
   const orderQuantity = Math.min(quantity, quantityLimit);
   const swatchFor = (value: string) => {
@@ -145,20 +146,21 @@ function ProductContent({ product, initialColor }: { product: Product; initialCo
     if (pack === 3) {
       const updated = slots.map((entry, index) => index === activeSlot ? next : entry);
       setSlots(updated);
+      if (!updated.every(slot => variants.some(variant => variant.color === slot && variant.size === size))) setSize('');
       setActiveSlot((activeSlot + 1) % 3);
       return;
     }
-    if (!variants.some((variant) => variant.color === next && variant.pack === pack && variant.size === size)) setSize('');
+    if (!variants.some((variant) => variant.color === next && variant.size === size)) setSize('');
   }
 
   function addSelection() {
-    if (!size || !availability || price === undefined || (!mixed && !chosen)) return;
+    if (!size || !availability || price === undefined || (!buildingBox && !chosen)) return;
     const image = (product.images ?? []).flatMap((_, index) => imageAt(product, index) ?? []).find((entry) => entry.color === color)?.url;
     add({
-      variantId: mixed ? `box:${JSON.stringify(components.map((entry) => [entry.variantId, entry.quantity]).sort())}` : chosen!.id,
+      variantId: buildingBox ? `box:${JSON.stringify(components.map((entry) => [entry.variantId, entry.quantity]).sort())}` : chosen!.id,
       name: product.name, slug: product.slug, image: image ?? imageAt(product, 0)?.url ?? '', size,
-      color: mixed ? slots.join(' / ') : color, pack, price, quantity: orderQuantity, availability,
-      ...(mixed ? { components: components.map(({ variantId, quantity, color }) => ({ variantId, quantity, color })) } : {}),
+      color: buildingBox ? slots.join(' / ') : color, pack, price, quantity: orderQuantity, availability,
+      ...(buildingBox ? { components: components.map(({ variantId, quantity, color }) => ({ variantId, quantity, color })) } : {}),
     });
     setMessage(`${orderQuantity} × ${product.name}, size ${size}, added to your bag.`);
   }
@@ -175,7 +177,7 @@ function ProductContent({ product, initialColor }: { product: Product; initialCo
         {packs.length > 0 && <ProductChoices title="Pack">
           {packs.map((value) => <button className={option} key={value} type="button" aria-pressed={pack === value} onClick={() => {
             if (value === pack) return;
-            const choices = variants.filter((variant) => variant.pack === value);
+            const choices = variants;
             const nextColor = choices.find((variant) => variant.color === color)?.color
               ?? choices.find((variant) => variant.availability > 0)?.color ?? choices[0]?.color ?? '';
             setPack(value);
@@ -184,7 +186,7 @@ function ProductContent({ product, initialColor }: { product: Product; initialCo
             setQuantity(1);
             setMessage('');
             if (!choices.some((variant) => variant.color === nextColor && variant.size === size)) setSize('');
-          }}>{value === 1 ? 'Single pair' : `${value}-piece box`}</button>)}
+          }}>{value === 1 ? 'Single pair' : `Build a ${value}-piece box`}</button>)}
         </ProductChoices>}
         {pack === 3 && <ProductChoices title="Choose colours for 3 pairs">
           {slots.map((value, index) => <button key={index} className={option} type="button" aria-pressed={index === activeSlot}

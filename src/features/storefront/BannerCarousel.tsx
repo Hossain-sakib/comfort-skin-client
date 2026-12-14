@@ -60,13 +60,13 @@ export const packBanner: Banner = {
 export const fitBanner: Banner = {
   id: 'find-your-size', placement: 'collection', headline: 'Find your size',
   body: 'Measure where the waistband sits and check each style’s size guide.', cta: 'Open the size guide',
-  destination: '/size-guide',
+  destination: '/size-guide', desktopImage: '/catalog/comfort-skin-textile-editorial.webp', mobileImage: '/catalog/comfort-skin-textile-editorial-mobile.webp',
 };
 
 export const wholesaleBanner: Banner = {
   id: 'bulk-trunks', placement: 'wholesale', headline: 'Buy for your business',
   body: 'Apply for trade pricing and request quotes for orders by size and SKU.', cta: 'Apply for a trade account',
-  destination: '/wholesale/portal',
+  destination: '/wholesale/portal', desktopImage: '/catalog/comfort-skin-studio-ribbon.webp', mobileImage: '/catalog/comfort-skin-studio-ribbon-mobile.webp',
 };
 
 export const shopBanners = [packBanner, fitBanner, wholesaleBanner];

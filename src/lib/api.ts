@@ -6,10 +6,11 @@ export interface User {
   email: string | null;
   phone?: string | null;
   contactVerified?: boolean;
+  photoVersion?: string | null;
   role: Role;
 }
 
-const apiBase = import.meta.env.VITE_API_BASE ?? '/api';
+export const apiBase = import.meta.env.VITE_API_BASE ?? '/api';
 
 export class ApiError extends Error {
   readonly status: number;
