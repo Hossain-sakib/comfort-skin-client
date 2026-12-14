@@ -63,7 +63,7 @@ export const resources: Record<string, Resource> = {
     field('featured','Featured','check'),field('demo','Demo product','check'),field('active','Publish on storefront','check'),
   ] },
   variants: { title: 'Variants', group: 'Catalog', path: '/admin/variants', columns: ['sku','color','size','price','active'], roles: catalog, writers: i, fields: [
-    lookup('productId','Product','products'),required('sku','SKU'),required('color','Colour'),field('swatchBody','Swatch colour','color',{nullable:true}),required('size','Size'),required('price','Price in BDT','amount'),active,
+    lookup('productId','Product','products'),required('sku','SKU'),required('color','Colour'),field('swatchBody','Main colour','color',{nullable:true}),field('swatchBand','Waistband colour','color',{nullable:true}),required('size','Size'),required('price','Price in BDT','amount'),active,
   ] },
   categories: { title: 'Categories', group: 'Catalog', path: '/admin/categories', columns: ['name','slug','active'], roles: catalog, fields: named },
   collections: { title: 'Collections', group: 'Catalog', path: '/admin/collections', columns: ['name','slug','active'], roles: catalog, fields: named },

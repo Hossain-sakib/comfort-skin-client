@@ -1,3 +1,4 @@
+import { Plus } from 'lucide-react';
 import { useEffect, useId, useLayoutEffect, useRef, useState, type FormEvent } from 'react';
 import { api } from '../../lib/api';
 import { resources, type Field } from './config';
@@ -71,13 +72,15 @@ export function Editor({ title, fields, initial, onSave, onClose, description, p
   }
 
   const render = (item: Field) => <FieldInput key={item.key} item={item} value={values[item.key]} variants={galleryVariants} onValue={value => update(item, value)} />;
-  const basics = ['name', 'categoryId', 'description'];
+  const basics = ['name', 'categoryId'];
   const extras = fields.filter(item => !basics.includes(item.key) && item.key !== 'images' && item.key !== 'active');
 
   async function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     if (uploading || pending) return;
     setFailure('');
+    const submitter = (event.nativeEvent as SubmitEvent).submitter;
+    const draft = submitter?.getAttribute('value') === 'draft';
     try {
       for (const item of fields) {
         if (item.kind === 'array' && item.required && !asRows(values[item.key]).length) {
@@ -89,7 +92,8 @@ export function Editor({ title, fields, initial, onSave, onClose, description, p
         images: asRows(values.images).map((image, index) => ({ ...image, alt: string(image.alt).trim() || `${string(values.name).slice(0, 140)} photo ${index + 1}` })),
       } : values;
       const data = encode(fields, submitted);
-      if (setUpVariants) data.variantSetup = readVariantSetup(event.currentTarget);
+      if (draft) data.active = false;
+      else if (setUpVariants) data.variantSetup = readVariantSetup(event.currentTarget);
       const payload = JSON.stringify(data);
       if (attempt.current.payload !== payload) attempt.current = { payload, key: crypto.randomUUID() };
       setPending(true);
@@ -125,7 +129,7 @@ export function Editor({ title, fields, initial, onSave, onClose, description, p
         {gallery && <section className="grid gap-3 rounded-md border border-neutral-200 p-4" aria-label="Product photos">
           <div>
             <h3 className="text-base font-bold">Product photos</h3>
-            <p className="mt-1 text-sm text-neutral-600">Select several photos at once. The first photo is the cover.</p>
+            <p className="mt-1 text-sm text-neutral-600">The first photo is the cover.</p>
           </div>
           <AssetUpload multiple estimateColour onUpload={appendPhoto} onBusy={setUploading} />
           {images.length > 0 && <ul className="grid grid-cols-[repeat(auto-fill,minmax(5.5rem,1fr))] gap-2">
@@ -141,13 +145,14 @@ export function Editor({ title, fields, initial, onSave, onClose, description, p
           </details>
         </section>}
         {(canSetUpVariants || productId) && <section className="grid gap-3 rounded-md border border-neutral-200 p-4" aria-label="Product variants">
-          <h3 className="text-base font-bold">Variants</h3>
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <h3 className="text-base font-bold">{productId ? 'Variants' : 'Price and stock'}</h3>
+            {canSetUpVariants && productId && <AdminButton size="small" disabled={!variants} onClick={() => setSetUpVariants(current => !current)}>
+              {!setUpVariants && <Plus size={16} aria-hidden="true" />}
+              {setUpVariants ? 'Cancel new variants' : 'Add variants'}
+            </AdminButton>}
+          </div>
           {productId && <ExistingVariants productId={productId} variants={singleVariants} error={variantError} onEdit={canSetUpVariants ? setEditingVariant : undefined} />}
-          {canSetUpVariants && <label className="flex items-center gap-2 font-semibold">
-            <input type="checkbox" className="size-4 accent-neutral-950" checked={setUpVariants}
-              disabled={Boolean(productId && !variants)}
-              onChange={event => setSetUpVariants(event.target.checked)} /> {productId ? 'Add variants when I save' : 'Create variants when I save'}
-          </label>}
           {setUpVariants && <VariantFields images={values.images} variants={singleVariants} defaultAllSizes />}
         </section>}
         <details className="rounded-md border border-neutral-200 p-4">
@@ -157,7 +162,10 @@ export function Editor({ title, fields, initial, onSave, onClose, description, p
         {fields.filter(item => item.key === 'active').map(render)}
       </div> : <div className={`mb-4 ${twoColumns ? "grid gap-x-3 gap-y-3 sm:grid-cols-2" : formGridClass}`}>{fields.map(render)}</div>}
       {failure && <AdminNotice error>{failure}</AdminNotice>}
-      <AdminButton type="submit" tone="primary" disabled={pending || uploading}>{uploading ? 'Uploading photos…' : pending ? 'Saving…' : productMode ? 'Save product' : 'Save changes'}</AdminButton>
+      <div className="flex flex-wrap gap-2">
+        <AdminButton type="submit" tone="primary" disabled={pending || uploading}>{uploading ? 'Uploading photos…' : pending ? 'Saving…' : productMode ? 'Save product' : 'Save changes'}</AdminButton>
+        {productMode && !productId && canSetUpVariants && <AdminButton type="submit" value="draft" formNoValidate disabled={pending || uploading}>Save draft</AdminButton>}
+      </div>
     </form>
   </>;
 

@@ -103,7 +103,7 @@ export function VariantFields({ images, variants = [], defaultAllSizes = false }
       <label className={alignedLabel}><span>Price per pair (BDT)</span>
         <input className={controlClass} name="variant-price" type="number" min="0" step="0.01" required />
       </label>
-      <label className={alignedLabel}><span>Opening stock per variant</span>
+      <label className={alignedLabel}><span>Stock per colour and size</span>
         <input className={controlClass} name="variant-stock" type="number" min="0" max="10000" step="1" defaultValue="0" required />
       </label>
       {activeLocations.length === 1 ? <input type="hidden" name="variant-location" value={stockLocation} /> : <label className={alignedLabel}><span>Inventory location</span>
@@ -157,16 +157,19 @@ export function VariantFields({ images, variants = [], defaultAllSizes = false }
                 <Trash2 size={16} aria-hidden="true" />
               </AdminButton>
             </div>
-            <div className="grid gap-3 sm:grid-cols-2">
-              <div className={fieldLabelClass}>
-                <span>Main colour</span>
-                <SwatchPicker label={`Main colour ${index + 1}`} value={row.body} onChange={value => updateRow(row.id, 'body', value)} />
+            <details>
+              <summary className="cursor-pointer text-sm font-medium text-neutral-700">Pick swatches</summary>
+              <div className="mt-2 grid gap-3 sm:grid-cols-2">
+                <div className={fieldLabelClass}>
+                  <span>Main colour</span>
+                  <SwatchPicker label={`Main colour ${index + 1}`} value={row.body} onChange={value => updateRow(row.id, 'body', value)} />
+                </div>
+                <div className={fieldLabelClass}>
+                  <span>Waistband colour</span>
+                  <SwatchPicker label={`Waistband colour ${index + 1}`} value={row.band} onChange={value => updateRow(row.id, 'band', value)} />
+                </div>
               </div>
-              <div className={fieldLabelClass}>
-                <span>Waistband colour</span>
-                <SwatchPicker label={`Waistband colour ${index + 1}`} value={row.band} onChange={value => updateRow(row.id, 'band', value)} />
-              </div>
-            </div>
+            </details>
             {row.colour ? <>
               <input type="hidden" name="variant-colour" value={row.colour} />
               {row.body && <input type="hidden" name={`variant-swatch:${row.colour}`} value={row.body} />}
@@ -192,7 +195,7 @@ export function VariantFields({ images, variants = [], defaultAllSizes = false }
         <input className={controlClass} name="variant-sku-prefix" maxLength={60} pattern="[A-Za-z0-9][A-Za-z0-9._\-]*" placeholder="Generated automatically" />
       </label>
     </details>
-    <p className="text-sm text-neutral-600">{count} {count === 1 ? 'variant' : 'variants'} from the selected colours and sizes. SKUs are generated automatically.</p>
+    <p className="text-sm text-neutral-600">{count} {count === 1 ? 'variant' : 'variants'} · Automatic SKUs</p>
   </div>;
 }
 
