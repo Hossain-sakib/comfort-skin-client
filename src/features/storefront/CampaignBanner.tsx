@@ -37,7 +37,7 @@ export function BannerFrame({ artwork, children, actions, featured = false, full
   featured?: boolean;
   fullImage?: boolean;
 }) {
-  return <section className={`grid overflow-hidden rounded-md border border-neutral-800 bg-neutral-950 text-white md:grid-cols-2 ${featured ? 'md:h-[540px] lg:h-[620px]' : 'md:h-[clamp(23rem,28vw,32rem)]'}`}>
+  return <section className={`grid overflow-hidden rounded-md bg-neutral-950 text-white md:grid-cols-2 ${featured ? 'md:aspect-[3] md:min-h-[540px] lg:min-h-[620px]' : 'border border-neutral-800 md:h-[clamp(23rem,28vw,32rem)]'}`}>
     <div className={`relative aspect-[1.35] overflow-hidden md:order-2 md:aspect-auto ${fullImage ? 'bg-[#c4bfbd] [&_img]:object-contain' : 'bg-neutral-800'}`}>
       {artwork}
     </div>

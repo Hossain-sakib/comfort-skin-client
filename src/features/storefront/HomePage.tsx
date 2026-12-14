@@ -17,7 +17,9 @@ const lightLink = `${actionLink} border-transparent bg-[#fafafa] text-[#171717] 
 const arrow = 'shrink-0 motion-safe:transition-transform motion-safe:group-hover:translate-x-0.5';
 function HomeHero({ banner }: { banner: Banner }) {
   const artwork = bannerArtwork(banner) ? banner : exportBanner;
-  return <BannerFrame featured fullImage={bannerArtwork(artwork)?.desktop.startsWith('/catalog/campaign-model-')} artwork={<BannerImage banner={artwork} hero />} actions={<BannerActions banner={banner} />}>
+  const source = bannerArtwork(artwork)?.desktop;
+  const portrait = source !== exportBanner.desktopImage && source?.startsWith('/catalog/campaign-model-');
+  return <BannerFrame featured fullImage={portrait} artwork={<BannerImage banner={artwork} hero />} actions={<BannerActions banner={banner} />}>
     <h2 className="mt-auto max-w-[16ch] font-display text-[clamp(1.75rem,4vw,3.75rem)] leading-[1.04] font-[750] tracking-[-.052em] text-balance wrap-anywhere">{banner.headline}</h2>
     {banner.body && <p className="mb-auto max-w-[40ch] text-sm leading-relaxed text-neutral-300 sm:text-base">{banner.body}</p>}
   </BannerFrame>;
