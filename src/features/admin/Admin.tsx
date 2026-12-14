@@ -6,7 +6,7 @@ import { PasswordChange } from '../account/PasswordChange';
 import { Preloader } from '../../components/Preloader';
 import { Fragment, useEffect, useRef, useState, type FormEvent, type ReactNode } from 'react';
 import { Link, Navigate, NavLink, Route, Routes, useLocation, useParams, useSearchParams } from 'react-router-dom';
-import { ArrowDownToLine, ArrowRight, Boxes, ChevronDown, ChartNoAxesCombined, ClipboardList, Eye, EyeOff, Layers3, LayoutDashboard, LogOut, Menu, Package, Pencil, Plus, Search, Store, X } from 'lucide-react';
+import { ArrowDownToLine, ArrowRight, Boxes, ChevronDown, ChartNoAxesCombined, ClipboardList, Eye, EyeOff, Layers3, LayoutDashboard, LogOut, Menu, Package, Pencil, Plus, Search, Settings, Store, UserRound, X } from 'lucide-react';
 import { api, ApiError, type Role, type User } from '../../lib/api';
 import { useResource } from '../storefront/model';
 import { Brand } from '../../components/Brand';
@@ -21,7 +21,14 @@ import { asRow, dataRows, display, rowId, string, type Row } from './model';
 import { AdminButton, AdminNotice, AdminPageHeading, AdminPanel, AdminPanelHeading, adminActionClass, controlClass, fieldLabelClass } from './ui';
 
 const staff = (user: User | null): user is User => Boolean(user && user.role !== 'customer');
-const groups = ['Operations', 'Catalog', 'Wholesale', 'Store content', 'Reports', 'Settings'];
+const groups = [
+  { name: 'Operations', Icon: ClipboardList },
+  { name: 'Catalog', Icon: Package },
+  { name: 'Wholesale', Icon: Boxes },
+  { name: 'Store content', Icon: Store },
+  { name: 'Reports', Icon: ChartNoAxesCombined },
+  { name: 'Settings', Icon: Settings },
+];
 const label = (value: string) => ({
   sku: 'SKU', id: 'ID', storefrontStatus: 'Storefront', onHand: 'On hand', createdAt: 'Created in Dhaka', startsAt: 'Starts in Dhaka', endsAt: 'Ends in Dhaka',
 }[value] ?? titleCase(value));
@@ -31,7 +38,7 @@ const saveTo = (path: string, method: string, body: Row, key: string) => api<unk
 const authLayout = 'grid min-h-screen place-items-center bg-[#e8e8e8] p-5 [--font-display:var(--font-sans)]';
 const actionGroup = 'flex flex-wrap items-center gap-2';
 const workspaceNav = ({ isActive }: { isActive: boolean }) =>
-  `flex min-h-11 items-center gap-2 rounded-sm px-3 py-2 text-sm no-underline hover:bg-neutral-100 focus-visible:outline-2 focus-visible:outline-offset-2 ${isActive ? 'bg-neutral-950 font-semibold text-white hover:bg-neutral-800' : 'text-neutral-800'}`;
+  `flex min-h-11 items-center gap-2 rounded-sm px-3 py-2 text-sm no-underline hover:bg-neutral-100 focus-visible:outline-2 focus-visible:outline-offset-[-2px] ${isActive ? 'bg-neutral-950 font-semibold text-white hover:bg-neutral-800 focus-visible:outline-white' : 'text-neutral-800'}`;
 const mobileNav = ({ isActive }: { isActive: boolean }) =>
   `grid min-h-12 min-w-0 flex-1 place-content-center justify-items-center gap-1 rounded-md px-1 text-center text-xs no-underline ${isActive ? 'bg-[#e8e8e8] font-semibold text-neutral-950' : 'text-neutral-700 hover:bg-neutral-100'}`;
 const primaryResources = [
@@ -102,23 +109,28 @@ export default function Admin() {
         </div>
         <nav aria-label="Workspace">
           <NavLink className={workspaceNav} to="/admin" end onClick={() => setMenu(false)}><Layers3 size={17} aria-hidden="true" />Overview</NavLink>
-          <NavLink className={workspaceNav} to="/admin/account" onClick={() => setMenu(false)}>My account</NavLink>
-          {user.role === 'admin' && <NavLink className={workspaceNav} to="/admin/marketing" onClick={() => setMenu(false)}>Meta marketing</NavLink>}
+          <NavLink className={workspaceNav} to="/admin/account" onClick={() => setMenu(false)}><UserRound size={17} className="shrink-0" aria-hidden="true" />My account</NavLink>
+          {user.role === 'admin' && <NavLink className={workspaceNav} to="/admin/marketing" onClick={() => setMenu(false)}><ChartNoAxesCombined size={17} className="shrink-0" aria-hidden="true" />Meta marketing</NavLink>}
           <label className="relative mt-3 block">
             <Search size={15} aria-hidden="true" className="pointer-events-none absolute top-3.5 left-3 text-neutral-400" />
             <input type="search" aria-label="Find a dashboard page" value={pageSearch} onChange={(event) => setPageSearch(event.target.value)}
               placeholder="Find a page" className="min-h-11 w-full rounded border border-neutral-300 bg-neutral-50 py-2 pr-2 pl-9 text-sm text-neutral-950 placeholder:text-neutral-600" />
           </label>
           {pageQuery && matchedPages.length === 0 && <p className="px-2 py-3 text-sm text-neutral-600" role="status">No pages match.</p>}
-          {groups.map(group => {
+          {groups.map(({ name: group, Icon }) => {
             const entries = matchedPages.filter(([, definition]) => definition.group === group);
             const active = entries.some(([key]) => location.pathname === `/admin/${key}`);
-            return entries.length > 0 && <details className="group mt-2 rounded-md border border-neutral-200" key={group + (active ? '-active' : '')} open={Boolean(pageQuery) || active || (group === 'Catalog' || group === 'Store content') || undefined}>
-              <summary className="flex min-h-11 cursor-pointer list-none items-center justify-between gap-2 px-3 text-sm font-semibold hover:bg-neutral-100 [&::-webkit-details-marker]:hidden">
-                {group}<ChevronDown size={15} className="transition-transform group-open:rotate-180" aria-hidden="true" />
+            return entries.length > 0 && <details className="group mt-2 rounded-md" key={group + (active ? '-active' : '')} open={Boolean(pageQuery) || active || (group === 'Catalog' || group === 'Store content') || undefined}>
+              <summary className="flex min-h-11 cursor-pointer list-none items-center gap-2 rounded-md px-3 text-sm font-semibold hover:bg-neutral-100 [&::-webkit-details-marker]:hidden">
+                <Icon size={17} className="shrink-0" aria-hidden="true" />{group}<ChevronDown size={15} className="ml-auto shrink-0 transition-transform group-open:rotate-180" aria-hidden="true" />
               </summary>
               <div className="grid gap-1 p-1">
-                {entries.map(([key, definition]) => <NavLink className={workspaceNav} key={key} to={`/admin/${key}`} onClick={() => { setMenu(false); setPageSearch(''); }}>{definition.title}</NavLink>)}
+                {entries.map(([key, definition]) => {
+                  const ShortcutIcon = primaryResources.find(resource => resource.id === key)?.Icon;
+                  return <NavLink className={workspaceNav} key={key} to={`/admin/${key}`} onClick={() => { setMenu(false); setPageSearch(''); }}>
+                    {ShortcutIcon && <ShortcutIcon size={16} className="shrink-0" aria-hidden="true" />}{definition.title}
+                  </NavLink>;
+                })}
               </div>
             </details>;
 

@@ -16,7 +16,7 @@ const picker = [
 
 export function SelectControl({ className = '', ...props }: ComponentPropsWithoutRef<'select'>) {
   return <span className="group relative block min-w-0">
-    <select {...props} className={`${className} ${picker} block h-12 w-full min-w-0 cursor-pointer appearance-none overflow-hidden pr-10 text-ellipsis whitespace-nowrap disabled:cursor-default disabled:opacity-65`} />
+    <select {...props} className={`${className} ${picker} block h-12 w-full min-w-0 cursor-pointer appearance-none overflow-hidden pr-10 text-ellipsis whitespace-nowrap focus:border-neutral-950 focus:outline-none focus-visible:[outline:2px_solid_#171717]! focus-visible:[outline-offset:-2px]! disabled:cursor-default disabled:opacity-65`} />
     <span className="pointer-events-none absolute inset-y-0 right-0 grid w-10 place-items-center text-neutral-700" aria-hidden="true">
       <ChevronDown className="motion-safe:transition-transform group-has-[select:open]:rotate-180" size={16} strokeWidth={1.7} />
     </span>
