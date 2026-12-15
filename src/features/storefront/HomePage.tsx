@@ -8,7 +8,7 @@ import { BannerActions, BannerFrame, BannerImage, bannerArtwork } from './Campai
 import { Preloader } from '../../components/Preloader';
 import { Reveal } from './Reveal';
 import { useResource, type Banner, type Collection, type Product } from './model';
-import { buttonOutline, buttonPrimary, contentWidth, underlinedLink } from './styles';
+import { buttonOutline, buttonPrimary, campaignActions, contentWidth, underlinedLink } from './styles';
 
 const title = 'font-display text-[clamp(1.45rem,3vw,2.75rem)] leading-[1.12] font-[720] tracking-[-.045em] text-balance';
 const section = `${contentWidth} scroll-mt-20 py-[clamp(2.25rem,5.5vw,5rem)]`;
@@ -118,7 +118,7 @@ function PackOptions() {
               <h3 className="font-display text-[clamp(1.25rem,2.8vw,2.25rem)] leading-tight font-[750] tracking-[-.05em]">{option.title}</h3>
               <p className="mt-2 text-sm leading-relaxed text-neutral-700 sm:text-base">{option.copy}</p>
             </div>
-            <div className="flex flex-wrap items-center gap-2 [&>*]:px-4">
+            <div className={campaignActions}>
               <Link className={buttonPrimary} to={`/shop?pack=${option.pairs}`}>Browse styles</Link>
               <Link className={buttonOutline} to={option.secondary.to}>{option.secondary.label}</Link>
             </div>
