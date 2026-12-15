@@ -40,9 +40,9 @@ export function BannerFrame({ artwork, children, actions, featured = false }: {
     <div className="relative aspect-[1.35] min-w-0 overflow-hidden bg-neutral-800 md:order-2 md:aspect-auto">
       {artwork}
     </div>
-    <div className="grid min-h-[17rem] min-w-0 grid-rows-[minmax(0,1fr)_auto] gap-3 p-4 sm:p-6 md:min-h-0 md:px-[clamp(1.5rem,4.5vw,5.5rem)] md:pt-8 md:pb-12">
-      <div className="flex min-h-0 flex-col gap-3 overflow-y-auto [scrollbar-width:thin]">{children}</div>
-      <div className="flex w-full min-w-0 flex-wrap gap-2 [&>*]:max-w-full [&>*]:flex-[1_0_auto] [&>*]:px-3 [&>*]:whitespace-nowrap" aria-label="Banner actions" role="group">{actions}</div>
+    <div className="flex min-w-0 flex-col justify-center gap-5 px-5 py-7 sm:px-6 md:px-[clamp(1.5rem,4.5vw,5.5rem)] md:py-10">
+      <div className="flex min-w-0 flex-col gap-3">{children}</div>
+      <div className="flex min-w-0 flex-wrap items-center gap-2 [&>*]:max-w-full [&>*]:px-4 [&>*]:whitespace-nowrap" aria-label="Banner actions" role="group">{actions}</div>
     </div>
   </section></div>;
 }
@@ -62,7 +62,7 @@ export function BannerActions({ banner }: { banner: Banner }) {
 export function CampaignBanner({ banner }: { banner: Banner }) {
   const artwork = bannerArtwork(banner) ? banner : { ...banner, desktopImage: '/catalog/comfort-skin-catalog-editorial.webp', alt: '' };
   return <BannerFrame artwork={<BannerImage banner={artwork} />} actions={<BannerActions banner={banner} />}>
-    <h2 className="mt-auto font-display text-[clamp(1.5rem,3.45vw,3rem)] leading-[1.12] font-bold tracking-[-.055em] text-balance wrap-anywhere">{banner.headline}</h2>
-    {banner.body && <p className="mb-auto max-w-[40ch] leading-relaxed wrap-anywhere text-neutral-300">{banner.body}</p>}
+    <h2 className="font-display text-[clamp(1.5rem,3.45vw,3rem)] leading-[1.12] font-bold tracking-[-.055em] text-balance wrap-anywhere">{banner.headline}</h2>
+    {banner.body && <p className="max-w-[40ch] leading-relaxed wrap-anywhere text-neutral-300">{banner.body}</p>}
   </BannerFrame>;
 }
