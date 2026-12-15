@@ -42,7 +42,7 @@ const workspaceNav = ({ isActive }: { isActive: boolean }) =>
 const mobileNav = ({ isActive }: { isActive: boolean }) =>
   `grid min-h-12 min-w-0 flex-1 place-content-center justify-items-center gap-1 rounded-md px-1 text-center text-xs no-underline ${isActive ? 'bg-[#e8e8e8] font-semibold text-neutral-950' : 'text-neutral-700 hover:bg-neutral-100'}`;
 const primaryResources = [
-  { id: 'products', title: 'Products', Icon: Package },
+  { id: 'products', title: 'Products' },
   { id: 'orders', title: 'Orders', Icon: ClipboardList },
   { id: 'inventory', title: 'Inventory', Icon: Boxes },
 ];
@@ -97,7 +97,7 @@ export default function Admin() {
     <nav className="fixed inset-x-0 bottom-0 z-30 flex gap-1 border-t border-[#d6d6d6] bg-white/95 px-2 pt-1 pb-[calc(.25rem+env(safe-area-inset-bottom))] backdrop-blur-md min-[761px]:hidden print:hidden" aria-label="Quick navigation">
       <NavLink className={mobileNav} end to="/admin" onClick={() => setMenu(false)}><Layers3 size={18} aria-hidden="true" />Overview</NavLink>
       {primaryResources.filter(({ id }) => resources[id].roles.includes(user.role)).map(({ id, title, Icon }) =>
-        <NavLink className={mobileNav} key={id} to={`/admin/${id}`} onClick={() => setMenu(false)}><Icon size={18} aria-hidden="true" />{title}</NavLink>)}
+        <NavLink className={mobileNav} key={id} to={`/admin/${id}`} onClick={() => setMenu(false)}>{Icon && <Icon size={18} aria-hidden="true" />}{title}</NavLink>)}
     </nav>
     {menu && <button type="button" aria-label="Close workspace navigation" onClick={() => setMenu(false)}
       className="fixed inset-0 z-20 bg-black/40 min-[761px]:hidden" />}
