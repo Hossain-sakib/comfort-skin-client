@@ -4,3 +4,13 @@
   --font-sans: "Montserrat Variable", Arial, sans-serif;
   --font-display: "Montserrat Variable", Arial, sans-serif;
 }
+
+@layer base {
+  button,
+  input[type="button"],
+  input[type="submit"],
+  input[type="reset"],
+  [role="button"] {
+    white-space: nowrap;
+  }
+}
