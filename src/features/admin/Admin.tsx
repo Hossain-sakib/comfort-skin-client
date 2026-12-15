@@ -310,6 +310,7 @@ function ResourcePage({ resource, role }: { resource: Resource; role: Role }) {
   }, [resource]);
 
   const editable = resource.fields && (!resource.writers || resource.writers.includes(role));
+  const canAdjustStock = resource === resources.inventory && (role === 'admin' || role === 'inventory');
   const canManageCatalog = resource === resources.products && (role === 'admin' || role === 'inventory');
   const inProductSection = resource === resources.products;
   const productFilter = resource === resources.variants ? params.get('product') : null;
@@ -385,6 +386,15 @@ function ResourcePage({ resource, role }: { resource: Resource; role: Role }) {
     setSavedProductId('');
     setSelected(undefined);
     setPreview(undefined);
+    if (canAdjustStock) {
+      setEditor({
+        title: `Adjust stock for ${string(row.sku)}`,
+        path: '/admin/inventory/adjust',
+        fields: adjustFields,
+        initial: { variantId: row.variantId, locationId: row.locationId },
+      });
+      return;
+    }
     setEditor({ title: inProductSection ? 'Edit product' : 'Edit record', path: resource.path + '/' + rowId(row), method: 'PATCH', fields: resource.fields ?? [], initial: row });
   }
 
@@ -447,7 +457,7 @@ function ResourcePage({ resource, role }: { resource: Resource; role: Role }) {
       <div className={actionGroup}>
         {editable && <AdminButton tone="primary" onClick={() => setEditor({ title: resource === resources.users ? 'Create staff account' : inProductSection ? 'Add product' : resource === resources.variants ? 'Add variant' : 'Create ' + resource.title.toLowerCase().replace(/s$/, ''), path: resource.path, fields: resource.fields ?? [],
           initial: resource === resources.variants && productFilter ? { productId: productFilter } : undefined })}><Plus size={17} aria-hidden="true" /> {resource === resources.users ? 'Add staff' : inProductSection ? 'Add product' : resource === resources.variants ? 'Add variant' : 'Create'}</AdminButton>}
-        {resource.path === '/admin/inventory' && ['admin', 'inventory'].includes(role) && <AdminButton tone="primary" onClick={() => setEditor({ title: 'Adjust stock', path: '/admin/inventory/adjust', fields: adjustFields })}><Plus size={17} aria-hidden="true" /> Adjust stock</AdminButton>}
+        {canAdjustStock && <AdminButton tone="primary" onClick={() => setEditor({ title: 'Adjust stock', path: '/admin/inventory/adjust', fields: adjustFields })}><Plus size={17} aria-hidden="true" /> Adjust stock</AdminButton>}
         {resource.group === 'Reports' && <a className={adminActionClass()} href={'/api' + resource.path + '.csv'}><ArrowDownToLine size={17} aria-hidden="true" /> Download CSV</a>}
         {resource === resources.sales && <Link to="/admin" className={adminActionClass()}><ChartNoAxesCombined size={17} aria-hidden="true" /> Revenue chart</Link>}
         {resource.path === '/admin/media' && <AssetUpload onUpload={() => refresh('Image uploaded.')} />}
@@ -542,7 +552,7 @@ function ResourcePage({ resource, role }: { resource: Resource; role: Role }) {
         </>}
       </div>}
       {loading ? <Preloader label="Loading records…" /> : matching.length === 0 ? <p className="p-4">No records found.</p> :
-        <Table rows={pageRows} columns={columns} selection={canBulkEdit ? { checked, toggle: toggleRow, disabled: bulkBusy } : undefined} onOpen={open} expanded={selectedId ? { id: selectedId, content: rowDetails } : undefined} onEdit={(inProductSection || resource === resources.variants) && editable ? edit : undefined} />}
+        <Table rows={pageRows} columns={columns} selection={canBulkEdit ? { checked, toggle: toggleRow, disabled: bulkBusy } : undefined} onOpen={open} expanded={selectedId ? { id: selectedId, content: rowDetails } : undefined} onEdit={canAdjustStock || ((inProductSection || resource === resources.variants) && editable) ? edit : undefined} />}
       {pageCount > 1 && <nav aria-label="Variant pages" className="flex flex-wrap items-center justify-between gap-2 border-t border-neutral-200 p-3">
         <span className="text-sm tabular-nums">Page {currentPage} of {pageCount}</span>
         <div className="flex gap-2">
