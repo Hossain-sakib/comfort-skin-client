@@ -9,7 +9,6 @@ import { Failure, Page } from '../../components/Page';
 import { OrderSummary, SummaryTotals } from '../cart/OrderSummary';
 import { AddressFields, readAddress } from './AddressFields';
 import { useCheckoutQuote } from './useCheckoutQuote';
-import { formText } from '../../lib/forms';
 import { orderReference, persistedKey, readOrderResponse, type CheckoutPayload, type Order } from '../orders/model';
 import { ContactCode, ContactMethodPicker } from '../identity/ContactControls';
 import { contactMatches, isContactValid, normalizeContact, profileContact, type ContactKind, type VerificationSettings, type VerifiedContact } from '../identity/contact';
