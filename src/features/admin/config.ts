@@ -67,6 +67,7 @@ export const resources: Record<string, Resource> = {
   ] },
   categories: { title: 'Categories', group: 'Catalog', path: '/admin/categories', columns: ['name','slug','active'], roles: catalog, fields: named },
   collections: { title: 'Collections', group: 'Catalog', path: '/admin/collections', columns: ['name','slug','active'], roles: catalog, fields: named },
+  'shipping-methods': { title: 'Shipping methods', group: 'Settings', path: '/admin/shipping-methods', columns: [], roles: ['admin'] },
   'payment-methods': { title: 'Payment methods', group: 'Settings', path: '/admin/payment-methods', columns: [], roles: ['admin'] },
   'wholesale-contact': { title: 'Wholesale contact', group: 'Wholesale', path: '/admin/wholesale-contact', columns: [], roles: ['admin'] },
   'wholesale-applications': { title: 'Buyer applications', group: 'Wholesale', path: '/admin/wholesale-applications', columns: ['businessName','contactName','email','phone','status','createdAt'], roles: commerce },

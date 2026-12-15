@@ -1,9 +1,10 @@
+import type { ShippingMethod } from './shipping';
 import { manualPaymentLabels, type ManualPaymentOption } from '../payments/manual';
 import { Preloader } from '../../components/Preloader';
 import { useId, useMemo, useRef, useState, type FormEvent } from 'react';
 import { Link, Navigate, useNavigate } from 'react-router-dom';
 import { CheckCircle2 } from 'lucide-react';
-import { ApiError, api, type User } from '../../lib/api';
+import { ApiError, api, money, type User } from '../../lib/api';
 import { Failure, Page } from '../../components/Page';
 import { OrderSummary, SummaryTotals } from '../cart/OrderSummary';
 import { AddressFields, readAddress } from './AddressFields';
@@ -57,7 +58,7 @@ function CheckoutDiscount({ pricing, busy }: { pricing: ReturnType<typeof useChe
   </form>;
 }
 
-type CheckoutSettings = VerificationSettings & { codEnabled?: boolean; manualPaymentOptions?: Pick<ManualPaymentOption, 'provider'>[] };
+type CheckoutSettings = VerificationSettings & { codEnabled?: boolean; shippingMethods?: ShippingMethod[]; manualPaymentOptions?: Pick<ManualPaymentOption, 'provider'>[] };
 
 function CheckoutForm({ settings, initialProof, onOrderPlaced }: {
   settings: CheckoutSettings;
@@ -78,7 +79,10 @@ function CheckoutForm({ settings, initialProof, onOrderPlaced }: {
     }
     return [...totals.values()];
   }, [items]);
-  const pricing = useCheckoutQuote(orderItems);
+  const shippingMethods = settings.shippingMethods;
+  const [shippingMethodId, setShippingMethodId] = useState(() => shippingMethods?.[0]?.id);
+  const hasShippingOption = shippingMethods === undefined || shippingMethods.length > 0;
+  const pricing = useCheckoutQuote(orderItems, shippingMethodId);
   const paymentOptions = settings.manualPaymentOptions ?? [];
   const codEnabled = settings.codEnabled !== false;
   const hasPaymentOption = codEnabled || paymentOptions.length > 0;
@@ -101,7 +105,7 @@ function CheckoutForm({ settings, initialProof, onOrderPlaced }: {
   const methods = profile ? [profile.kind] : Array.from(new Set([...providers, ...(proof ? [proof.kind] : [])]));
   const staff = Boolean(user && user.role !== 'customer');
   const profileMismatch = Boolean(user && !contactMatches(profile, method, destination));
-  const canOrder = hasPaymentOption && verified && Boolean(pricing.quote) && !(verificationRequired && staff);
+  const canOrder = hasShippingOption && hasPaymentOption && verified && Boolean(pricing.quote) && !(verificationRequired && staff);
   const prices = new Map(pricing.quote?.items.map(({ variantId, unitPrice }) => [String(variantId), unitPrice]));
   const quotedLines = pricing.quote && items.map((item) => {
     const unitPrice = item.components
@@ -164,6 +168,7 @@ function CheckoutForm({ settings, initialProof, onOrderPlaced }: {
       address,
       paymentMethod: manualProvider ? 'manual' : 'cod',
       manualProvider,
+      shippingMethodId,
       discountCode: pricing.appliedCode || undefined,
     };
     submitGuard.current = true;
@@ -207,6 +212,15 @@ function CheckoutForm({ settings, initialProof, onOrderPlaced }: {
             {!profile && !staff && methods.length > 1 && <ContactMethodPicker methods={methods} value={method} onChange={changeMethod} />}
             {verificationControls()}
           </> : undefined} />
+        {shippingMethods && <fieldset className={formSection}>
+          <legend className={legend}>Shipping method</legend>
+          {!hasShippingOption && <p role="status">Delivery is temporarily unavailable.</p>}
+          {shippingMethods.map(method => <label className={inline} key={method.id}>
+            <input className="size-4 accent-neutral-950" type="radio" name="shippingMethod" value={method.id}
+              checked={shippingMethodId === method.id} onChange={() => setShippingMethodId(method.id)} />
+            {method.name} · {money(method.fee)}
+          </label>)}
+        </fieldset>}
         <fieldset className={formSection}>
           <legend className={legend}>Payment</legend>
           {codEnabled && <label className={inline}><input className="size-4 accent-neutral-950" type="radio" name="paymentMethod" value="cod" defaultChecked /> Cash on delivery</label>}

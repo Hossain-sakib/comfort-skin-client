@@ -45,7 +45,7 @@ function OrderSummary({ order }: { order: Order }) {
       })}</tbody>
     </table></div>}
     {typeof order.subtotal === 'number' && <p>Subtotal {money(order.subtotal)}</p>}
-    {typeof order.shipping === 'number' && <p>Delivery {money(order.shipping)}</p>}
+    {typeof order.shipping === 'number' && <p>{order.shippingMethod ?? 'Delivery'} {money(order.shipping)}</p>}
     {Boolean(order.discount) && <p>Discount −{money(order.discount ?? 0)}</p>}
     {typeof order.total === 'number' && <p><strong>Total {money(order.total)}</strong></p>}
     {order.paymentMethod && <p>{order.paymentMethod === 'cod' ? 'Cash on delivery' : 'Manual payment'}</p>}

@@ -1,4 +1,5 @@
 import { VariantGenerator } from './VariantGenerator';
+import { ShippingSettings } from './ShippingSettings';
 import { PaymentSettings } from './PaymentSettings';
 import { WholesaleContactSettings } from './WholesaleContactSettings';
 import { MetaSettings } from '../marketing/MetaSettings';
@@ -143,6 +144,7 @@ export default function Admin() {
           <Route index element={<Dashboard user={user} />} />
           <Route path="account" element={<><AdminPageHeading title="My account" /><div className="grid max-w-xl gap-4"><ProfileSettings user={user} onSave={setUser} /><PasswordChange /></div></>} />
           {user.role === 'admin' && <Route path="marketing" element={<MetaSettings />} />}
+          {user.role === 'admin' && <Route path="shipping-methods" element={<ShippingSettings />} />}
           {user.role === 'admin' && <Route path="payment-methods" element={<PaymentSettings />} />}
           {user.role === 'admin' && <Route path="wholesale-contact" element={<WholesaleContactSettings />} />}
           <Route path=":section" element={<Section role={user.role} />} />

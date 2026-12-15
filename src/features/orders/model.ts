@@ -17,6 +17,7 @@ export interface CheckoutPayload {
   address: Address;
   paymentMethod: 'cod' | 'manual';
   manualProvider?: ManualPaymentProvider;
+  shippingMethodId?: number;
   discountCode?: string;
 }
 
@@ -56,6 +57,7 @@ export interface Order {
   subtotal?: number;
   discount?: number;
   shipping?: number;
+  shippingMethod?: string;
   deliveryFee?: number;
   total?: number;
   trackingNumber?: string;
