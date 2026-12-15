@@ -1,3 +1,4 @@
+import type { ManualPaymentOption, ManualPaymentProvider } from '../payments/manual';
 import type { EntityId } from '../storefront/model';
 
 export interface Address {
@@ -15,6 +16,7 @@ export interface CheckoutPayload {
   items: { variantId: EntityId; quantity: number }[];
   address: Address;
   paymentMethod: 'cod' | 'manual';
+  manualProvider?: ManualPaymentProvider;
   discountCode?: string;
 }
 
@@ -49,6 +51,8 @@ export interface Order {
   fulfillmentStatus?: string;
   paymentStatus?: string;
   paymentMethod?: string;
+  manualPayment?: ManualPaymentOption;
+  expiresAt?: string;
   subtotal?: number;
   discount?: number;
   shipping?: number;
