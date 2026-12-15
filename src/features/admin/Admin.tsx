@@ -30,7 +30,7 @@ const groups = [
   { name: 'Settings', Icon: Settings },
 ];
 const label = (value: string) => ({
-  sku: 'SKU', id: 'ID', storefrontStatus: 'Storefront', onHand: 'On hand', createdAt: 'Created in Dhaka', startsAt: 'Starts in Dhaka', endsAt: 'Ends in Dhaka',
+  sku: 'SKU', id: 'ID', storefrontStatus: 'Storefront', onHand: 'On hand', createdAt: 'Created in Dhaka', startsAt: 'Starts at', endsAt: 'Ends at',
 }[value] ?? titleCase(value));
 const saveTo = (path: string, method: string, body: Row, key: string) => api<unknown>(path, {
   method, body: JSON.stringify(body), headers: { 'Idempotency-Key': key },
