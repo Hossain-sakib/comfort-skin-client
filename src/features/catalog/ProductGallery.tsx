@@ -5,6 +5,10 @@ import { CatalogImage, ProductArtworkPlaceholder } from './ProductGrid';
 
 const galleryButton = 'grid size-11 shrink-0 place-items-center rounded border border-neutral-300 bg-white text-black hover:bg-neutral-100';
 
+export function photoForColor(photos: ProductImage[], color: string) {
+  return photos.find(image => image.color === color) ?? photos.find(image => image.colors?.includes(color));
+}
+
 export function ProductGallery({ product, color, pack, setColors }: { product: Product; color: string; pack: number; setColors: string[] }) {
   const [kind, setKind] = useState<'product' | 'packaging'>('product');
   const [selected, setSelected] = useState<string>();
@@ -28,7 +32,7 @@ export function ProductGallery({ product, color, pack, setColors }: { product: P
   const printed = /print|camouflage|check/i.test(color);
   const preferred = currentKind === 'packaging'
     ? boxes.find(image => image.url.includes('print-retail') === printed)
-    : matchingPhotos[0] ?? photos.find(image => image.colors?.includes(color));
+    : photoForColor(photos, color);
   const index = Math.max(0, shown.findIndex(image => image.url === (selected ?? preferred?.url)));
   const photo = shown[index];
 
