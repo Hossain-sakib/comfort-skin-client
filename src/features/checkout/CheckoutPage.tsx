@@ -57,7 +57,7 @@ function CheckoutDiscount({ pricing, busy }: { pricing: ReturnType<typeof useChe
   </form>;
 }
 
-type CheckoutSettings = VerificationSettings & { manualPaymentOptions?: Pick<ManualPaymentOption, 'provider'>[] };
+type CheckoutSettings = VerificationSettings & { codEnabled?: boolean; manualPaymentOptions?: Pick<ManualPaymentOption, 'provider'>[] };
 
 function CheckoutForm({ settings, initialProof, onOrderPlaced }: {
   settings: CheckoutSettings;
@@ -80,6 +80,8 @@ function CheckoutForm({ settings, initialProof, onOrderPlaced }: {
   }, [items]);
   const pricing = useCheckoutQuote(orderItems);
   const paymentOptions = settings.manualPaymentOptions ?? [];
+  const codEnabled = settings.codEnabled !== false;
+  const hasPaymentOption = codEnabled || paymentOptions.length > 0;
   const verificationRequired = Boolean(settings.verificationRequired);
   const providers = settings.verificationMethods ?? [];
   const profile = profileContact(user);
@@ -99,7 +101,7 @@ function CheckoutForm({ settings, initialProof, onOrderPlaced }: {
   const methods = profile ? [profile.kind] : Array.from(new Set([...providers, ...(proof ? [proof.kind] : [])]));
   const staff = Boolean(user && user.role !== 'customer');
   const profileMismatch = Boolean(user && !contactMatches(profile, method, destination));
-  const canOrder = verified && Boolean(pricing.quote) && !(verificationRequired && staff);
+  const canOrder = hasPaymentOption && verified && Boolean(pricing.quote) && !(verificationRequired && staff);
   const prices = new Map(pricing.quote?.items.map(({ variantId, unitPrice }) => [String(variantId), unitPrice]));
   const quotedLines = pricing.quote && items.map((item) => {
     const unitPrice = item.components
@@ -207,9 +209,10 @@ function CheckoutForm({ settings, initialProof, onOrderPlaced }: {
           </> : undefined} />
         <fieldset className={formSection}>
           <legend className={legend}>Payment</legend>
-          <label className={inline}><input className="size-4 accent-neutral-950" type="radio" name="paymentMethod" value="cod" defaultChecked /> Cash on delivery</label>
-          {paymentOptions.map(option => <label key={option.provider} className={inline}>
-            <input className="size-4 accent-neutral-950" type="radio" name="paymentMethod" value={option.provider} /> {manualPaymentLabels[option.provider]} (manual transfer)
+          {codEnabled && <label className={inline}><input className="size-4 accent-neutral-950" type="radio" name="paymentMethod" value="cod" defaultChecked /> Cash on delivery</label>}
+          {!hasPaymentOption && <p role="status">No payment methods are available at the moment.</p>}
+          {paymentOptions.map((option, index) => <label key={option.provider} className={inline}>
+            <input className="size-4 accent-neutral-950" type="radio" name="paymentMethod" value={option.provider} defaultChecked={!codEnabled && index === 0} /> {manualPaymentLabels[option.provider]} (manual transfer)
           </label>)}
         </fieldset>
       </form>
