@@ -1,7 +1,7 @@
 import type { ReactNode } from 'react';
 import { Link } from 'react-router-dom';
 import { bannerLink, responsiveMedia, type Banner } from './model';
-import { buttonWhite } from './styles';
+import { buttonWhite, campaignActions } from './styles';
 
 export function bannerArtwork(banner?: Banner) {
   const mobile = banner?.mobileImage || banner?.mobileImageUrl;
@@ -42,7 +42,7 @@ export function BannerFrame({ artwork, children, actions, featured = false }: {
     </div>
     <div className="flex min-w-0 flex-col justify-center gap-5 px-5 py-7 sm:px-6 md:px-[clamp(1.5rem,4.5vw,5.5rem)] md:py-10">
       <div className="flex min-w-0 flex-col gap-3">{children}</div>
-      <div className="flex min-w-0 flex-wrap items-center gap-2 [&>*]:max-w-full [&>*]:px-4 [&>*]:whitespace-nowrap" aria-label="Banner actions" role="group">{actions}</div>
+      <div className={campaignActions} aria-label="Banner actions" role="group">{actions}</div>
     </div>
   </section></div>;
 }
