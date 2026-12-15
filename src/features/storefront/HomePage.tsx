@@ -66,11 +66,7 @@ function BrandCollection({ collections, products }: { collections: Collection[];
         {featuredBrands.map(({ name, key, logo, caption }) => {
           const collection = collections.find((entry) => (entry.slug === key || entry.slug === `brand-${key}`) && products.some((product) => inCollection(product, entry)));
           return <Link key={key} aria-label={`Shop ${name}`} to={collection ? `/collections/${encodeURIComponent(collection.slug)}` : `/shop?q=${encodeURIComponent(name)}`}
-            className="group grid min-w-0 grid-cols-[minmax(5.5rem,30%)_minmax(0,1fr)] overflow-hidden rounded-md border border-neutral-200 bg-neutral-50 no-underline hover:border-neutral-950 motion-safe:transition-colors sm:grid-cols-1 sm:grid-rows-[auto_1fr]">
-            <div className="relative min-h-24 overflow-hidden bg-neutral-100 sm:aspect-[1.45]">
-              <img className="absolute inset-0 size-full object-cover motion-safe:transition-transform motion-safe:duration-500 motion-safe:group-hover:scale-105"
-                src={`/catalog/brand-studio-${key}.webp`} alt="" loading="lazy" />
-            </div>
+            className="group grid min-w-0 overflow-hidden rounded-md border border-neutral-200 bg-neutral-50 no-underline hover:border-neutral-950 motion-safe:transition-colors">
             <div className="grid grid-cols-[minmax(0,1fr)_auto] content-center items-center gap-x-3 gap-y-1.5 p-3 sm:gap-y-3 sm:p-5">
               <img className="h-7 w-32 max-w-full object-contain object-left sm:h-10 sm:w-40" src={`/brand/retail/${logo}`} alt="" loading="lazy" />
               <ArrowUpRight className={`${arrow} col-start-2 row-span-2 row-start-1`} size={19} aria-hidden="true" />
@@ -160,20 +156,18 @@ function ShoppingGuide() {
       </div>
     </section>
     <section className={`${section} border-t border-[#dbdbdb]`} aria-labelledby="help-heading">
-      <Reveal className="grid items-start gap-8 lg:grid-cols-[.87fr_1.13fr] lg:gap-16">
-        <div>
-          <h2 id="help-heading" className={title}>Good to know</h2>
-          <ul className="mt-5 grid gap-2">
-            {shoppingLinks.map(({ title, text, to, Icon }) => <li key={to}>
-              <Link to={to} className="group grid min-h-16 grid-cols-[auto_1fr_auto] items-start gap-3 rounded-xl px-0 py-2 no-underline motion-safe:transition-colors hover:bg-[#f0f0f0] sm:px-2">
-                <Icon size={21} strokeWidth={1.75} className="mt-0.5" aria-hidden="true" />
-                <span><strong className="block font-semibold">{title}</strong><span className="block text-sm text-[#505050]">{text}</span></span>
-                <ArrowRight size={16} className={`${arrow} mt-1`} aria-hidden="true" />
-              </Link>
-            </li>)}
-          </ul>
-        </div>
-        <div className="border-y border-[#d3d3d3]">
+      <Reveal className="grid items-start gap-x-10 gap-y-5 lg:grid-cols-2">
+        <h2 id="help-heading" className={`${title} lg:col-span-2`}>Good to know</h2>
+        <ul className="min-w-0 divide-y divide-[#d3d3d3] border-y border-[#d3d3d3]">
+          {shoppingLinks.map(({ title, text, to, Icon }) => <li key={to}>
+            <Link to={to} className="group grid min-h-14 grid-cols-[auto_minmax(0,1fr)_auto] items-start gap-3 rounded-md px-0 py-3 no-underline motion-safe:transition-colors hover:bg-[#f0f0f0] sm:px-2">
+              <Icon size={21} strokeWidth={1.75} className="mt-0.5" aria-hidden="true" />
+              <span><strong className="block font-semibold">{title}</strong><span className="block text-sm text-[#505050]">{text}</span></span>
+              <ArrowRight size={16} className={`${arrow} mt-1`} aria-hidden="true" />
+            </Link>
+          </li>)}
+        </ul>
+        <div className="min-w-0 border-y border-[#d3d3d3]">
           {questions.map(({ question, answer, path, link }) => <details key={question} className="group border-b border-[#d3d3d3] last:border-b-0">
             <summary className="flex min-h-14 cursor-pointer list-none items-center justify-between gap-3 py-3 font-semibold [&::-webkit-details-marker]:hidden">{question}<ChevronDown className="shrink-0 motion-safe:transition-transform group-open:rotate-180" size={18} aria-hidden="true" /></summary>
             <p className="max-w-[59ch] text-[#505050]">{answer}</p>
