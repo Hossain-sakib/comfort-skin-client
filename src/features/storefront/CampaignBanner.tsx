@@ -36,15 +36,15 @@ export function BannerFrame({ artwork, children, actions, featured = false }: {
   actions: ReactNode;
   featured?: boolean;
 }) {
-  return <section className={`grid w-full min-w-0 max-w-full overflow-hidden rounded-md bg-neutral-950 text-white md:aspect-[3] md:grid-cols-2 ${featured ? 'md:min-h-[540px] lg:min-h-[620px]' : 'border border-neutral-800 md:min-h-[clamp(23rem,28vw,32rem)]'}`}>
+  return <div className="@container w-full min-w-0 max-w-full"><section className={`grid w-full min-w-0 max-w-full overflow-hidden rounded-md bg-neutral-950 text-white md:grid-cols-2 ${featured ? 'md:min-h-[max(540px,33.334cqw)] lg:min-h-[max(620px,33.334cqw)]' : 'border border-neutral-800 md:min-h-[max(23rem,33.334cqw)]'}`}>
     <div className="relative aspect-[1.35] min-w-0 overflow-hidden bg-neutral-800 md:order-2 md:aspect-auto">
       {artwork}
     </div>
-    <div className="grid min-h-[17rem] min-w-0 grid-rows-[minmax(0,1fr)_auto] gap-3 p-4 sm:p-6 md:h-full md:min-h-0 md:px-[clamp(1.5rem,4.5vw,5.5rem)] md:pt-8 md:pb-12">
+    <div className="grid min-h-[17rem] min-w-0 grid-rows-[minmax(0,1fr)_auto] gap-3 p-4 sm:p-6 md:min-h-0 md:px-[clamp(1.5rem,4.5vw,5.5rem)] md:pt-8 md:pb-12">
       <div className="flex min-h-0 flex-col gap-3 overflow-y-auto [scrollbar-width:thin]">{children}</div>
       <div className="flex w-full min-w-0 flex-wrap gap-2 [&>*]:max-w-full [&>*]:flex-[1_0_auto] [&>*]:px-3 [&>*]:whitespace-nowrap" aria-label="Banner actions" role="group">{actions}</div>
     </div>
-  </section>;
+  </section></div>;
 }
 
 export function BannerActions({ banner }: { banner: Banner }) {
