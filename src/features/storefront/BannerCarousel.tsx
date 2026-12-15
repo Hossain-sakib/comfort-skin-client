@@ -3,11 +3,14 @@ import { useEffect, useId, useRef, useState, type ReactNode } from 'react';
 import { CampaignBanner } from './CampaignBanner';
 import type { Banner } from './model';
 
+const desktopControls = '(min-width: 48rem)';
+
 export function BannerCarousel({ slides, label, featured = false, renderSlide }: {
   slides: Banner[]; label: string; featured?: boolean; renderSlide?: (slide: Banner) => ReactNode;
 }) {
   const [position, setPosition] = useState(0);
   const [playing, setPlaying] = useState(() => !window.matchMedia('(prefers-reduced-motion: reduce)').matches);
+  const [showControls, setShowControls] = useState(() => window.matchMedia(desktopControls).matches);
   const [hovered, setHovered] = useState(false);
   const [focused, setFocused] = useState(false);
   const touch = useRef<{ x: number; y: number } | null>(null);
@@ -15,7 +18,15 @@ export function BannerCarousel({ slides, label, featured = false, renderSlide }:
   const count = slides.length;
   const index = position % Math.max(count, 1);
   const slide = slides[index];
-  const rotating = count > 1 && playing && !hovered && !focused;
+  const rotating = showControls && count > 1 && playing && !hovered && !focused;
+
+  useEffect(() => {
+    const media = window.matchMedia(desktopControls);
+    const update = () => setShowControls(media.matches);
+    media.addEventListener('change', update);
+    update();
+    return () => media.removeEventListener('change', update);
+  }, []);
 
   useEffect(() => {
     if (!rotating) return;
@@ -56,7 +67,7 @@ export function BannerCarousel({ slides, label, featured = false, renderSlide }:
         {renderSlide ? renderSlide(slide) : <CampaignBanner banner={slide} />}
       </div>
     </div>
-    {count > 1 && <div role="group" aria-label="Banner navigation" className="absolute inset-x-2 top-2 z-10 mx-auto flex w-fit max-w-[calc(100%-1rem)] items-center gap-1 overflow-x-auto rounded-md border border-neutral-200 bg-neutral-50 px-1 shadow-sm md:inset-x-auto md:top-auto md:right-3 md:bottom-3 md:max-w-[calc(50%-1.5rem)]">
+    {showControls && count > 1 && <div role="group" aria-label="Banner navigation" className="absolute right-3 bottom-3 z-10 flex w-fit max-w-[calc(50%-1.5rem)] items-center gap-1 overflow-x-auto rounded-md border border-neutral-200 bg-neutral-50 px-1 shadow-sm">
       <button className="grid size-11 shrink-0 place-items-center rounded-md hover:bg-neutral-200" type="button" aria-label="Previous banner" aria-controls={id} onClick={() => move(-1)}><ChevronLeft size={18} aria-hidden="true" /></button>
       {slides.map((item, itemIndex) => <button key={item.id} className="grid size-9 shrink-0 place-items-center rounded-md hover:bg-neutral-200" type="button" aria-label={`Show ${item.headline}`} aria-current={index === itemIndex ? 'true' : undefined} aria-controls={id} onClick={() => setPosition(itemIndex)}>
         <span className={`h-2 rounded-full border border-[#2b2b2b] motion-safe:transition-[width,background-color] ${index === itemIndex ? 'w-5' : 'w-2'} ${index === itemIndex ? 'bg-[#2b2b2b]' : 'bg-transparent'}`} aria-hidden="true" />
