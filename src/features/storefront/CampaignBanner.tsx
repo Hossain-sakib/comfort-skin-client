@@ -28,7 +28,7 @@ export function BannerImage({ banner, hero = false }: { banner?: Banner; hero?: 
   </picture>;
 }
 
-export const secondaryBannerButton = 'inline-flex min-h-12 min-w-0 items-center justify-center rounded-md border border-neutral-500 bg-neutral-800 px-2 py-2 text-center text-sm font-semibold wrap-anywhere text-white no-underline hover:bg-neutral-700 motion-safe:transition-colors';
+export const secondaryBannerButton = 'inline-flex min-h-12 min-w-0 items-center justify-center rounded-md border border-neutral-500 bg-neutral-800 px-2 py-2 text-center text-sm font-semibold whitespace-nowrap text-white no-underline hover:bg-neutral-700 motion-safe:transition-colors';
 
 export function BannerFrame({ artwork, children, actions, featured = false }: {
   artwork: ReactNode;
@@ -40,9 +40,9 @@ export function BannerFrame({ artwork, children, actions, featured = false }: {
     <div className="relative aspect-[1.35] min-w-0 overflow-hidden bg-neutral-800 md:order-2 md:aspect-auto">
       {artwork}
     </div>
-    <div className="grid h-[17rem] min-w-0 grid-rows-[minmax(0,1fr)_3.5rem] gap-3 p-4 sm:p-6 md:h-full md:min-h-0 md:px-[clamp(1.5rem,4.5vw,5.5rem)] md:pt-8 md:pb-12">
+    <div className="grid min-h-[17rem] min-w-0 grid-rows-[minmax(0,1fr)_auto] gap-3 p-4 sm:p-6 md:h-full md:min-h-0 md:px-[clamp(1.5rem,4.5vw,5.5rem)] md:pt-8 md:pb-12">
       <div className="flex min-h-0 flex-col gap-3 overflow-y-auto [scrollbar-width:thin]">{children}</div>
-      <div className="grid w-full max-w-[25rem] grid-cols-2 gap-2 [&>*]:min-h-0 [&>*]:px-2" aria-label="Banner actions" role="group">{actions}</div>
+      <div className="flex w-full min-w-0 flex-wrap gap-2 [&>*]:max-w-full [&>*]:flex-[1_0_auto] [&>*]:px-3 [&>*]:whitespace-nowrap" aria-label="Banner actions" role="group">{actions}</div>
     </div>
   </section>;
 }
@@ -51,9 +51,10 @@ export function BannerActions({ banner }: { banner: Banner }) {
   const destination = bannerLink(banner.destination, '/shop');
   const alreadyShop = destination.split(/[?#]/)[0] === '/shop';
   const secondary = alreadyShop ? { to: '/wholesale', label: 'Shop wholesale' } : { to: '/shop', label: 'Shop retail' };
-  const primary = banner.cta || banner.ctaLabel || banner.ctaText || (alreadyShop ? 'Shop trunks' : 'Learn more');
+  const label = banner.cta || banner.ctaLabel || banner.ctaText;
+  const primary = label === 'Apply for a trade account' ? 'Apply for trade' : label || (alreadyShop ? 'Shop trunks' : 'Learn more');
   return <>
-    <Link className={buttonWhite} to={destination}><span className="line-clamp-2">{primary}</span></Link>
+    <Link className={buttonWhite} to={destination} title={primary}><span className="min-w-0 truncate">{primary}</span></Link>
     <Link className={secondaryBannerButton} to={secondary.to}>{secondary.label}</Link>
   </>;
 }
