@@ -1,4 +1,5 @@
 import { useState, type FormEvent } from 'react';
+import { ProviderConnections } from './ProviderConnections';
 import { SelectControl } from '../../components/SelectControl';
 import { Preloader } from '../../components/Preloader';
 import { api } from '../../lib/api';
@@ -22,15 +23,7 @@ export function PaymentSettings() {
     {settings.error ? <AdminNotice error>{settings.error}</AdminNotice>
       : settings.data ? <ManualPaymentForm initial={settings.data} />
       : <Preloader label="Loading payment methods…" />}
-    <AdminPanel className="mt-4 max-w-xl">
-      <h2 className="font-semibold">Online payment gateways</h2>
-      <p className="text-sm text-neutral-600">Merchant API connections will be available after the gateway integrations are added.</p>
-      <ul className="divide-y divide-neutral-200 text-sm">
-        {['SSLCOMMERZ', 'aamarPay', 'shurjoPay', 'PortWallet', 'EPS'].map(name => <li key={name} className="flex items-center justify-between gap-3 py-3">
-          <span className="font-medium">{name}</span><span className="text-neutral-600">Integration pending</span>
-        </li>)}
-      </ul>
-    </AdminPanel>
+    <ProviderConnections category="payment" />
   </>;
 }
 

@@ -1,4 +1,5 @@
 import { useState, type FormEvent } from 'react';
+import { ProviderConnections } from './ProviderConnections';
 import { SelectControl } from '../../components/SelectControl';
 import { Preloader } from '../../components/Preloader';
 import { api, money } from '../../lib/api';
@@ -16,6 +17,7 @@ export function ShippingSettings() {
     {methods.error ? <AdminNotice error>{methods.error}</AdminNotice>
       : methods.data ? <ShippingMethodForm initial={methods.data} />
       : <Preloader label="Loading shipping methods…" />}
+    <ProviderConnections category="shipping" />
   </>;
 }
 
