@@ -6,7 +6,7 @@ import { PasswordChange } from '../account/PasswordChange';
 import { Preloader } from '../../components/Preloader';
 import { Fragment, useEffect, useRef, useState, type FormEvent, type ReactNode } from 'react';
 import { Link, Navigate, NavLink, Route, Routes, useLocation, useParams, useSearchParams } from 'react-router-dom';
-import { ArrowDownToLine, ArrowRight, Boxes, ChevronDown, ChartNoAxesCombined, ClipboardList, Eye, EyeOff, Layers3, LayoutDashboard, LogOut, Menu, Package, Pencil, Plus, Search, Settings, Store, UserRound, X } from 'lucide-react';
+import { ArrowDownToLine, ArrowRight, Boxes, ChevronDown, ChartNoAxesCombined, ClipboardList, Eye, EyeOff, Layers3, LayoutDashboard, LogOut, Megaphone, Menu, Package, Pencil, Plus, Search, Settings, Store, UserRound, X } from 'lucide-react';
 import { api, ApiError, type Role, type User } from '../../lib/api';
 import { useResource } from '../storefront/model';
 import { Brand } from '../../components/Brand';
@@ -110,7 +110,7 @@ export default function Admin() {
         <nav aria-label="Workspace">
           <NavLink className={workspaceNav} to="/admin" end onClick={() => setMenu(false)}><Layers3 size={17} aria-hidden="true" />Overview</NavLink>
           <NavLink className={workspaceNav} to="/admin/account" onClick={() => setMenu(false)}><UserRound size={17} className="shrink-0" aria-hidden="true" />My account</NavLink>
-          {user.role === 'admin' && <NavLink className={workspaceNav} to="/admin/marketing" onClick={() => setMenu(false)}><ChartNoAxesCombined size={17} className="shrink-0" aria-hidden="true" />Meta marketing</NavLink>}
+          {user.role === 'admin' && <NavLink className={workspaceNav} to="/admin/marketing" onClick={() => setMenu(false)}><Megaphone size={17} className="shrink-0" aria-hidden="true" />Meta marketing</NavLink>}
           <label className="relative mt-3 block">
             <Search size={15} aria-hidden="true" className="pointer-events-none absolute top-3.5 left-3 text-neutral-400" />
             <input type="search" aria-label="Find a dashboard page" value={pageSearch} onChange={(event) => setPageSearch(event.target.value)}
@@ -230,7 +230,7 @@ function Dashboard({ user }: { user: User }) {
     {missingVerification && <div className="mb-4"><AdminNotice error>Customer sign-in and new online orders are paused. Enable an email or mobile verification provider in the hosting settings.</AdminNotice></div>}
     {quickLinks.length > 0 && <div className="mb-5 grid gap-2 sm:grid-cols-2 sm:gap-3 2xl:grid-cols-4" aria-label="Quick actions">
       {quickLinks.map(({ id, title, Icon }) => <Link to={`/admin/${id}`} key={id} className="group flex min-h-16 min-w-0 items-center gap-3 rounded-lg border border-[#dfdfdf] bg-white px-4 py-3 text-sm font-semibold no-underline hover:border-neutral-400 focus-visible:outline-2 motion-safe:transition-colors">
-        <span className="grid size-9 shrink-0 place-items-center rounded-xl bg-[#ededed]" aria-hidden="true"><Icon size={18} /></span>
+        {Icon && <span className="grid size-9 shrink-0 place-items-center rounded-xl bg-[#ededed]" aria-hidden="true"><Icon size={18} /></span>}
         <span className="min-w-0 wrap-anywhere"><span className="block">{id === 'audit' ? 'View edit history' : `Manage ${title.toLowerCase()}`}</span><span className="mt-0.5 block text-xs font-normal text-neutral-600">{shortcutDetails[id]}</span></span><ArrowRight size={16} className="ml-auto shrink-0" aria-hidden="true" />
       </Link>)}
     </div>}
