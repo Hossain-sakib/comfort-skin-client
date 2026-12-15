@@ -57,7 +57,7 @@ function CheckoutDiscount({ pricing, busy }: { pricing: ReturnType<typeof useChe
   </form>;
 }
 
-type CheckoutSettings = VerificationSettings & { manualPaymentOptions?: ManualPaymentOption[] };
+type CheckoutSettings = VerificationSettings & { manualPaymentOptions?: Pick<ManualPaymentOption, 'provider'>[] };
 
 function CheckoutForm({ settings, initialProof, onOrderPlaced }: {
   settings: CheckoutSettings;
