@@ -83,8 +83,8 @@ function WholesaleLanding({ banners }: { banners: Banner[] }) {
         <button className={buttonWhite} type="button" onClick={() => dialog.current?.showModal()}>Buy wholesale</button>
         <Link className={secondaryBannerButton} to="/wholesale/portal">Wholesale sign in</Link>
       </>}>
-        <h1 className="mt-auto max-w-[15ch] text-balance font-display text-[clamp(1.8rem,4.1vw,3.65rem)] leading-[1.08] font-bold tracking-[-.06em]">Wholesale for your business</h1>
-        <p className="mb-auto max-w-[40ch] text-neutral-300">Tell us the brands, sizes, and quantities you need. We’ll confirm availability and pricing with you.</p>
+        <h1 className="max-w-[15ch] text-balance font-display text-[clamp(1.8rem,4.1vw,3.65rem)] leading-[1.08] font-bold tracking-[-.06em]">Wholesale for your business</h1>
+        <p className="max-w-[40ch] text-neutral-300">Tell us the brands, sizes, and quantities you need. We’ll confirm availability and pricing with you.</p>
       </BannerFrame>
     </section>
     <dialog ref={dialog} onClose={() => { if (search.has('contact')) setSearch({}, { replace: true }); }} aria-labelledby="wholesale-contact-title" className="m-auto w-[min(94vw,28rem)] rounded-lg border border-neutral-200 bg-white p-5 shadow-xl backdrop:bg-black/60">
