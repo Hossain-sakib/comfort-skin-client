@@ -160,7 +160,7 @@ function CheckoutForm({ settings, initialProof, onOrderPlaced }: {
         ? [{ variantIds: item.components.flatMap((part) => Array.from({ length: part.quantity }, () => part.variantId)), quantity: item.quantity }]
         : []) : undefined,
       address,
-      paymentMethod: selectedPayment === 'manual' || manualProvider ? 'manual' : 'cod',
+      paymentMethod: manualProvider ? 'manual' : 'cod',
       manualProvider,
       discountCode: pricing.appliedCode || undefined,
     };
@@ -208,9 +208,9 @@ function CheckoutForm({ settings, initialProof, onOrderPlaced }: {
         <fieldset className={formSection}>
           <legend className={legend}>Payment</legend>
           <label className={inline}><input className="size-4 accent-neutral-950" type="radio" name="paymentMethod" value="cod" defaultChecked /> Cash on delivery</label>
-          {paymentOptions.length ? paymentOptions.map(option => <label key={option.provider} className={inline}>
+          {paymentOptions.map(option => <label key={option.provider} className={inline}>
             <input className="size-4 accent-neutral-950" type="radio" name="paymentMethod" value={option.provider} /> {manualPaymentLabels[option.provider]} (manual transfer)
-          </label>) : <label className={inline}><input className="size-4 accent-neutral-950" type="radio" name="paymentMethod" value="manual" /> Arrange manual payment with staff</label>}
+          </label>)}
         </fieldset>
       </form>
       <OrderSummary>
