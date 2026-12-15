@@ -239,7 +239,7 @@ function CheckoutForm({ settings, refreshSettings, initialProof, onOrderPlaced }
       <OrderSummary>
         {!hasShippingOption ? null : pricing.quote ? <SummaryTotals subtotal={pricing.quote.subtotal} shipping={pricing.quote.shipping}
           discount={pricing.quote.discount} total={pricing.quote.total} lines={quotedLines} />
-          : pricing.error ? <Failure message={pricing.error} retry={pricing.retry} />
+          : pricing.error ? <Failure message={pricing.error} retry={() => { refreshSettings(); pricing.retry(); }} />
           : <Preloader label="Checking current prices and availability…" />}
         <CheckoutDiscount pricing={pricing} busy={busy} />
         {problem && <Failure message={problem} />}
