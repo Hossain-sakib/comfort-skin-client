@@ -1,5 +1,5 @@
-import { ChevronLeft, ChevronRight } from 'lucide-react';
-import { useId, useRef, useState, type ReactNode } from 'react';
+import { ChevronLeft, ChevronRight, Pause, Play } from 'lucide-react';
+import { useEffect, useId, useRef, useState, type ReactNode } from 'react';
 import { CampaignBanner } from './CampaignBanner';
 import type { Banner } from './model';
 
@@ -7,11 +7,24 @@ export function BannerCarousel({ slides, label, featured = false, renderSlide }:
   slides: Banner[]; label: string; featured?: boolean; renderSlide?: (slide: Banner) => ReactNode;
 }) {
   const [position, setPosition] = useState(0);
+  const [playing, setPlaying] = useState(() => !window.matchMedia('(prefers-reduced-motion: reduce)').matches);
+  const [hovered, setHovered] = useState(false);
+  const [focused, setFocused] = useState(false);
   const touch = useRef<{ x: number; y: number } | null>(null);
   const id = useId();
   const count = slides.length;
   const index = position % Math.max(count, 1);
   const slide = slides[index];
+  const rotating = count > 1 && playing && !hovered && !focused;
+
+  useEffect(() => {
+    if (!rotating) return;
+    const timer = window.setInterval(() => {
+      if (!document.hidden) setPosition((value) => (value + 1) % count);
+    }, 6000);
+    return () => window.clearInterval(timer);
+  }, [count, rotating]);
+
   if (!slide) return null;
 
   function move(change: number) {
@@ -19,12 +32,16 @@ export function BannerCarousel({ slides, label, featured = false, renderSlide }:
   }
 
   return <section aria-label={label} aria-roledescription="carousel" className={`relative min-w-0 ${featured ? 'scroll-mt-30' : 'scroll-mt-20'}`}
+    onMouseEnter={() => setHovered(true)} onMouseLeave={() => setHovered(false)}
+    onFocus={() => setFocused(true)} onBlur={(event) => {
+      if (!event.currentTarget.contains(event.relatedTarget)) setFocused(false);
+    }}
     onKeyDown={(event) => {
       if (count < 2 || (event.key !== 'ArrowLeft' && event.key !== 'ArrowRight')) return;
       event.preventDefault();
       move(event.key === 'ArrowLeft' ? -1 : 1);
     }}>
-    <div id={id} aria-live="polite" className="min-w-0" onTouchStart={(event) => {
+    <div id={id} aria-live={rotating ? 'off' : 'polite'} className="min-w-0" onTouchStart={(event) => {
       const start = event.touches[0];
       touch.current = start ? { x: start.clientX, y: start.clientY } : null;
     }} onTouchEnd={(event) => {
@@ -45,6 +62,9 @@ export function BannerCarousel({ slides, label, featured = false, renderSlide }:
         <span className={`h-2 rounded-full border border-[#2b2b2b] motion-safe:transition-[width,background-color] ${index === itemIndex ? 'w-5' : 'w-2'} ${index === itemIndex ? 'bg-[#2b2b2b]' : 'bg-transparent'}`} aria-hidden="true" />
       </button>)}
       <button className="grid size-11 shrink-0 place-items-center rounded-md hover:bg-neutral-200" type="button" aria-label="Next banner" aria-controls={id} onClick={() => move(1)}><ChevronRight size={18} aria-hidden="true" /></button>
+      <button className="grid size-11 shrink-0 place-items-center rounded-md hover:bg-neutral-200" type="button" aria-label={playing ? 'Pause banner rotation' : 'Start banner rotation'} aria-controls={id} onClick={() => setPlaying((value) => !value)}>
+        {playing ? <Pause size={16} aria-hidden="true" /> : <Play size={16} aria-hidden="true" />}
+      </button>
     </div>}
   </section>;
 }
