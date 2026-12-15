@@ -39,7 +39,7 @@ export function BannerCarousel({ slides, label, featured = false, renderSlide }:
         {renderSlide ? renderSlide(slide) : <CampaignBanner banner={slide} />}
       </div>
     </div>
-    {count > 1 && <div role="group" aria-label="Banner navigation" className="mx-auto mt-3 flex w-fit max-w-full items-center gap-1 overflow-x-auto rounded-md border border-neutral-200 bg-neutral-50 px-1 shadow-sm">
+    {count > 1 && <div role="group" aria-label="Banner navigation" className="absolute inset-x-2 top-2 z-10 mx-auto flex w-fit max-w-[calc(100%-1rem)] items-center gap-1 overflow-x-auto rounded-md border border-neutral-200 bg-neutral-50 px-1 shadow-sm md:inset-x-auto md:top-auto md:right-3 md:bottom-3 md:max-w-[calc(50%-1.5rem)]">
       <button className="grid size-11 shrink-0 place-items-center rounded-md hover:bg-neutral-200" type="button" aria-label="Previous banner" aria-controls={id} onClick={() => move(-1)}><ChevronLeft size={18} aria-hidden="true" /></button>
       {slides.map((item, itemIndex) => <button key={item.id} className="grid size-9 shrink-0 place-items-center rounded-md hover:bg-neutral-200" type="button" aria-label={`Show ${item.headline}`} aria-current={index === itemIndex ? 'true' : undefined} aria-controls={id} onClick={() => setPosition(itemIndex)}>
         <span className={`h-2 rounded-full border border-[#2b2b2b] motion-safe:transition-[width,background-color] ${index === itemIndex ? 'w-5' : 'w-2'} ${index === itemIndex ? 'bg-[#2b2b2b]' : 'bg-transparent'}`} aria-hidden="true" />
