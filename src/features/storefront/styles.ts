@@ -24,3 +24,5 @@ export const fieldSet = 'grid m-0 min-w-0 gap-[.9rem] rounded-md border border-n
 export const fieldLegend = 'px-[.35rem] text-[1.05rem] font-[760]';
 export const optionalLabel = 'font-normal leading-[1.45] text-neutral-600';
 export const primarySubmit = `${buttonPrimary} disabled:cursor-not-allowed disabled:opacity-50`;
+
+export const campaignActions = 'flex min-w-0 flex-wrap items-center gap-2 [&>*]:h-12 [&>*]:w-48 [&>*]:max-w-full [&>*]:rounded-md [&>*]:px-3 [&>*]:whitespace-nowrap';
