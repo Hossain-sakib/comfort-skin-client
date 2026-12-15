@@ -96,8 +96,8 @@ export default function Admin() {
     </header>
     <nav className="fixed inset-x-0 bottom-0 z-30 flex gap-1 border-t border-[#d6d6d6] bg-white/95 px-2 pt-1 pb-[calc(.25rem+env(safe-area-inset-bottom))] backdrop-blur-md min-[761px]:hidden print:hidden" aria-label="Quick navigation">
       <NavLink className={mobileNav} end to="/admin" onClick={() => setMenu(false)}><Layers3 size={18} aria-hidden="true" />Overview</NavLink>
-      {primaryResources.filter(({ id }) => resources[id].roles.includes(user.role)).map(({ id, title, Icon }) =>
-        <NavLink className={mobileNav} key={id} to={`/admin/${id}`} onClick={() => setMenu(false)}>{Icon && <Icon size={18} aria-hidden="true" />}{title}</NavLink>)}
+      {primaryResources.filter(({ id }) => resources[id].roles.includes(user.role)).map(({ id, title }) =>
+        <NavLink className={mobileNav} key={id} to={`/admin/${id}`} onClick={() => setMenu(false)}>{title}</NavLink>)}
     </nav>
     {menu && <button type="button" aria-label="Close workspace navigation" onClick={() => setMenu(false)}
       className="fixed inset-0 z-20 bg-black/40 min-[761px]:hidden" />}
@@ -125,12 +125,11 @@ export default function Admin() {
                 <Icon size={17} className="shrink-0" aria-hidden="true" />{group}<ChevronDown size={15} className="ml-auto shrink-0 transition-transform group-open:rotate-180" aria-hidden="true" />
               </summary>
               <div className="grid gap-1 p-1">
-                {entries.map(([key, definition]) => {
-                  const ShortcutIcon = primaryResources.find(resource => resource.id === key)?.Icon;
-                  return <NavLink className={workspaceNav} key={key} to={`/admin/${key}`} onClick={() => { setMenu(false); setPageSearch(''); }}>
-                    {ShortcutIcon && <ShortcutIcon size={16} className="shrink-0" aria-hidden="true" />}{definition.title}
-                  </NavLink>;
-                })}
+                {entries.map(([key, definition]) => (
+                  <NavLink className={workspaceNav} key={key} to={`/admin/${key}`} onClick={() => { setMenu(false); setPageSearch(''); }}>
+                    {definition.title}
+                  </NavLink>
+                ))}
               </div>
             </details>;
 
