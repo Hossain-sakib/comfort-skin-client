@@ -9,9 +9,9 @@ import { imageAt, itemPrice, productPacks, useCart, useResource, type Banner, ty
 import { blank, buttonPrimary, contentWidth, copy, kicker, notice, pageSection, underlinedLink } from '../storefront/styles';
 import { collectionMatches, inCollection } from './collections';
 import { CatalogControls } from './CatalogControls';
-import { ProductGrid } from './ProductGrid';
+import { CatalogImage, ProductGrid } from './ProductGrid';
 import { WaistSizeChart } from './WaistSizeChart';
-import { ProductGallery } from './ProductGallery';
+import { photoForColor, ProductGallery } from './ProductGallery';
 
 const option = 'inline-flex min-h-11 min-w-11 max-w-full items-center justify-center gap-2 rounded-md border border-[#979797] bg-white px-3 py-2 text-left text-sm leading-snug wrap-anywhere text-[#141414] motion-safe:transition-colors aria-pressed:border-[#111] aria-pressed:bg-[#111] aria-pressed:text-white';
 
@@ -111,6 +111,10 @@ function ProductContent({ product, initialColor }: { product: Product; initialCo
   const buildingBox = pack === 3;
   const colors = [...new Set(variants.map((variant) => variant.color))];
   const packs = variants.length ? [1, 3] : [];
+  const colorPhoto = photoForColor((product.images ?? []).flatMap((_, index) => {
+    const image = imageAt(product, index);
+    return image && image.kind !== 'packaging' ? [image] : [];
+  }), color);
   const colorVariants = variants.filter((variant) => variant.color === color);
   const sizes = buildingBox ? [...new Set(variants.filter((variant) => slots.includes(variant.color)).map((variant) => variant.size))]
     .filter((candidate) => slots.every((slot) => variants.some((variant) => variant.color === slot && variant.size === candidate)))
@@ -203,6 +207,15 @@ function ProductContent({ product, initialColor }: { product: Product; initialCo
             <SwatchSample color={value} {...swatchFor(value)} className="size-6" />
           </button>)}
         </ProductChoices>}
+        {color && colors.length > 0 && <figure className="flex min-w-0 items-center gap-3 rounded-md border border-neutral-200 p-2 md:hidden">
+          {colorPhoto && <div className="size-28 shrink-0 overflow-hidden rounded-sm bg-neutral-50">
+            <CatalogImage image={colorPhoto} className="h-full object-contain" sizes="112px" />
+          </div>}
+          <figcaption className="min-w-0 text-sm wrap-anywhere" aria-live="polite">
+            <span className="block font-semibold">{color}</span>
+            {!colorPhoto && <span className="text-neutral-600">Photo unavailable for this colour.</span>}
+          </figcaption>
+        </figure>}
         {sizes.length > 0 && <ProductChoices title="Size" link={<details className="relative mt-1 w-fit max-w-full">
           <summary className={`${underlinedLink} cursor-pointer text-sm`}>Size guide</summary>
           <div className="absolute left-0 z-20 w-72 max-w-[calc(100vw-3rem)] rounded-md border border-neutral-300 bg-white p-3 text-sm leading-relaxed shadow-lg">
