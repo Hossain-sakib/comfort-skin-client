@@ -1,4 +1,5 @@
 import { useState, type FormEvent } from 'react';
+import { SelectControl } from '../../components/SelectControl';
 import { Preloader } from '../../components/Preloader';
 import { api, money } from '../../lib/api';
 import { formText } from '../../lib/forms';
@@ -55,16 +56,16 @@ function ShippingMethodForm({ initial }: { initial: ShippingMethod[] }) {
 
   return <AdminPanel className="max-w-xl">
     <label className={fieldLabelClass}>Shipping method
-      <select className={controlClass} value={selection} disabled={busy} onChange={event => {
+      <SelectControl className={controlClass} value={selection} disabled={busy} onChange={event => {
         setSelection(event.target.value);
         setError('');
         setSaved(false);
       }}>
         {methods.map(entry => <option key={entry.id} value={entry.id}>{entry.name} · {money(entry.fee)} · {entry.active ? 'Enabled' : 'Disabled'}</option>)}
         <option value="new">Add a shipping method</option>
-      </select>
+      </SelectControl>
     </label>
-    <form key={selection} className="grid gap-4" onSubmit={save}>
+    <form key={selection} className="mt-4 grid gap-4" onSubmit={save}>
       <label className={fieldLabelClass}>Checkout name
         <input className={controlClass} name="name" required maxLength={64} defaultValue={method?.name} disabled={busy} />
       </label>

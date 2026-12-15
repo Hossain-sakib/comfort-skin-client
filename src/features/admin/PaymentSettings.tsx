@@ -1,4 +1,5 @@
 import { useState, type FormEvent } from 'react';
+import { SelectControl } from '../../components/SelectControl';
 import { Preloader } from '../../components/Preloader';
 import { api } from '../../lib/api';
 import { formText } from '../../lib/forms';
@@ -21,6 +22,15 @@ export function PaymentSettings() {
     {settings.error ? <AdminNotice error>{settings.error}</AdminNotice>
       : settings.data ? <ManualPaymentForm initial={settings.data} />
       : <Preloader label="Loading payment methods…" />}
+    <AdminPanel className="mt-4 max-w-xl">
+      <h2 className="font-semibold">Online payment gateways</h2>
+      <p className="text-sm text-neutral-600">Merchant API connections will be available after the gateway integrations are added.</p>
+      <ul className="divide-y divide-neutral-200 text-sm">
+        {['SSLCOMMERZ', 'aamarPay', 'shurjoPay', 'PortWallet', 'EPS'].map(name => <li key={name} className="flex items-center justify-between gap-3 py-3">
+          <span className="font-medium">{name}</span><span className="text-neutral-600">Integration pending</span>
+        </li>)}
+      </ul>
+    </AdminPanel>
   </>;
 }
 
@@ -32,12 +42,12 @@ function ManualPaymentForm({ initial }: { initial: ManualPaymentOption[] }) {
   const [status, setStatus] = useState('');
   const current = options.find(option => option.provider === provider);
 
-  async function update(method: 'PUT' | 'PATCH', changes: Record<string, string | boolean>, message: string) {
+  async function update(target: ManualPaymentProvider, method: 'PUT' | 'PATCH', changes: Record<string, string | boolean>, message: string) {
     setBusy(true);
     setStatus('');
     setError('');
     try {
-      const option = await api<ManualPaymentOption>(`${path}/${provider}`, jsonBody(method, changes));
+      const option = await api<ManualPaymentOption>(`${path}/${target}`, jsonBody(method, changes));
       setOptions(previous => [...previous.filter(item => item.provider !== option.provider), option]);
       setStatus(message);
     } catch (failure) {
@@ -47,33 +57,51 @@ function ManualPaymentForm({ initial }: { initial: ManualPaymentOption[] }) {
     }
   }
 
+  function chooseProvider(next: ManualPaymentProvider) {
+    setProvider(next);
+    setStatus('');
+    setError('');
+  }
+
   function save(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     const values = new FormData(event.currentTarget);
-    void update('PUT', {
+    void update(provider, 'PUT', {
       accountType: formText(values, 'accountType'),
       recipient: formText(values, 'recipient'),
       instructions: formText(values, 'instructions'),
-      active: false,
     }, 'Account details saved.');
   }
 
   return <AdminPanel className="max-w-xl">
+    <h2 className="font-semibold">Manual payment methods</h2>
+    {options.length > 0 && <ul className="divide-y divide-neutral-200 rounded-md border border-neutral-200">
+      {options.map(option => <li key={option.provider} className="flex flex-wrap items-center justify-between gap-2 px-3 py-2">
+        <span className="text-sm">
+          <strong>{manualPaymentLabels[option.provider]}</strong>
+          <span className="block text-neutral-600">{option.active ? 'Enabled' : 'Disabled'} · {option.accountType}</span>
+        </span>
+        <div className="flex flex-wrap gap-2">
+          <AdminButton size="small" type="button" disabled={busy} onClick={() => chooseProvider(option.provider)}>Edit</AdminButton>
+          <AdminButton size="small" type="button" disabled={busy} onClick={() => {
+            void update(option.provider, 'PATCH', { active: !option.active }, option.active ? 'Payment method disabled.' : 'Payment method enabled.');
+          }}>{option.active ? 'Disable' : 'Enable'}</AdminButton>
+        </div>
+      </li>)}
+    </ul>}
     <p className="text-sm text-neutral-600">Manual transfers appear at checkout after you save and enable them.</p>
-    <label className={fieldLabelClass}>Payment method
-      <select className={controlClass} value={provider} disabled={busy} onChange={event => {
-        setProvider(event.target.value as ManualPaymentProvider);
-        setStatus('');
-        setError('');
+    <label className={fieldLabelClass}>Add or edit a method
+      <SelectControl className={controlClass} value={provider} disabled={busy} onChange={event => {
+        chooseProvider(event.target.value as ManualPaymentProvider);
       }}>
         {Object.entries(manualPaymentLabels).map(([value, label]) => <option key={value} value={value}>{label}{options.some(option => option.provider === value && option.active) ? ' · Enabled' : ''}</option>)}
-      </select>
+      </SelectControl>
     </label>
     <form key={provider} className="grid gap-4" onSubmit={save}>
       <label className={fieldLabelClass}>Account type
-        <select name="accountType" className={controlClass} defaultValue={current?.accountType ?? 'merchant'} disabled={busy}>
+        <SelectControl name="accountType" className={controlClass} defaultValue={current?.accountType ?? 'merchant'} disabled={busy}>
           <option value="merchant">Merchant</option><option value="personal">Personal</option>
-        </select>
+        </SelectControl>
       </label>
       <label className={fieldLabelClass}>Wallet number or bank account details
         <input name="recipient" className={controlClass} defaultValue={current?.recipient} minLength={4} maxLength={120} required disabled={busy} />
@@ -81,12 +109,7 @@ function ManualPaymentForm({ initial }: { initial: ManualPaymentOption[] }) {
       <label className={fieldLabelClass}>Customer instructions
         <textarea name="instructions" className={controlClass} rows={3} defaultValue={current?.instructions} maxLength={400} disabled={busy} />
       </label>
-      <div className="flex flex-wrap items-center gap-2">
-        <AdminButton type="submit" tone="primary" disabled={busy}>Save account details</AdminButton>
-        {current && <AdminButton type="button" disabled={busy} onClick={() => {
-          void update('PATCH', { active: !current.active }, current.active ? 'Payment method disabled.' : 'Payment method enabled.');
-        }}>{current.active ? 'Disable at checkout' : 'Enable at checkout'}</AdminButton>}
-      </div>
+      <AdminButton type="submit" tone="primary" disabled={busy}>Save account details</AdminButton>
       {error && <AdminNotice error>{error}</AdminNotice>}
       {status && <AdminNotice>{status}</AdminNotice>}
     </form>
