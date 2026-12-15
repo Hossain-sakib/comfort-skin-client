@@ -26,6 +26,16 @@ async function preparePhoto(file: File) {
   }
 }
 
+export function ProfileAvatar({ user, className }: { user: User; className: string }) {
+  if (user.photoVersion) {
+    return <img className={`${className} object-cover`} alt="" src={`${apiBase}/auth/me/photo?v=${encodeURIComponent(user.photoVersion)}`} />;
+  }
+  if (user.role === 'admin') {
+    return <img className={`${className} bg-neutral-100 p-1 object-contain`} src="/brand/comfort-skin-logo.webp" alt="Comfort Skin" />;
+  }
+  return <span aria-hidden="true" className={`${className} grid place-items-center bg-neutral-100 font-bold`}>{user.name.trim().charAt(0).toUpperCase()}</span>;
+}
+
 export function ProfileSettings({ user, onSave }: { user: User; onSave: (user: User) => void }) {
   const [name, setName] = useState(user.name);
   const [busy, setBusy] = useState(false);
@@ -72,9 +82,7 @@ export function ProfileSettings({ user, onSave }: { user: User; onSave: (user: U
   return <section className={`${outlinedPanel} max-w-xl`}>
     <h2 className="text-lg font-bold">Profile</h2>
     <div className="flex flex-wrap items-center gap-4">
-      {user.photoVersion ? <img className="size-20 shrink-0 rounded-md object-cover" alt="Your profile photo"
-        src={`${apiBase}/auth/me/photo?v=${encodeURIComponent(user.photoVersion)}`} />
-        : <span aria-hidden="true" className="grid size-20 shrink-0 place-items-center rounded-md bg-neutral-100 text-2xl font-bold">{user.name.trim().charAt(0).toUpperCase()}</span>}
+      <ProfileAvatar user={user} className="size-20 shrink-0 rounded-md text-2xl" />
       <div className="flex flex-wrap gap-2">
         <label className={`${buttonOutline} relative focus-within:outline-2 focus-within:outline-offset-2 has-disabled:opacity-60`}>
           {user.photoVersion ? 'Change profile photo' : 'Upload profile photo'}
