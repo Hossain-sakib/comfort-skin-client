@@ -7,12 +7,17 @@ import { errorMessage, jsonBody, useResource } from '../storefront/model';
 import { AdminButton, AdminNotice, AdminPageHeading, AdminPanel, controlClass, fieldLabelClass } from './ui';
 
 const path = '/admin/payment-methods';
+const codPath = '/admin/checkout-payment/cash-on-delivery';
 
 export function PaymentSettings() {
   const settings = useResource<ManualPaymentOption[]>(path);
+  const cod = useResource<{ enabled: boolean }>(codPath);
 
   return <>
     <AdminPageHeading group="Settings" title="Payment methods" />
+    {cod.error ? <AdminNotice error>{cod.error}</AdminNotice>
+      : cod.data ? <CashOnDeliverySettings enabled={cod.data.enabled} />
+      : <Preloader label="Loading cash on delivery settings…" />}
     {settings.error ? <AdminNotice error>{settings.error}</AdminNotice>
       : settings.data ? <ManualPaymentForm initial={settings.data} />
       : <Preloader label="Loading payment methods…" />}
@@ -54,7 +59,7 @@ function ManualPaymentForm({ initial }: { initial: ManualPaymentOption[] }) {
   }
 
   return <AdminPanel className="max-w-xl">
-    <p className="text-sm text-neutral-600">Cash on delivery is available. Manual transfers appear at checkout after you save and enable them.</p>
+    <p className="text-sm text-neutral-600">Manual transfers appear at checkout after you save and enable them.</p>
     <label className={fieldLabelClass}>Payment method
       <select className={controlClass} value={provider} disabled={busy} onChange={event => {
         setProvider(event.target.value as ManualPaymentProvider);
@@ -85,5 +90,33 @@ function ManualPaymentForm({ initial }: { initial: ManualPaymentOption[] }) {
       {error && <AdminNotice error>{error}</AdminNotice>}
       {status && <AdminNotice>{status}</AdminNotice>}
     </form>
+  </AdminPanel>;
+}
+
+function CashOnDeliverySettings({ enabled: initial }: { enabled: boolean }) {
+  const [enabled, setEnabled] = useState(initial);
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState('');
+
+  async function toggle() {
+    setBusy(true);
+    setError('');
+    try {
+      const result = await api<{ enabled: boolean }>(codPath, jsonBody('PATCH', { enabled: !enabled }));
+      setEnabled(result.enabled);
+    } catch (failure) {
+      setError(errorMessage(failure));
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  return <AdminPanel className="mb-4 max-w-xl">
+    <h2 className="font-semibold">Cash on delivery</h2>
+    <p role="status" className="text-sm text-neutral-600">{enabled ? 'Enabled at checkout' : 'Disabled at checkout'}</p>
+    {error && <AdminNotice error>{error}</AdminNotice>}
+    <AdminButton type="button" onClick={() => void toggle()} disabled={busy}>
+      {busy ? 'Saving…' : enabled ? 'Disable cash on delivery' : 'Enable cash on delivery'}
+    </AdminButton>
   </AdminPanel>;
 }
