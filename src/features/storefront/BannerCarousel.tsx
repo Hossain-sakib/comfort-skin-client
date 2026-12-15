@@ -67,13 +67,13 @@ export function BannerCarousel({ slides, label, featured = false, renderSlide }:
         {renderSlide ? renderSlide(slide) : <CampaignBanner banner={slide} />}
       </div>
     </div>
-    {showControls && count > 1 && <div role="group" aria-label="Banner navigation" className="absolute right-3 bottom-3 z-10 flex w-fit max-w-[calc(50%-1.5rem)] items-center gap-1 overflow-x-auto rounded-md border border-neutral-200 bg-neutral-50 px-1 shadow-sm">
-      <button className="grid size-11 shrink-0 place-items-center rounded-md hover:bg-neutral-200" type="button" aria-label="Previous banner" aria-controls={id} onClick={() => move(-1)}><ChevronLeft size={18} aria-hidden="true" /></button>
-      {slides.map((item, itemIndex) => <button key={item.id} className="grid size-9 shrink-0 place-items-center rounded-md hover:bg-neutral-200" type="button" aria-label={`Show ${item.headline}`} aria-current={index === itemIndex ? 'true' : undefined} aria-controls={id} onClick={() => setPosition(itemIndex)}>
-        <span className={`h-2 rounded-full border border-[#2b2b2b] motion-safe:transition-[width,background-color] ${index === itemIndex ? 'w-5' : 'w-2'} ${index === itemIndex ? 'bg-[#2b2b2b]' : 'bg-transparent'}`} aria-hidden="true" />
+    {count > 1 && <div role="group" aria-label="Banner navigation" className="absolute inset-x-2 top-2 z-10 mx-auto flex w-fit max-w-[calc(100%-1rem)] items-center overflow-x-auto md:inset-x-auto md:top-auto md:right-3 md:bottom-3 md:mx-0 md:max-w-[calc(50%-1.5rem)] md:gap-1 md:rounded-md md:border md:border-neutral-200 md:bg-neutral-50 md:px-1 md:shadow-sm">
+      <button className="hidden size-11 shrink-0 place-items-center rounded-md hover:bg-neutral-200 md:grid" type="button" aria-label="Previous banner" aria-controls={id} onClick={() => move(-1)}><ChevronLeft size={18} aria-hidden="true" /></button>
+      {slides.map((item, itemIndex) => <button key={item.id} className="grid size-7 shrink-0 place-items-center rounded-md md:size-9 md:hover:bg-neutral-200" type="button" aria-label={`Show ${item.headline}`} aria-current={index === itemIndex ? 'true' : undefined} aria-controls={id} onClick={() => setPosition(itemIndex)}>
+        <span className={`h-2 rounded-full border border-[#2b2b2b] shadow-sm md:shadow-none motion-safe:transition-[width,background-color] ${index === itemIndex ? 'w-3.5 md:w-5' : 'w-2'} ${index === itemIndex ? 'bg-[#2b2b2b]' : 'bg-white/85 md:bg-transparent'}`} aria-hidden="true" />
       </button>)}
-      <button className="grid size-11 shrink-0 place-items-center rounded-md hover:bg-neutral-200" type="button" aria-label="Next banner" aria-controls={id} onClick={() => move(1)}><ChevronRight size={18} aria-hidden="true" /></button>
-      <button className="grid size-11 shrink-0 place-items-center rounded-md hover:bg-neutral-200" type="button" aria-label={playing ? 'Pause banner rotation' : 'Start banner rotation'} aria-controls={id} onClick={() => setPlaying((value) => !value)}>
+      <button className="hidden size-11 shrink-0 place-items-center rounded-md hover:bg-neutral-200 md:grid" type="button" aria-label="Next banner" aria-controls={id} onClick={() => move(1)}><ChevronRight size={18} aria-hidden="true" /></button>
+      <button className="hidden size-11 shrink-0 place-items-center rounded-md hover:bg-neutral-200 md:grid" type="button" aria-label={playing ? 'Pause banner rotation' : 'Start banner rotation'} aria-controls={id} onClick={() => setPlaying((value) => !value)}>
         {playing ? <Pause size={16} aria-hidden="true" /> : <Play size={16} aria-hidden="true" />}
       </button>
     </div>}
