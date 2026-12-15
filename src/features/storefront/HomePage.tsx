@@ -18,8 +18,8 @@ const arrow = 'shrink-0 motion-safe:transition-transform motion-safe:group-hover
 function HomeHero({ banner }: { banner: Banner }) {
   const artwork = bannerArtwork(banner) ? banner : exportBanner;
   return <BannerFrame featured artwork={<BannerImage banner={artwork} hero />} actions={<BannerActions banner={banner} />}>
-    <h2 className="mt-auto max-w-[16ch] font-display text-[clamp(1.75rem,4vw,3.75rem)] leading-[1.04] font-[750] tracking-[-.052em] text-balance wrap-anywhere">{banner.headline}</h2>
-    {banner.body && <p className="mb-auto max-w-[40ch] text-sm leading-relaxed text-neutral-300 sm:text-base">{banner.body}</p>}
+    <h2 className="max-w-[16ch] font-display text-[clamp(1.75rem,4vw,3.75rem)] leading-[1.04] font-[750] tracking-[-.052em] text-balance wrap-anywhere">{banner.headline}</h2>
+    {banner.body && <p className="max-w-[40ch] text-sm leading-relaxed text-neutral-300 sm:text-base">{banner.body}</p>}
   </BannerFrame>;
 }
 
@@ -118,7 +118,7 @@ function PackOptions() {
               <h3 className="font-display text-[clamp(1.25rem,2.8vw,2.25rem)] leading-tight font-[750] tracking-[-.05em]">{option.title}</h3>
               <p className="mt-2 text-sm leading-relaxed text-neutral-700 sm:text-base">{option.copy}</p>
             </div>
-            <div className="mt-auto grid max-w-[25rem] grid-cols-2 gap-2 [&>*]:px-2">
+            <div className="flex flex-wrap items-center gap-2 [&>*]:px-4">
               <Link className={buttonPrimary} to={`/shop?pack=${option.pairs}`}>Browse styles</Link>
               <Link className={buttonOutline} to={option.secondary.to}>{option.secondary.label}</Link>
             </div>
