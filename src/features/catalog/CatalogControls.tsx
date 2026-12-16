@@ -70,7 +70,7 @@ export function CatalogControls({ search, apply, count }: {
     <div className="mb-4 md:hidden">
       {count !== undefined && <p className="text-sm text-neutral-600" role="status">{count} {count === 1 ? 'style' : 'styles'}</p>}
       <button type="button" aria-label="Open filters" aria-haspopup="dialog" aria-controls={drawerId}
-        className={`${buttonPrimary} fixed right-4 bottom-[calc(4.25rem+env(safe-area-inset-bottom))] z-30 size-12 p-0 shadow-md`}
+        className={`${buttonPrimary} fixed right-4 bottom-[calc(4.25rem+env(safe-area-inset-bottom))] z-30 size-12 p-0! shadow-md`}
         onClick={() => drawer.current?.showModal()}>
         <SlidersHorizontal size={19} aria-hidden="true" />
       </button>
