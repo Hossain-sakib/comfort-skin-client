@@ -83,8 +83,8 @@ export const resources: Record<string, Resource> = {
     time('startsAt','Starts at'),time('endsAt','Ends at'),field('priority','Display priority','number',{defaultValue:0}),
   ] },
   discounts: { title: 'Discounts', group: 'Store content', path: '/admin/discounts', columns: ['code','kind','value','redemptionLimit','startsAt','endsAt','active'], roles: m, fields: [
-    required('code','Discount code'),choose('kind','Discount type',['percent','fixed'],'percent'),
-    required('value','Value (percent or paisa)','number'),field('redemptionLimit','Redemption limit','number',{nullable:true}),
+    required('code','Discount code'),choose('kind','Discount type',['percent','fixed','free_shipping'],'percent'),
+    field('value','Value in percent or paisa (leave blank for free shipping)','number',{defaultValue:0}),field('redemptionLimit','Redemption limit','number',{nullable:true}),
     time('startsAt','Starts at'),time('endsAt','Ends at'),many('productIds','Eligible products','products'),many('collectionIds','Eligible collections','collections'),active,
   ] },
   media: { title: 'Media library', group: 'Catalog', path: '/admin/media', columns: ['originalName','src','mimeType','createdAt'], roles: catalog },
