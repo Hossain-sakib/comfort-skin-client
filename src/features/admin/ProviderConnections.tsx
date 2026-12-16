@@ -1,4 +1,5 @@
-import { useRef, useState, type FormEvent } from 'react';
+import { useRef, useState, type FormEvent, type ReactNode } from 'react';
+import { Plus } from 'lucide-react';
 import { Preloader } from '../../components/Preloader';
 import { SelectControl } from '../../components/SelectControl';
 import { api } from '../../lib/api';
@@ -22,37 +23,52 @@ interface ProviderSettings {
 
 const path = '/admin/provider-connections';
 
-export function ProviderConnections({ category }: { category: Category }) {
+export function ProviderConnections({ category, extraChoices }: { category: Category; extraChoices?: (close: () => void) => ReactNode }) {
+  const picker = useRef<HTMLDialogElement>(null);
   const settings = useResource<ProviderSettings>(path);
   const [selectedId, setSelectedId] = useState('');
   const providers = settings.data?.providers.filter(provider => provider.category === category) ?? [];
   const selected = providers.find(provider => provider.id === selectedId);
 
+  const close = () => picker.current?.close();
+
   return <AdminPanel className="mt-4 max-w-xl">
-    <h2 className="font-semibold">{category === 'payment' ? 'Online payment gateways' : 'Courier connections'}</h2>
-    {settings.error ? <AdminNotice error>{settings.error}</AdminNotice>
-      : !settings.data ? <Preloader label="Loading providers…" />
-      : <>
-        <p className="text-sm text-neutral-600">Prepare credentials for your provider. Automatic processing requires a verified API connection.</p>
-        {!settings.data.storageReady && <AdminNotice>Set the server’s PROVIDER_CREDENTIALS_SECRET before saving credentials.</AdminNotice>}
-        <ul className="divide-y divide-neutral-200 rounded-md border border-neutral-200">
-          {providers.map(provider => <li key={provider.id} className="flex flex-wrap items-center justify-between gap-2 px-3 py-2">
-            <span className="text-sm"><strong className="block">{provider.name}</strong>
-              <span className="text-neutral-600">{provider.status === 'credentials_saved' ? 'Credentials saved · API connection pending' : 'Setup required'}</span>
-            </span>
-            <AdminButton size="small" type="button" onClick={() => setSelectedId(provider.id)} aria-pressed={selectedId === provider.id}>
-              {provider.status === 'credentials_saved' ? 'Manage' : 'Set up'}
-            </AdminButton>
-          </li>)}
-        </ul>
-        {selected && <CredentialForm key={selected.id} provider={selected} storageReady={settings.data.storageReady} refresh={settings.retry} />}
-      </>}
+    <div className="flex flex-wrap items-center justify-between gap-3">
+      <h2 className="font-semibold">{category === 'payment' ? 'Payment setup' : 'Courier connections'}</h2>
+      <AdminButton type="button" tone="primary" aria-haspopup="dialog" onClick={() => picker.current?.showModal()}>
+        <Plus size={16} aria-hidden="true" /> {category === 'payment' ? 'Add payment method' : 'Add courier'}
+      </AdminButton>
+    </div>
+    {settings.error && <AdminNotice error>{settings.error}</AdminNotice>}
+    {providers.some(provider => provider.status === 'credentials_saved') && <ul className="divide-y divide-neutral-200 rounded-md border border-neutral-200">
+      {providers.filter(provider => provider.status === 'credentials_saved').map(provider => <li key={provider.id} className="flex flex-wrap items-center justify-between gap-2 px-3 py-2">
+        <span className="text-sm"><strong className="block">{provider.name}</strong><span className="text-neutral-600">Credentials saved · API connection pending</span></span>
+        <AdminButton size="small" type="button" onClick={() => setSelectedId(provider.id)}>Manage</AdminButton>
+      </li>)}
+    </ul>}
+    {selected && <CredentialForm key={selected.id} provider={selected} storageReady={Boolean(settings.data?.storageReady)} refresh={settings.retry} />}
+    <dialog ref={picker} aria-label={category === 'payment' ? 'Add payment method' : 'Add courier'} className="m-auto w-[calc(100%-2rem)] max-w-md rounded-md border border-neutral-200 bg-white p-4 backdrop:bg-black/40">
+      <div className="grid gap-3">
+        <h3 className="font-semibold">{category === 'payment' ? 'Choose a payment method' : 'Choose a courier'}</h3>
+        {extraChoices?.(close)}
+        {!settings.data && !settings.error && <Preloader label="Loading providers…" />}
+        {providers.filter(provider => provider.status !== 'credentials_saved').map(provider => <AdminButton key={provider.id} type="button" onClick={() => {
+          setSelectedId(provider.id);
+          close();
+        }}>{provider.name}</AdminButton>)}
+        <AdminButton type="button" onClick={close}>Close</AdminButton>
+      </div>
+    </dialog>
   </AdminPanel>;
 }
 
 function CredentialForm({ provider, storageReady, refresh }: { provider: Provider; storageReady: boolean; refresh: () => void }) {
+  const namedFields = provider.id === 'sslcommerz' ? ['Store ID', 'Store password']
+    : provider.id === 'steadfast' ? ['API Key', 'Secret Key']
+    : provider.id === 'pathao' ? ['Client ID', 'Client Secret', 'Username', 'Password']
+    : provider.id === 'redx' ? ['API Token'] : undefined;
   const nextField = useRef(2);
-  const [fields, setFields] = useState([0, 1]);
+  const [fields, setFields] = useState(() => namedFields ? namedFields.map((_, index) => index) : [0, 1]);
   const [mode, setMode] = useState<Mode>(provider.mode ?? 'sandbox');
   const [busy, setBusy] = useState(false);
   const [status, setStatus] = useState('');
@@ -64,7 +80,7 @@ function CredentialForm({ provider, storageReady, refresh }: { provider: Provide
     const form = event.currentTarget;
     const values = new FormData(form);
     const credentials = fields.map(field => ({
-      name: formText(values, `name-${field}`),
+      name: namedFields?.[field] ?? formText(values, `name-${field}`),
       value: String(values.get(`value-${field}`) ?? ''),
     }));
     setBusy(true);
@@ -100,26 +116,26 @@ function CredentialForm({ provider, storageReady, refresh }: { provider: Provide
 
   return <form className="grid gap-3 border-t border-neutral-200 pt-4" onSubmit={save}>
     <h3 className="font-semibold">{provider.name} credentials</h3>
-    <p className="text-sm text-neutral-600">Enter the field names and values from your merchant or courier account. Saving replaces the previous set.</p>
+    <p className="text-sm text-neutral-600">Use the credentials from your merchant or courier account. Saving replaces the previous set.</p>
     <label className={fieldLabelClass}>Environment
       <SelectControl className={controlClass} value={mode} onChange={event => setMode(event.target.value === 'production' ? 'production' : 'sandbox')} disabled={busy || !storageReady}>
         <option value="sandbox">Sandbox</option><option value="production">Production</option>
       </SelectControl>
     </label>
     {fields.map((field, index) => <div key={field} className="grid gap-2 rounded-md border border-neutral-200 p-3 sm:grid-cols-2">
-      <label className={fieldLabelClass}>Credential {index + 1} name
+      {!namedFields && <label className={fieldLabelClass}>Credential {index + 1} name
         <input className={controlClass} name={`name-${field}`} maxLength={60} required disabled={busy || !storageReady} />
-      </label>
-      <label className={fieldLabelClass}>Credential {index + 1} value
+      </label>}
+      <label className={fieldLabelClass}>{namedFields?.[field] ?? `Credential ${index + 1} value`}
         <input className={controlClass} name={`value-${field}`} type="password" autoComplete="new-password" maxLength={4096} required disabled={busy || !storageReady} />
       </label>
-      {fields.length > 1 && <AdminButton size="small" type="button" disabled={busy || !storageReady} onClick={() => setFields(fields.filter(value => value !== field))}>Remove field</AdminButton>}
+      {!namedFields && fields.length > 1 && <AdminButton size="small" type="button" disabled={busy || !storageReady} onClick={() => setFields(fields.filter(value => value !== field))}>Remove field</AdminButton>}
     </div>)}
     <div className="flex flex-wrap gap-2">
-      <AdminButton type="button" disabled={busy || !storageReady || fields.length >= 12} onClick={() => {
+      {!namedFields && <AdminButton type="button" disabled={busy || !storageReady || fields.length >= 12} onClick={() => {
         const field = nextField.current++;
         setFields([...fields, field]);
-      }}>Add credential field</AdminButton>
+      }}>Add credential field</AdminButton>}
       <AdminButton type="submit" tone="primary" disabled={busy || !storageReady}>Save credentials</AdminButton>
       {provider.status === 'credentials_saved' && <AdminButton type="button" disabled={busy} onClick={() => void remove()}>Remove saved credentials</AdminButton>}
     </div>

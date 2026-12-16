@@ -23,13 +23,12 @@ export function PaymentSettings() {
     {settings.error ? <AdminNotice error>{settings.error}</AdminNotice>
       : settings.data ? <ManualPaymentForm initial={settings.data} />
       : <Preloader label="Loading payment methods…" />}
-    <ProviderConnections category="payment" />
   </>;
 }
 
 function ManualPaymentForm({ initial }: { initial: ManualPaymentOption[] }) {
   const [options, setOptions] = useState(initial);
-  const [provider, setProvider] = useState<ManualPaymentProvider>('bkash');
+  const [provider, setProvider] = useState<ManualPaymentProvider>();
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState('');
   const [status, setStatus] = useState('');
@@ -58,15 +57,23 @@ function ManualPaymentForm({ initial }: { initial: ManualPaymentOption[] }) {
 
   function save(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
+    if (!provider) return;
     const values = new FormData(event.currentTarget);
     void update(provider, 'PUT', {
-      accountType: formText(values, 'accountType'),
+      accountType: provider === 'bank-transfer' ? 'merchant' : formText(values, 'accountType'),
       recipient: formText(values, 'recipient'),
       instructions: formText(values, 'instructions'),
     }, 'Account details saved.');
   }
 
-  return <AdminPanel className="max-w-xl">
+  return <>
+    <ProviderConnections category="payment" extraChoices={close => Object.entries(manualPaymentLabels)
+      .filter(([provider]) => !options.some(option => option.provider === provider))
+      .map(([value, label]) => <AdminButton key={value} type="button" onClick={() => {
+        chooseProvider(value as ManualPaymentProvider);
+        close();
+      }}>{label}</AdminButton>)} />
+    <AdminPanel className="mt-4 max-w-xl">
     <h2 className="font-semibold">Manual payment methods</h2>
     {options.length > 0 && <ul className="divide-y divide-neutral-200 rounded-md border border-neutral-200">
       {options.map(option => <li key={option.provider} className="flex flex-wrap items-center justify-between gap-2 px-3 py-2">
@@ -83,30 +90,25 @@ function ManualPaymentForm({ initial }: { initial: ManualPaymentOption[] }) {
       </li>)}
     </ul>}
     <p className="text-sm text-neutral-600">Manual transfers appear at checkout after you save and enable them.</p>
-    <label className={fieldLabelClass}>Add or edit a method
-      <SelectControl className={controlClass} value={provider} disabled={busy} onChange={event => {
-        chooseProvider(event.target.value as ManualPaymentProvider);
-      }}>
-        {Object.entries(manualPaymentLabels).map(([value, label]) => <option key={value} value={value}>{label}{options.some(option => option.provider === value && option.active) ? ' · Enabled' : ''}</option>)}
-      </SelectControl>
-    </label>
-    <form key={provider} className="grid gap-4" onSubmit={save}>
-      <label className={fieldLabelClass}>Account type
+    {provider && <form key={provider} className="grid gap-4" onSubmit={save}>
+      <h3 className="font-semibold">{manualPaymentLabels[provider]}</h3>
+      {provider !== 'bank-transfer' && <label className={fieldLabelClass}>Account type
         <SelectControl name="accountType" className={controlClass} defaultValue={current?.accountType ?? 'merchant'} disabled={busy}>
           <option value="merchant">Merchant</option><option value="personal">Personal</option>
         </SelectControl>
-      </label>
-      <label className={fieldLabelClass}>Wallet number or bank account details
+      </label>}
+      <label className={fieldLabelClass}>{provider === 'bank-transfer' ? 'Bank account details' : 'Wallet number'}
         <input name="recipient" className={controlClass} defaultValue={current?.recipient} minLength={4} maxLength={120} required disabled={busy} />
       </label>
       <label className={fieldLabelClass}>Customer instructions
         <textarea name="instructions" className={controlClass} rows={3} defaultValue={current?.instructions} maxLength={400} disabled={busy} />
       </label>
       <AdminButton type="submit" tone="primary" disabled={busy}>Save account details</AdminButton>
-      {error && <AdminNotice error>{error}</AdminNotice>}
-      {status && <AdminNotice>{status}</AdminNotice>}
-    </form>
-  </AdminPanel>;
+    </form>}
+    {error && <AdminNotice error>{error}</AdminNotice>}
+    {status && <AdminNotice>{status}</AdminNotice>}
+    </AdminPanel>
+  </>;
 }
 
 function CashOnDeliverySettings({ enabled: initial }: { enabled: boolean }) {
