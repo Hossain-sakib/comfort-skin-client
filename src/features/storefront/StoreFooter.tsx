@@ -13,17 +13,26 @@ function FooterNavigation({ title, label, links }: { title: string; label: strin
 }
 
 export function StoreFooter() {
-  return <footer className="bg-[#171717] pt-6 pb-4 sm:pt-8 sm:pb-5 text-white">
+  return <footer className="bg-[#171717] py-5 text-white sm:py-6">
     <div className={contentWidth}>
-      <div className="grid grid-cols-[1.4fr_1fr_1fr] gap-5 max-[620px]:grid-cols-2 max-[620px]:gap-[1.35rem]">
-        <div className="max-[620px]:col-span-full">
+      <div className="grid grid-cols-2 items-start gap-x-5 gap-y-4 lg:grid-cols-4 lg:gap-x-8">
+        <div className="col-span-2 min-w-0 sm:col-span-1">
           <Link className="inline-flex items-center no-underline" to="/"><Brand inverse className="w-[153px] max-[880px]:w-[126px]" /></Link>
           <p className="mt-3 max-w-[35ch] leading-[1.55] text-[#d0d0d0]">Men’s trunks in single pairs and boxes of three.</p>
-          <address className="mt-3 grid max-w-[38ch] gap-1 text-sm leading-relaxed text-neutral-300 not-italic">
+        </div>
+        <FooterNavigation title="Shop" label="Shop and account" links={[
+          { to: '/shop', text: 'All underwear' }, { to: '/size-guide', text: 'Size guide' }, { to: '/wholesale', text: 'Wholesale' },
+        ]} />
+        <FooterNavigation title="Help" label="Order help" links={[
+          { to: '/track', text: 'Track an order' }, { to: '/shipping', text: 'Shipping' }, { to: '/account', text: 'My account' },
+        ]} />
+        <div className="col-span-2 min-w-0 sm:col-span-1">
+          <h2 className="mb-2 text-[.82rem] font-extrabold tracking-[.13em] uppercase">Contact</h2>
+          <address className="grid max-w-[38ch] gap-1 text-sm leading-relaxed text-neutral-300 not-italic">
             <span>{storeAddress}</span>
             <a className="w-fit hover:underline" href={`tel:${storePhone}`}>{storePhoneDisplay}</a>
           </address>
-          <nav aria-label="Contact Comfort Skin" className="mt-3 flex flex-wrap gap-2">
+          <nav aria-label="Contact Comfort Skin" className="mt-2 flex flex-wrap gap-1.5">
             {[
               { label: 'Facebook', href: storeFacebook, Icon: Facebook },
               { label: 'Email', href: `mailto:${storeEmail}`, Icon: Mail },
@@ -36,17 +45,11 @@ export function StoreFooter() {
             </a>)}
           </nav>
         </div>
-        <FooterNavigation title="Shop" label="Shop and account" links={[
-          { to: '/shop', text: 'All underwear' }, { to: '/size-guide', text: 'Size guide' }, { to: '/wholesale', text: 'Wholesale' },
-        ]} />
-        <FooterNavigation title="Help" label="Order help" links={[
-          { to: '/track', text: 'Track an order' }, { to: '/shipping', text: 'Shipping' }, { to: '/account', text: 'My account' },
-        ]} />
       </div>
-      <div className="mt-5 flex flex-wrap items-center justify-between gap-x-5 gap-y-2 border-t border-[#444] pt-2 text-[.82rem] text-[#ccc]">
+      <div className="mt-4 grid grid-cols-2 items-center gap-x-5 gap-y-2 border-t border-[#444] pt-3 lg:grid-cols-3 text-[.82rem] text-[#ccc]">
         <span>© {new Date().getFullYear()} Comfort Skin</span>
-        <span>Bangladesh · BDT</span>
-        <nav className="flex flex-wrap items-center gap-x-4 gap-y-1" aria-label="Store policies">
+        <span className="justify-self-end lg:justify-self-center">Bangladesh · BDT</span>
+        <nav className="col-span-2 flex flex-wrap items-center gap-x-4 gap-y-1 lg:col-span-1 lg:justify-self-end" aria-label="Store policies">
           <Link className="hover:underline" to="/returns">Returns</Link>
           <Link className="hover:underline" to="/privacy">Privacy</Link>
           <Link className="hover:underline" to="/terms">Terms</Link>
