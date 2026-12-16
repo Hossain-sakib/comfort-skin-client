@@ -3,7 +3,7 @@ import { Link, NavLink, useLocation } from 'react-router-dom';
 import { House, LayoutDashboard, Mail, Menu, Phone, ShoppingBag, Store, UserRound, X } from 'lucide-react';
 import { Brand } from '../../components/Brand';
 import { HeaderSearch } from './HeaderSearch';
-import { storeEmail, storePhone } from './contactLinks';
+import { storeEmail, storePhone, storePhoneDisplay } from './contactLinks';
 import { bannerLink, canOpenOwnerDashboard, useAccount, useCart, type Banner } from './model';
 import { contentWidth } from './styles';
 
@@ -49,7 +49,7 @@ export function StoreHeader({ announcement }: { announcement?: Banner }) {
         ? <a className="col-start-2 row-start-1 justify-self-center text-center underline underline-offset-3" href={bannerLink(announcement.destination, '/shop')}>{announcement.headline}</a>
         : <span className="col-start-2 row-start-1 justify-self-center text-center">Delivery across Bangladesh</span>}
       <a className="col-start-1 row-start-1 inline-flex min-h-6 items-center gap-2.5 justify-self-start hover:underline" href={`mailto:${storeEmail}`}><Mail size={13} aria-hidden="true" />shop@comfortskinbd.com</a>
-      <a className="col-start-3 row-start-1 inline-flex min-h-6 items-center gap-2.5 justify-self-end hover:underline" href={`tel:${storePhone}`}><Phone size={13} aria-hidden="true" />+880 1887-531210</a>
+      <a className="col-start-3 row-start-1 inline-flex min-h-6 items-center gap-2.5 justify-self-end hover:underline" href={`tel:${storePhone}`}><Phone size={13} aria-hidden="true" />{storePhoneDisplay}</a>
     </div>
     <header className="sticky top-0 z-30 border-b border-[#d3d3d3] bg-white/95 backdrop-blur-md" onKeyDown={(event) => {
       if (event.key === 'Escape' && menu) {

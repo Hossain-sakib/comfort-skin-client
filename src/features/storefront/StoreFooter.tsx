@@ -2,7 +2,7 @@ import { Link } from 'react-router-dom';
 import { Facebook, Mail, MessageCircle, Phone } from 'lucide-react';
 import { Brand } from '../../components/Brand';
 import { CookieNotice } from './StorePolicies';
-import { storeEmail, storeFacebook, storePhone, storeWhatsApp } from './contactLinks';
+import { storeAddress, storeEmail, storeFacebook, storePhone, storePhoneDisplay, storeWhatsApp } from './contactLinks';
 import { contentWidth } from './styles';
 
 function FooterNavigation({ title, label, links }: { title: string; label: string; links: { to: string; text: string }[] }) {
@@ -19,6 +19,10 @@ export function StoreFooter() {
         <div className="max-[620px]:col-span-full">
           <Link className="inline-flex items-center no-underline" to="/"><Brand inverse className="w-[153px] max-[880px]:w-[126px]" /></Link>
           <p className="mt-3 max-w-[35ch] leading-[1.55] text-[#d0d0d0]">Men’s trunks in single pairs and boxes of three.</p>
+          <address className="mt-3 grid max-w-[38ch] gap-1 text-sm leading-relaxed text-neutral-300 not-italic">
+            <span>{storeAddress}</span>
+            <a className="w-fit hover:underline" href={`tel:${storePhone}`}>{storePhoneDisplay}</a>
+          </address>
           <nav aria-label="Contact Comfort Skin" className="mt-3 flex flex-wrap gap-2">
             {[
               { label: 'Facebook', href: storeFacebook, Icon: Facebook },
