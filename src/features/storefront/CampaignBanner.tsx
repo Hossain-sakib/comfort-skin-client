@@ -40,7 +40,7 @@ export function BannerFrame({ artwork, children, actions, featured = false }: {
     <div className="relative aspect-[1.35] min-w-0 overflow-hidden bg-neutral-800 md:order-2 md:aspect-auto">
       {artwork}
     </div>
-    <div className="flex min-w-0 flex-col justify-center gap-5 px-5 py-7 sm:px-6 md:px-[clamp(1.5rem,4.5vw,5.5rem)] md:py-10">
+    <div data-banner-copy className="flex min-w-0 flex-col justify-center gap-4 px-5 py-6 md:gap-5 sm:px-6 md:px-[clamp(1.5rem,4.5vw,5.5rem)] md:py-10">
       <div className="flex min-w-0 flex-col gap-3">{children}</div>
       <div className={campaignActions} aria-label="Banner actions" role="group">{actions}</div>
     </div>
