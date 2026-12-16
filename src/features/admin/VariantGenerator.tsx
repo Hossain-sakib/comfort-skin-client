@@ -17,6 +17,10 @@ function toggle<T>(values: T[], value: T) {
   return values.includes(value) ? values.filter(item => item !== value) : [...values, value];
 }
 
+function stockFieldName(colour: string, size: string) {
+  return `variant-stock:${JSON.stringify([colour, size])}`;
+}
+
 export function readVariantSetup(form: HTMLFormElement) {
   const inputs = new FormData(form);
   if (inputs.has('unnamed-variant-colour')) throw new Error('Pick a main colour or enter a colour name for each new waistband.');
@@ -34,10 +38,14 @@ export function readVariantSetup(form: HTMLFormElement) {
   if (!colours.length || !sizes.length) throw new Error('Select at least one colour and one size.');
   const price = Math.round(Number(inputs.get('variant-price')) * 100);
   const quantity = Number(inputs.get('variant-stock'));
+  const openingStock = colours.flatMap(colour => sizes.flatMap(size => {
+    const amount = inputs.get(stockFieldName(colour, size));
+    return typeof amount === 'string' && amount !== '' ? [{ colour, size, quantity: Number(amount) }] : [];
+  }));
   const locationId = String(inputs.get('variant-location') ?? '');
   const skuPrefix = String(inputs.get('variant-sku-prefix') ?? '').trim();
-  if (quantity > 0 && !locationId) throw new Error('Choose an inventory location for the opening stock.');
-  return { colours, sizes, swatches, packs: [{ packSize: 1, price, quantity }], locationId: locationId || undefined, skuPrefix: skuPrefix || undefined };
+  if ((quantity > 0 || openingStock.some(entry => entry.quantity > 0)) && !locationId) throw new Error('Choose an inventory location for the opening stock.');
+  return { colours, sizes, swatches, openingStock, packs: [{ packSize: 1, price, quantity }], locationId: locationId || undefined, skuPrefix: skuPrefix || undefined };
 }
 
 export function VariantFields({ images, variants = [], defaultAllSizes = false }: { images: unknown; variants?: Row[]; defaultAllSizes?: boolean }) {
@@ -86,7 +94,8 @@ export function VariantFields({ images, variants = [], defaultAllSizes = false }
     assigned.set(colour.toLowerCase(), { colour, body: draft.body || previous?.body || '', band: draft.band || previous?.band || '' });
     return { ...draft, autoName, colour };
   });
-  const colourCount = new Set([...picked, ...rows.map(row => row.colour).filter(Boolean)]).size;
+  const stockColours = [...new Set([...picked, ...rows.map(row => row.colour).filter(Boolean)])];
+  const colourCount = stockColours.length;
   const count = colourCount * selectedSizes.length;
 
   function addRow() {
@@ -103,7 +112,7 @@ export function VariantFields({ images, variants = [], defaultAllSizes = false }
       <label className={alignedLabel}><span>Price per pair (BDT)</span>
         <input className={controlClass} name="variant-price" type="number" min="0" step="0.01" required />
       </label>
-      <label className={alignedLabel}><span>Stock per colour and size</span>
+      <label className={alignedLabel}><span>Default opening stock per variant</span>
         <input className={controlClass} name="variant-stock" type="number" min="0" max="10000" step="1" defaultValue="0" required />
       </label>
       {activeLocations.length === 1 ? <input type="hidden" name="variant-location" value={stockLocation} /> : <label className={alignedLabel}><span>Inventory location</span>
@@ -189,6 +198,18 @@ export function VariantFields({ images, variants = [], defaultAllSizes = false }
         </fieldset>
       </div>
     </details>
+    {count > 0 && <details className="rounded-md border border-neutral-200 p-3">
+      <summary className="cursor-pointer text-sm font-semibold">Enter stock by colour and size</summary>
+      <p className="mt-2 text-sm text-neutral-600">Leave a quantity blank to use the default opening stock.</p>
+      {stockColours.map(colour => <fieldset key={colour} className="mt-3 grid gap-2 sm:grid-cols-3">
+        <legend className="text-sm font-semibold">{colour}</legend>
+        {selectedSizes.map(size => <label key={size} className={fieldLabelClass}>
+          <span>{size}</span>
+          <input className={controlClass} name={stockFieldName(colour, size)} aria-label={`Opening stock for ${colour}, ${size}`}
+            type="number" min="0" max="10000" step="1" placeholder="Default" />
+        </label>)}
+      </fieldset>)}
+    </details>}
     <details>
       <summary className="cursor-pointer text-sm font-medium">Use a custom SKU prefix</summary>
       <label className={`${fieldLabelClass} mt-2 max-w-sm`}><span>SKU prefix <small className="font-normal">(optional)</small></span>
