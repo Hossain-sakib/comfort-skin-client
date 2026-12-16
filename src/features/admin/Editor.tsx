@@ -136,11 +136,12 @@ export function Editor({ title, fields, initial, onSave, onClose, description, p
             {images.map((image, index) => <li key={`${string(image.src)}-${index}`} className="min-w-0 overflow-hidden rounded-md border border-neutral-200">
               {image.src ? <img src={string(image.src)} alt="" className="aspect-square w-full bg-neutral-50 object-contain" />
                 : <span className="grid aspect-square place-items-center bg-neutral-50 text-xs">No photo</span>}
-              <span className="block truncate px-2 py-1 text-xs">{index === 0 ? 'Cover' : string(image.color) || `Photo ${index + 1}`}</span>
+              <span className="block truncate px-2 py-1 text-xs">{index === 0 ? ['Cover', string(image.color)].filter(Boolean).join(' · ') : string(image.color) || `Photo ${index + 1}`}</span>
             </li>)}
           </ul>}
           <details className="rounded-md border border-neutral-200 p-3">
-            <summary className="cursor-pointer text-sm font-semibold">Manage photos</summary>
+            <summary className="cursor-pointer text-sm font-semibold">Manage photos and swatch colours</summary>
+            <p className="mt-2 text-sm text-neutral-600">Choose the matching variant colour for each product photo. For a new product, enter the colour name to use when creating variants.</p>
             <fieldset className="mt-3 min-w-0" disabled={uploading}>{render(gallery)}</fieldset>
           </details>
         </section>}
