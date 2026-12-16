@@ -39,7 +39,6 @@ export function FieldInput({ item, value, onValue, variants, onImage }: {
   if (item.kind === 'array') {
     const rows = asRows(value);
     const fields = item.fields ?? [];
-    const variantColours = [...new Set((variants ?? []).map(variant => variant.colour).filter(Boolean))];
     return <fieldset className="col-span-full row-span-2 min-w-0 rounded-md border border-neutral-200 p-3">
       <legend className="px-1.5 font-semibold">{item.label}</legend>
       {rows.map((row, index) => {
@@ -52,21 +51,8 @@ export function FieldInput({ item, value, onValue, variants, onImage }: {
         const render = (child: Field) => <FieldInput key={child.key} item={child} value={row[child.key]}
           variants={variants} onImage={item.key === 'images' && child.key === 'src' ? setPhoto : undefined}
           onValue={next => onValue(rows.map((current, i) => i === index ? { ...current, [child.key]: next } : current))} />;
-        const colour = string(row.color);
-        const colourChoices = colour && !variantColours.includes(colour) ? [...variantColours, colour] : variantColours;
-        const selectColour = (color: string) => onValue(rows.map((current, i) => i === index ? { ...current, color } : current));
         return <div className={`mb-3 ${formGridClass}`} key={index}>
         {fields.filter(child => item.key !== 'images' || (child.key !== 'color' && child.key !== 'colors')).map(render)}
-        {item.key === 'images' && row.kind !== 'packaging' && <label className={`min-w-0 ${alignedField}`}>
-          <span>Swatch colour</span>
-          {variantColours.length > 0
-            ? <SelectControl className={controlClass} value={colour} onChange={event => selectColour(event.currentTarget.value)}>
-              <option value="">No individual colour</option>
-              {colourChoices.map(value => <option key={value} value={value}>{value}</option>)}
-            </SelectControl>
-            : <input className={controlClass} value={colour} maxLength={160} onChange={event => selectColour(event.currentTarget.value)}
-              placeholder="Enter the exact colour name" />}
-        </label>}
         <AdminButton className="row-span-2" size="icon" aria-label={`Remove entry ${index + 1}`} onClick={() => onValue(rows.filter((_, i) => i !== index))}><Trash2 size={17} aria-hidden="true" /></AdminButton>
       </div>})}
       <AdminButton onClick={() => onValue([...rows, init(fields)])}><Plus size={15} aria-hidden="true" /> {item.key === 'images' ? 'Add gallery photo' : 'Add entry'}</AdminButton>
