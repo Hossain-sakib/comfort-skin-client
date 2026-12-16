@@ -16,9 +16,9 @@ type QuoteItems = CheckoutPayload['items'];
 type DiscountSelection = { code: string; previousCode: string };
 type QuoteResult = { quote: CheckoutQuote; appliedCode: string; discountError?: string } | { error: string };
 
-async function requestQuote(items: QuoteItems, selection: DiscountSelection, signal: AbortSignal): Promise<QuoteResult> {
+async function requestQuote(items: QuoteItems, selection: DiscountSelection, shippingMethodId: number | undefined, signal: AbortSignal): Promise<QuoteResult> {
   async function fetchQuote(discountCode?: string) {
-    const quote = await api<CheckoutQuote>('/checkout/quote', { ...jsonBody('POST', { items, discountCode }), signal });
+    const quote = await api<CheckoutQuote>('/checkout/quote', { ...jsonBody('POST', { items, discountCode, shippingMethodId }), signal });
     if (!quote) throw new Error('We could not confirm your order total. Try again.');
     return quote;
   }
@@ -36,21 +36,21 @@ async function requestQuote(items: QuoteItems, selection: DiscountSelection, sig
   return { quote: await fetchQuote(), appliedCode: '', discountError };
 }
 
-export function useCheckoutQuote(items: QuoteItems) {
+export function useCheckoutQuote(items: QuoteItems, shippingMethodId?: number) {
   const [selection, setSelection] = useState<DiscountSelection>({ code: '', previousCode: '' });
-  const [saved, setSaved] = useState<{ items: QuoteItems; selection: DiscountSelection; result: QuoteResult }>();
+  const [saved, setSaved] = useState<{ items: QuoteItems; selection: DiscountSelection; shippingMethodId?: number; result: QuoteResult }>();
 
   useEffect(() => {
     if (!items.length) return;
     const controller = new AbortController();
     const store = (result: QuoteResult) => {
-      if (!controller.signal.aborted) setSaved({ items, selection, result });
+      if (!controller.signal.aborted) setSaved({ items, selection, shippingMethodId, result });
     };
-    void requestQuote(items, selection, controller.signal).then(store, (error: unknown) => store({ error: errorMessage(error) }));
+    void requestQuote(items, selection, shippingMethodId, controller.signal).then(store, (error: unknown) => store({ error: errorMessage(error) }));
     return () => controller.abort();
-  }, [items, selection]);
+  }, [items, selection, shippingMethodId]);
 
-  const current = saved?.items === items && saved.selection === selection ? saved.result : undefined;
+  const current = saved?.items === items && saved.selection === selection && saved.shippingMethodId === shippingMethodId ? saved.result : undefined;
   const accepted = current && 'quote' in current ? current : undefined;
   return {
     quote: accepted?.quote,

@@ -1,5 +1,6 @@
 import { Plus } from 'lucide-react';
 import { useEffect, useId, useLayoutEffect, useRef, useState, type FormEvent } from 'react';
+import { SelectControl } from '../../components/SelectControl';
 import { api } from '../../lib/api';
 import { resources, type Field } from './config';
 import { FieldInput } from './fields';
@@ -7,7 +8,7 @@ import { galleryColour } from './galleryColours';
 import { AssetUpload } from './media';
 import { asRows, dataRows, encode, init, rowId, string, type Row } from './model';
 import { ExistingVariants, readVariantSetup, VariantFields } from './VariantGenerator';
-import { AdminButton, AdminNotice, AdminPanelHeading, formGridClass } from './ui';
+import { AdminButton, AdminNotice, AdminPanelHeading, controlClass, formGridClass } from './ui';
 
 export function Editor({ title, fields, initial, onSave, onClose, description, productMode = false, fullPage = false, twoColumns = false, canSetUpVariants = false }: {
   title: string;
@@ -107,6 +108,11 @@ export function Editor({ title, fields, initial, onSave, onClose, description, p
 
   const close = () => { if (!pending && !uploading) onClose(); };
   const images = asRows(values.images);
+  const variantColours = [...new Set(galleryVariants.map(variant => variant.colour).filter(Boolean))];
+
+  function assignPhotoColour(index: number, color: string) {
+    setValues(current => ({ ...current, images: asRows(current.images).map((image, position) => position === index ? { ...image, color } : image) }));
+  }
   const gallery = fields.find(item => item.key === 'images');
 
   function appendPhoto(src: string, filename: string, estimate?: string) {
@@ -129,18 +135,31 @@ export function Editor({ title, fields, initial, onSave, onClose, description, p
         {gallery && <section className="grid gap-3 rounded-md border border-neutral-200 p-4" aria-label="Product photos">
           <div>
             <h3 className="text-base font-bold">Product photos</h3>
-            <p className="mt-1 text-sm text-neutral-600">The first photo is the cover.</p>
+            <p className="mt-1 text-sm text-neutral-600">The first photo is the cover. Assign a variant colour directly below each photo.</p>
           </div>
           <AssetUpload multiple estimateColour onUpload={appendPhoto} onBusy={setUploading} />
-          {images.length > 0 && <ul className="grid grid-cols-[repeat(auto-fill,minmax(5.5rem,1fr))] gap-2">
+          {images.length > 0 && <ul className="grid grid-cols-[repeat(auto-fill,minmax(min(100%,12rem),1fr))] gap-3">
             {images.map((image, index) => <li key={`${string(image.src)}-${index}`} className="min-w-0 overflow-hidden rounded-md border border-neutral-200">
               {image.src ? <img src={string(image.src)} alt="" className="aspect-square w-full bg-neutral-50 object-contain" />
                 : <span className="grid aspect-square place-items-center bg-neutral-50 text-xs">No photo</span>}
-              <span className="block truncate px-2 py-1 text-xs">{index === 0 ? 'Cover' : string(image.color) || `Photo ${index + 1}`}</span>
+              <span className="block px-3 pt-2 text-xs font-semibold">{index === 0 ? 'Cover photo' : `Photo ${index + 1}`}</span>
+              {image.kind !== 'packaging' && <label className="grid gap-1 p-3 pt-2 text-sm font-semibold">
+                <span>Variant colour</span>
+                {variantColours.length > 0
+                  ? <SelectControl className={controlClass} value={string(image.color)} disabled={uploading}
+                    onChange={event => assignPhotoColour(index, event.currentTarget.value)}>
+                    <option value="">No individual colour</option>
+                    {variantColours.map(colour => <option key={colour} value={colour}>{colour}</option>)}
+                    {image.color && !variantColours.includes(string(image.color))
+                      ? <option value={string(image.color)}>{string(image.color)} (saved)</option> : null}
+                  </SelectControl>
+                  : <input className={controlClass} value={string(image.color)} maxLength={160} disabled={uploading}
+                    onChange={event => assignPhotoColour(index, event.currentTarget.value)} placeholder="Enter a colour name" />}
+              </label>}
             </li>)}
           </ul>}
           <details className="rounded-md border border-neutral-200 p-3">
-            <summary className="cursor-pointer text-sm font-semibold">Manage photos</summary>
+            <summary className="cursor-pointer text-sm font-semibold">Photo details</summary>
             <fieldset className="mt-3 min-w-0" disabled={uploading}>{render(gallery)}</fieldset>
           </details>
         </section>}

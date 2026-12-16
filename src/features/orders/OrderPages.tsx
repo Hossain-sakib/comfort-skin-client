@@ -1,3 +1,4 @@
+import { manualPaymentLabels } from '../payments/manual';
 import { Preloader } from '../../components/Preloader';
 import { useState, type FormEvent } from 'react';
 import { Link, useLocation, useParams } from 'react-router-dom';
@@ -12,6 +13,9 @@ import { blank, buttonPrimary, field, fieldControl, inlineActions as inline, nar
 const status = 'inline-flex items-center gap-[.35rem] border border-neutral-300 bg-neutral-200 px-[.55rem] py-1 text-[.85rem] whitespace-nowrap capitalize';
 
 function OrderSummary({ order }: { order: Order }) {
+  const payment = order.manualPayment;
+  const deadline = order.expiresAt ? new Date(order.expiresAt) : undefined;
+  const canTransfer = order.status === 'placed' && order.paymentStatus === 'pending' && deadline && deadline.valueOf() > Date.now();
   const created = order.createdAt ? new Date(order.createdAt) : undefined;
   const date = created && !Number.isNaN(created.valueOf()) ? bangladeshDate.format(created) : '';
   return <section className={panel}>
@@ -21,6 +25,13 @@ function OrderSummary({ order }: { order: Order }) {
       {order.paymentStatus && <span className={status}>Payment {order.paymentStatus.replaceAll('_',' ')}</span>}
     </header>
     {date && <p>Placed {date}</p>}
+    {payment && canTransfer && <div className="grid gap-2 rounded-md bg-neutral-100 p-3 text-sm wrap-anywhere">
+      <strong>{manualPaymentLabels[payment.provider]} manual transfer</strong>
+      <p className="whitespace-pre-line">{payment.recipient} ({payment.accountType} account)</p>
+      {payment.instructions && <p className="whitespace-pre-line">{payment.instructions}</p>}
+      <p>Transfer before {bangladeshDate.format(deadline)}. Include your order reference if the payment app asks for one.</p>
+      <p>Payment stays pending until Comfort Skin verifies the transfer.</p>
+    </div>}
     {order.trackingNumber && <p className="[overflow-wrap:anywhere]"><Truck className="inline align-[-.15em]" size={15} aria-hidden="true" /> {order.carrier ? order.carrier + ' · ' : ''}Tracking number {order.trackingNumber}</p>}
     {order.packingInstructions && <div className="rounded-md bg-neutral-100 p-3 text-sm"><strong>Box packing</strong><p className="mt-1 whitespace-pre-line">{order.packingInstructions}</p></div>}
     {order.items && order.items.length > 0 && <div className="max-w-full overflow-x-auto" role="region" aria-label="Order items" tabIndex={0}><table className="w-full min-w-72 border-collapse text-left [&_td]:border-b [&_td]:border-neutral-300 [&_td]:p-3 [&_td]:align-top [&_td]:leading-snug [&_th]:border-b [&_th]:border-neutral-300 [&_th]:p-3 [&_th]:text-sm [&_th]:text-neutral-700">
@@ -34,7 +45,7 @@ function OrderSummary({ order }: { order: Order }) {
       })}</tbody>
     </table></div>}
     {typeof order.subtotal === 'number' && <p>Subtotal {money(order.subtotal)}</p>}
-    {typeof order.shipping === 'number' && <p>Delivery {money(order.shipping)}</p>}
+    {typeof order.shipping === 'number' && <p>{order.shippingMethod ?? 'Delivery'} {money(order.shipping)}</p>}
     {Boolean(order.discount) && <p>Discount −{money(order.discount ?? 0)}</p>}
     {typeof order.total === 'number' && <p><strong>Total {money(order.total)}</strong></p>}
     {order.paymentMethod && <p>{order.paymentMethod === 'cod' ? 'Cash on delivery' : 'Manual payment'}</p>}

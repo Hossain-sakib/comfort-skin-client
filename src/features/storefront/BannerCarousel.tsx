@@ -1,30 +1,58 @@
-import { ChevronLeft, ChevronRight } from 'lucide-react';
-import { useId, useRef, useState, type ReactNode } from 'react';
+import { ChevronLeft, ChevronRight, Pause, Play } from 'lucide-react';
+import { useEffect, useId, useRef, useState, type ReactNode } from 'react';
 import { CampaignBanner } from './CampaignBanner';
 import type { Banner } from './model';
+
+const desktopControls = '(min-width: 48rem)';
 
 export function BannerCarousel({ slides, label, featured = false, renderSlide }: {
   slides: Banner[]; label: string; featured?: boolean; renderSlide?: (slide: Banner) => ReactNode;
 }) {
   const [position, setPosition] = useState(0);
+  const [playing, setPlaying] = useState(() => !window.matchMedia('(prefers-reduced-motion: reduce)').matches);
+  const [showControls, setShowControls] = useState(() => window.matchMedia(desktopControls).matches);
+  const [hovered, setHovered] = useState(false);
+  const [focused, setFocused] = useState(false);
   const touch = useRef<{ x: number; y: number } | null>(null);
   const id = useId();
   const count = slides.length;
   const index = position % Math.max(count, 1);
   const slide = slides[index];
+  const rotating = showControls && count > 1 && playing && !hovered && !focused;
+
+  useEffect(() => {
+    const media = window.matchMedia(desktopControls);
+    const update = () => setShowControls(media.matches);
+    media.addEventListener('change', update);
+    update();
+    return () => media.removeEventListener('change', update);
+  }, []);
+
+  useEffect(() => {
+    if (!rotating) return;
+    const timer = window.setInterval(() => {
+      if (!document.hidden) setPosition((value) => (value + 1) % count);
+    }, 6000);
+    return () => window.clearInterval(timer);
+  }, [count, rotating]);
+
   if (!slide) return null;
 
   function move(change: number) {
     setPosition((value) => (value + count + change) % count);
   }
 
-  return <section aria-label={label} aria-roledescription="carousel" className={`relative min-w-0 ${featured ? 'scroll-mt-30' : 'scroll-mt-20'}`}
+  return <section aria-label={label} aria-roledescription="carousel" className={`relative min-w-0 ${featured ? 'scroll-mt-30' : 'scroll-mt-20'} ${count > 1 ? 'max-md:[&_[data-banner-copy]]:pb-12' : ''}`}
+    onMouseEnter={() => setHovered(true)} onMouseLeave={() => setHovered(false)}
+    onFocus={() => setFocused(true)} onBlur={(event) => {
+      if (!event.currentTarget.contains(event.relatedTarget)) setFocused(false);
+    }}
     onKeyDown={(event) => {
       if (count < 2 || (event.key !== 'ArrowLeft' && event.key !== 'ArrowRight')) return;
       event.preventDefault();
       move(event.key === 'ArrowLeft' ? -1 : 1);
     }}>
-    <div id={id} aria-live="polite" className="min-w-0" onTouchStart={(event) => {
+    <div id={id} aria-live={rotating ? 'off' : 'polite'} className="min-w-0" onTouchStart={(event) => {
       const start = event.touches[0];
       touch.current = start ? { x: start.clientX, y: start.clientY } : null;
     }} onTouchEnd={(event) => {
@@ -39,12 +67,15 @@ export function BannerCarousel({ slides, label, featured = false, renderSlide }:
         {renderSlide ? renderSlide(slide) : <CampaignBanner banner={slide} />}
       </div>
     </div>
-    {count > 1 && <div role="group" aria-label="Banner navigation" className="mx-auto mt-3 flex w-fit max-w-full items-center gap-1 overflow-x-auto rounded-md border border-neutral-200 bg-neutral-50 px-1 shadow-sm">
-      <button className="grid size-11 shrink-0 place-items-center rounded-md hover:bg-neutral-200" type="button" aria-label="Previous banner" aria-controls={id} onClick={() => move(-1)}><ChevronLeft size={18} aria-hidden="true" /></button>
-      {slides.map((item, itemIndex) => <button key={item.id} className="grid size-9 shrink-0 place-items-center rounded-md hover:bg-neutral-200" type="button" aria-label={`Show ${item.headline}`} aria-current={index === itemIndex ? 'true' : undefined} aria-controls={id} onClick={() => setPosition(itemIndex)}>
-        <span className={`h-2 rounded-full border border-[#2b2b2b] motion-safe:transition-[width,background-color] ${index === itemIndex ? 'w-5' : 'w-2'} ${index === itemIndex ? 'bg-[#2b2b2b]' : 'bg-transparent'}`} aria-hidden="true" />
+    {count > 1 && <div role="group" aria-label="Banner navigation" className="absolute bottom-2 left-5 z-10 flex w-fit max-w-[calc(100%-2.5rem)] items-center overflow-x-auto sm:left-6 md:right-3 md:bottom-3 md:left-auto md:max-w-[calc(50%-1.5rem)] md:gap-1 md:rounded-md md:border md:border-neutral-200 md:bg-neutral-50 md:px-1 md:shadow-sm">
+      <button className="hidden size-11 shrink-0 place-items-center rounded-md hover:bg-neutral-200 md:grid" type="button" aria-label="Previous banner" aria-controls={id} onClick={() => move(-1)}><ChevronLeft size={18} aria-hidden="true" /></button>
+      {slides.map((item, itemIndex) => <button key={item.id} className="grid size-7 shrink-0 place-items-center rounded-md md:size-9 md:hover:bg-neutral-200" type="button" aria-label={`Show ${item.headline}`} aria-current={index === itemIndex ? 'true' : undefined} aria-controls={id} onClick={() => setPosition(itemIndex)}>
+        <span className={`h-2 rounded-full border border-white/80 md:border-[#2b2b2b] motion-safe:transition-[width,background-color] ${index === itemIndex ? 'w-3.5 md:w-5' : 'w-2'} ${index === itemIndex ? 'bg-white md:bg-[#2b2b2b]' : 'bg-transparent'}`} aria-hidden="true" />
       </button>)}
-      <button className="grid size-11 shrink-0 place-items-center rounded-md hover:bg-neutral-200" type="button" aria-label="Next banner" aria-controls={id} onClick={() => move(1)}><ChevronRight size={18} aria-hidden="true" /></button>
+      <button className="hidden size-11 shrink-0 place-items-center rounded-md hover:bg-neutral-200 md:grid" type="button" aria-label="Next banner" aria-controls={id} onClick={() => move(1)}><ChevronRight size={18} aria-hidden="true" /></button>
+      <button className="hidden size-11 shrink-0 place-items-center rounded-md hover:bg-neutral-200 md:grid" type="button" aria-label={playing ? 'Pause banner rotation' : 'Start banner rotation'} aria-controls={id} onClick={() => setPlaying((value) => !value)}>
+        {playing ? <Pause size={16} aria-hidden="true" /> : <Play size={16} aria-hidden="true" />}
+      </button>
     </div>}
   </section>;
 }

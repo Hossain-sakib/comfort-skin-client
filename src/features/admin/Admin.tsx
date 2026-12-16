@@ -1,12 +1,14 @@
 import { VariantGenerator } from './VariantGenerator';
+import { ShippingSettings } from './ShippingSettings';
+import { PaymentSettings } from './PaymentSettings';
 import { WholesaleContactSettings } from './WholesaleContactSettings';
 import { MetaSettings } from '../marketing/MetaSettings';
-import { ProfileSettings } from '../account/ProfileSettings';
+import { ProfileAvatar, ProfileSettings } from '../account/ProfileSettings';
 import { PasswordChange } from '../account/PasswordChange';
 import { Preloader } from '../../components/Preloader';
 import { Fragment, useEffect, useRef, useState, type FormEvent, type ReactNode } from 'react';
 import { Link, Navigate, NavLink, Route, Routes, useLocation, useParams, useSearchParams } from 'react-router-dom';
-import { ArrowDownToLine, ArrowRight, Boxes, ChevronDown, ChartNoAxesCombined, ClipboardList, Eye, EyeOff, Layers3, LayoutDashboard, LogOut, Menu, Package, Pencil, Plus, Search, Settings, Store, UserRound, X } from 'lucide-react';
+import { ArrowDownToLine, ArrowRight, Boxes, ChevronDown, ChartNoAxesCombined, ClipboardList, Eye, EyeOff, Layers3, LayoutDashboard, LogOut, Megaphone, Menu, Package, Pencil, Plus, Search, Settings, Store, UserRound, X } from 'lucide-react';
 import { api, ApiError, type Role, type User } from '../../lib/api';
 import { useResource } from '../storefront/model';
 import { Brand } from '../../components/Brand';
@@ -30,7 +32,7 @@ const groups = [
   { name: 'Settings', Icon: Settings },
 ];
 const label = (value: string) => ({
-  sku: 'SKU', id: 'ID', storefrontStatus: 'Storefront', onHand: 'On hand', createdAt: 'Created in Dhaka', startsAt: 'Starts in Dhaka', endsAt: 'Ends in Dhaka',
+  sku: 'SKU', id: 'ID', storefrontStatus: 'Storefront', onHand: 'On hand', createdAt: 'Created in Dhaka', startsAt: 'Starts at', endsAt: 'Ends at',
 }[value] ?? titleCase(value));
 const saveTo = (path: string, method: string, body: Row, key: string) => api<unknown>(path, {
   method, body: JSON.stringify(body), headers: { 'Idempotency-Key': key },
@@ -42,7 +44,7 @@ const workspaceNav = ({ isActive }: { isActive: boolean }) =>
 const mobileNav = ({ isActive }: { isActive: boolean }) =>
   `grid min-h-12 min-w-0 flex-1 place-content-center justify-items-center gap-1 rounded-md px-1 text-center text-xs no-underline ${isActive ? 'bg-[#e8e8e8] font-semibold text-neutral-950' : 'text-neutral-700 hover:bg-neutral-100'}`;
 const primaryResources = [
-  { id: 'products', title: 'Products', Icon: Package },
+  { id: 'products', title: 'Products' },
   { id: 'orders', title: 'Orders', Icon: ClipboardList },
   { id: 'inventory', title: 'Inventory', Icon: Boxes },
 ];
@@ -96,21 +98,21 @@ export default function Admin() {
     </header>
     <nav className="fixed inset-x-0 bottom-0 z-30 flex gap-1 border-t border-[#d6d6d6] bg-white/95 px-2 pt-1 pb-[calc(.25rem+env(safe-area-inset-bottom))] backdrop-blur-md min-[761px]:hidden print:hidden" aria-label="Quick navigation">
       <NavLink className={mobileNav} end to="/admin" onClick={() => setMenu(false)}><Layers3 size={18} aria-hidden="true" />Overview</NavLink>
-      {primaryResources.filter(({ id }) => resources[id].roles.includes(user.role)).map(({ id, title, Icon }) =>
-        <NavLink className={mobileNav} key={id} to={`/admin/${id}`} onClick={() => setMenu(false)}><Icon size={18} aria-hidden="true" />{title}</NavLink>)}
+      {primaryResources.filter(({ id }) => resources[id].roles.includes(user.role)).map(({ id, title }) =>
+        <NavLink className={mobileNav} key={id} to={`/admin/${id}`} onClick={() => setMenu(false)}>{title}</NavLink>)}
     </nav>
     {menu && <button type="button" aria-label="Close workspace navigation" onClick={() => setMenu(false)}
       className="fixed inset-0 z-20 bg-black/40 min-[761px]:hidden" />}
     <div className="min-h-[calc(100vh-70px)] min-[761px]:grid min-[761px]:grid-cols-[14.5rem_minmax(0,1fr)] print:block">
       <aside id="admin-navigation" className={`${menu ? 'block' : 'hidden'} fixed inset-x-0 top-[68px] bottom-15 z-30 overflow-y-auto motion-safe:transition-opacity motion-safe:starting:opacity-0 min-[761px]:inset-x-auto min-[761px]:bottom-auto [scrollbar-width:none] [&::-webkit-scrollbar]:hidden border-r border-neutral-200 bg-white px-3 pt-4 pb-8 text-neutral-950 min-[761px]:sticky min-[761px]:top-[68px] min-[761px]:block min-[761px]:max-h-[calc(100dvh-68px)] min-[761px]:self-start print:hidden`}>
         <div className="flex items-center gap-3 px-2 pt-1 pb-5">
-          <span aria-hidden="true" className="grid size-10 shrink-0 place-items-center rounded-md bg-neutral-950 font-semibold text-white">{user.name.slice(0, 1).toUpperCase()}</span>
+          <ProfileAvatar user={user} className="size-10 shrink-0 rounded-md" />
           <div className="min-w-0 wrap-anywhere"><strong className="block text-sm">{user.name}</strong><small className="block text-xs text-neutral-600">{titleCase(user.role)}</small></div>
         </div>
         <nav aria-label="Workspace">
           <NavLink className={workspaceNav} to="/admin" end onClick={() => setMenu(false)}><Layers3 size={17} aria-hidden="true" />Overview</NavLink>
           <NavLink className={workspaceNav} to="/admin/account" onClick={() => setMenu(false)}><UserRound size={17} className="shrink-0" aria-hidden="true" />My account</NavLink>
-          {user.role === 'admin' && <NavLink className={workspaceNav} to="/admin/marketing" onClick={() => setMenu(false)}><ChartNoAxesCombined size={17} className="shrink-0" aria-hidden="true" />Meta marketing</NavLink>}
+          {user.role === 'admin' && <NavLink className={workspaceNav} to="/admin/marketing" onClick={() => setMenu(false)}><Megaphone size={17} className="shrink-0" aria-hidden="true" />Meta marketing</NavLink>}
           <label className="relative mt-3 block">
             <Search size={15} aria-hidden="true" className="pointer-events-none absolute top-3.5 left-3 text-neutral-400" />
             <input type="search" aria-label="Find a dashboard page" value={pageSearch} onChange={(event) => setPageSearch(event.target.value)}
@@ -125,12 +127,11 @@ export default function Admin() {
                 <Icon size={17} className="shrink-0" aria-hidden="true" />{group}<ChevronDown size={15} className="ml-auto shrink-0 transition-transform group-open:rotate-180" aria-hidden="true" />
               </summary>
               <div className="grid gap-1 p-1">
-                {entries.map(([key, definition]) => {
-                  const ShortcutIcon = primaryResources.find(resource => resource.id === key)?.Icon;
-                  return <NavLink className={workspaceNav} key={key} to={`/admin/${key}`} onClick={() => { setMenu(false); setPageSearch(''); }}>
-                    {ShortcutIcon && <ShortcutIcon size={16} className="shrink-0" aria-hidden="true" />}{definition.title}
-                  </NavLink>;
-                })}
+                {entries.map(([key, definition]) => (
+                  <NavLink className={workspaceNav} key={key} to={`/admin/${key}`} onClick={() => { setMenu(false); setPageSearch(''); }}>
+                    {definition.title}
+                  </NavLink>
+                ))}
               </div>
             </details>;
 
@@ -143,6 +144,8 @@ export default function Admin() {
           <Route index element={<Dashboard user={user} />} />
           <Route path="account" element={<><AdminPageHeading title="My account" /><div className="grid max-w-xl gap-4"><ProfileSettings user={user} onSave={setUser} /><PasswordChange /></div></>} />
           {user.role === 'admin' && <Route path="marketing" element={<MetaSettings />} />}
+          {user.role === 'admin' && <Route path="shipping-methods" element={<ShippingSettings />} />}
+          {user.role === 'admin' && <Route path="payment-methods" element={<PaymentSettings />} />}
           {user.role === 'admin' && <Route path="wholesale-contact" element={<WholesaleContactSettings />} />}
           <Route path=":section" element={<Section role={user.role} />} />
           <Route path="*" element={<Navigate to="/admin" replace />} />
@@ -230,7 +233,7 @@ function Dashboard({ user }: { user: User }) {
     {missingVerification && <div className="mb-4"><AdminNotice error>Customer sign-in and new online orders are paused. Enable an email or mobile verification provider in the hosting settings.</AdminNotice></div>}
     {quickLinks.length > 0 && <div className="mb-5 grid gap-2 sm:grid-cols-2 sm:gap-3 2xl:grid-cols-4" aria-label="Quick actions">
       {quickLinks.map(({ id, title, Icon }) => <Link to={`/admin/${id}`} key={id} className="group flex min-h-16 min-w-0 items-center gap-3 rounded-lg border border-[#dfdfdf] bg-white px-4 py-3 text-sm font-semibold no-underline hover:border-neutral-400 focus-visible:outline-2 motion-safe:transition-colors">
-        <span className="grid size-9 shrink-0 place-items-center rounded-xl bg-[#ededed]" aria-hidden="true"><Icon size={18} /></span>
+        {Icon && <span className="grid size-9 shrink-0 place-items-center rounded-xl bg-[#ededed]" aria-hidden="true"><Icon size={18} /></span>}
         <span className="min-w-0 wrap-anywhere"><span className="block">{id === 'audit' ? 'View edit history' : `Manage ${title.toLowerCase()}`}</span><span className="mt-0.5 block text-xs font-normal text-neutral-600">{shortcutDetails[id]}</span></span><ArrowRight size={16} className="ml-auto shrink-0" aria-hidden="true" />
       </Link>)}
     </div>}
@@ -311,6 +314,7 @@ function ResourcePage({ resource, role }: { resource: Resource; role: Role }) {
   }, [resource]);
 
   const editable = resource.fields && (!resource.writers || resource.writers.includes(role));
+  const canAdjustStock = resource === resources.inventory && (role === 'admin' || role === 'inventory');
   const canManageCatalog = resource === resources.products && (role === 'admin' || role === 'inventory');
   const inProductSection = resource === resources.products;
   const productFilter = resource === resources.variants ? params.get('product') : null;
@@ -386,6 +390,15 @@ function ResourcePage({ resource, role }: { resource: Resource; role: Role }) {
     setSavedProductId('');
     setSelected(undefined);
     setPreview(undefined);
+    if (canAdjustStock) {
+      setEditor({
+        title: `Adjust stock for ${string(row.sku)}`,
+        path: '/admin/inventory/adjust',
+        fields: adjustFields,
+        initial: { variantId: row.variantId, locationId: row.locationId },
+      });
+      return;
+    }
     setEditor({ title: inProductSection ? 'Edit product' : 'Edit record', path: resource.path + '/' + rowId(row), method: 'PATCH', fields: resource.fields ?? [], initial: row });
   }
 
@@ -446,9 +459,10 @@ function ResourcePage({ resource, role }: { resource: Resource; role: Role }) {
   return <>
     <AdminPageHeading group={resource.group} title={resource.title}>
       <div className={actionGroup}>
+        {resource === resources.banners && <Link className={adminActionClass()} to="/admin/discounts">Manage discount codes</Link>}
         {editable && <AdminButton tone="primary" onClick={() => setEditor({ title: resource === resources.users ? 'Create staff account' : inProductSection ? 'Add product' : resource === resources.variants ? 'Add variant' : 'Create ' + resource.title.toLowerCase().replace(/s$/, ''), path: resource.path, fields: resource.fields ?? [],
           initial: resource === resources.variants && productFilter ? { productId: productFilter } : undefined })}><Plus size={17} aria-hidden="true" /> {resource === resources.users ? 'Add staff' : inProductSection ? 'Add product' : resource === resources.variants ? 'Add variant' : 'Create'}</AdminButton>}
-        {resource.path === '/admin/inventory' && ['admin', 'inventory'].includes(role) && <AdminButton tone="primary" onClick={() => setEditor({ title: 'Adjust stock', path: '/admin/inventory/adjust', fields: adjustFields })}><Plus size={17} aria-hidden="true" /> Adjust stock</AdminButton>}
+        {canAdjustStock && <AdminButton tone="primary" onClick={() => setEditor({ title: 'Adjust stock', path: '/admin/inventory/adjust', fields: adjustFields })}><Plus size={17} aria-hidden="true" /> Adjust stock</AdminButton>}
         {resource.group === 'Reports' && <a className={adminActionClass()} href={'/api' + resource.path + '.csv'}><ArrowDownToLine size={17} aria-hidden="true" /> Download CSV</a>}
         {resource === resources.sales && <Link to="/admin" className={adminActionClass()}><ChartNoAxesCombined size={17} aria-hidden="true" /> Revenue chart</Link>}
         {resource.path === '/admin/media' && <AssetUpload onUpload={() => refresh('Image uploaded.')} />}
@@ -543,7 +557,7 @@ function ResourcePage({ resource, role }: { resource: Resource; role: Role }) {
         </>}
       </div>}
       {loading ? <Preloader label="Loading records…" /> : matching.length === 0 ? <p className="p-4">No records found.</p> :
-        <Table rows={pageRows} columns={columns} selection={canBulkEdit ? { checked, toggle: toggleRow, disabled: bulkBusy } : undefined} onOpen={open} expanded={selectedId ? { id: selectedId, content: rowDetails } : undefined} onEdit={(inProductSection || resource === resources.variants) && editable ? edit : undefined} />}
+        <Table rows={pageRows} columns={columns} selection={canBulkEdit ? { checked, toggle: toggleRow, disabled: bulkBusy } : undefined} onOpen={open} expanded={selectedId ? { id: selectedId, content: rowDetails } : undefined} onEdit={canAdjustStock || ((inProductSection || resource === resources.variants) && editable) ? edit : undefined} />}
       {pageCount > 1 && <nav aria-label="Variant pages" className="flex flex-wrap items-center justify-between gap-2 border-t border-neutral-200 p-3">
         <span className="text-sm tabular-nums">Page {currentPage} of {pageCount}</span>
         <div className="flex gap-2">

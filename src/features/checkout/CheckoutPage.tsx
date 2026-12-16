@@ -1,13 +1,14 @@
+import type { ShippingMethod } from './shipping';
+import { manualPaymentLabels, type ManualPaymentOption } from '../payments/manual';
 import { Preloader } from '../../components/Preloader';
 import { useId, useMemo, useRef, useState, type FormEvent } from 'react';
 import { Link, Navigate, useNavigate } from 'react-router-dom';
 import { CheckCircle2 } from 'lucide-react';
-import { ApiError, api, type User } from '../../lib/api';
+import { ApiError, api, money, type User } from '../../lib/api';
 import { Failure, Page } from '../../components/Page';
 import { OrderSummary, SummaryTotals } from '../cart/OrderSummary';
 import { AddressFields, readAddress } from './AddressFields';
 import { useCheckoutQuote } from './useCheckoutQuote';
-import { formText } from '../../lib/forms';
 import { orderReference, persistedKey, readOrderResponse, type CheckoutPayload, type Order } from '../orders/model';
 import { ContactCode, ContactMethodPicker } from '../identity/ContactControls';
 import { contactMatches, isContactValid, normalizeContact, profileContact, type ContactKind, type VerificationSettings, type VerifiedContact } from '../identity/contact';
@@ -18,14 +19,14 @@ export function CheckoutPage() {
   const { items } = useCart();
   const { user } = useAccount();
   const completed = useRef(false);
-  const settings = useResource<VerificationSettings>('/checkout/settings');
+  const settings = useResource<CheckoutSettings>('/checkout/settings');
   const proof = useResource<{ verified: VerifiedContact | null }>(settings.data?.verificationRequired && user === null ? '/auth/contact/status' : undefined);
   if (!items.length && !completed.current) return <Navigate to="/cart" replace />;
   if (settings.error) return <Page title="Checkout"><Failure message={settings.error} retry={settings.retry} /></Page>;
   if (!settings.data || user === undefined || (settings.data.verificationRequired && user === null && !proof.data && !proof.error)) {
     return <Page title="Checkout"><p role="status">Preparing checkout…</p></Page>;
   }
-  return <CheckoutForm settings={settings.data} initialProof={proof.data?.verified ?? null} onOrderPlaced={() => { completed.current = true; }} />;
+  return <CheckoutForm settings={settings.data} refreshSettings={settings.retry} initialProof={proof.data?.verified ?? null} onOrderPlaced={() => { completed.current = true; }} />;
 }
 
 function CheckoutDiscount({ pricing, busy }: { pricing: ReturnType<typeof useCheckoutQuote>; busy: boolean }) {
@@ -56,8 +57,11 @@ function CheckoutDiscount({ pricing, busy }: { pricing: ReturnType<typeof useChe
   </form>;
 }
 
-function CheckoutForm({ settings, initialProof, onOrderPlaced }: {
-  settings: VerificationSettings;
+type CheckoutSettings = VerificationSettings & { codEnabled?: boolean; shippingMethods?: ShippingMethod[]; manualPaymentOptions?: Pick<ManualPaymentOption, 'provider'>[] };
+
+function CheckoutForm({ settings, refreshSettings, initialProof, onOrderPlaced }: {
+  settings: CheckoutSettings;
+  refreshSettings: () => void;
   initialProof: VerifiedContact | null;
   onOrderPlaced: () => void;
 }) {
@@ -75,7 +79,17 @@ function CheckoutForm({ settings, initialProof, onOrderPlaced }: {
     }
     return [...totals.values()];
   }, [items]);
-  const pricing = useCheckoutQuote(orderItems);
+  const shippingMethods = settings.shippingMethods;
+  const [selectedShippingId, setShippingMethodId] = useState<number>();
+  const shippingMethodId = shippingMethods?.find(method => method.id === selectedShippingId)?.id ?? shippingMethods?.[0]?.id;
+  const hasShippingOption = shippingMethods === undefined || shippingMethods.length > 0;
+  const pricing = useCheckoutQuote(orderItems, shippingMethodId);
+  const paymentOptions = settings.manualPaymentOptions ?? [];
+  const codEnabled = settings.codEnabled !== false;
+  const [selectedPayment, setSelectedPayment] = useState<string>();
+  const selectedManualProvider = paymentOptions.find(option => option.provider === selectedPayment)?.provider;
+  const paymentChoice = selectedManualProvider ?? (codEnabled ? 'cod' : paymentOptions[0]?.provider);
+  const hasPaymentOption = Boolean(paymentChoice);
   const verificationRequired = Boolean(settings.verificationRequired);
   const providers = settings.verificationMethods ?? [];
   const profile = profileContact(user);
@@ -95,7 +109,7 @@ function CheckoutForm({ settings, initialProof, onOrderPlaced }: {
   const methods = profile ? [profile.kind] : Array.from(new Set([...providers, ...(proof ? [proof.kind] : [])]));
   const staff = Boolean(user && user.role !== 'customer');
   const profileMismatch = Boolean(user && !contactMatches(profile, method, destination));
-  const canOrder = verified && Boolean(pricing.quote) && !(verificationRequired && staff);
+  const canOrder = hasShippingOption && hasPaymentOption && verified && Boolean(pricing.quote) && !(verificationRequired && staff);
   const prices = new Map(pricing.quote?.items.map(({ variantId, unitPrice }) => [String(variantId), unitPrice]));
   const quotedLines = pricing.quote && items.map((item) => {
     const unitPrice = item.components
@@ -148,13 +162,16 @@ function CheckoutForm({ settings, initialProof, onOrderPlaced }: {
       address.phone = normalizeContact('phone', address.phone);
       address.email = method === 'email' ? normalizeContact('email', address.email) : '';
     }
+    const manualProvider = paymentChoice === 'cod' ? undefined : paymentChoice;
     const payload: CheckoutPayload & { mixedPacks?: { variantIds: (typeof items)[number]['variantId'][]; quantity: number }[] } = {
       items: orderItems,
       mixedPacks: items.some((item) => item.components) ? items.flatMap((item) => item.components
         ? [{ variantIds: item.components.flatMap((part) => Array.from({ length: part.quantity }, () => part.variantId)), quantity: item.quantity }]
         : []) : undefined,
       address,
-      paymentMethod: formText(data,'paymentMethod') === 'manual' ? 'manual' : 'cod',
+      paymentMethod: manualProvider ? 'manual' : 'cod',
+      manualProvider,
+      shippingMethodId,
       discountCode: pricing.appliedCode || undefined,
     };
     submitGuard.current = true;
@@ -182,7 +199,10 @@ function CheckoutForm({ settings, initialProof, onOrderPlaced }: {
           setProof(null);
           setRetryAccountVerification(true);
         }
-        if (error.status === 409) pricing.retry();
+        if (error.status === 409) {
+          refreshSettings();
+          pricing.retry();
+        }
       }
       setProblem(errorMessage(error));
       submitGuard.current = false;
@@ -198,16 +218,28 @@ function CheckoutForm({ settings, initialProof, onOrderPlaced }: {
             {!profile && !staff && methods.length > 1 && <ContactMethodPicker methods={methods} value={method} onChange={changeMethod} />}
             {verificationControls()}
           </> : undefined} />
+        {shippingMethods && <fieldset className={formSection}>
+          <legend className={legend}>Shipping method</legend>
+          {!hasShippingOption && <p role="status">Delivery is temporarily unavailable.</p>}
+          {shippingMethods.map(method => <label className={inline} key={method.id}>
+            <input className="size-4 accent-neutral-950" type="radio" name="shippingMethod" value={method.id}
+              checked={shippingMethodId === method.id} onChange={() => setShippingMethodId(method.id)} />
+            {method.name} · {money(method.fee)}
+          </label>)}
+        </fieldset>}
         <fieldset className={formSection}>
           <legend className={legend}>Payment</legend>
-          <label className={inline}><input className="size-4 accent-neutral-950" type="radio" name="paymentMethod" value="cod" defaultChecked /> Cash on delivery</label>
-          <label className={inline}><input className="size-4 accent-neutral-950" type="radio" name="paymentMethod" value="manual" /> Arrange manual payment with staff</label>
+          {codEnabled && <label className={inline}><input className="size-4 accent-neutral-950" type="radio" name="paymentMethod" value="cod" checked={paymentChoice === 'cod'} onChange={() => setSelectedPayment('cod')} /> Cash on delivery</label>}
+          {!hasPaymentOption && <p role="status">No payment methods are available at the moment.</p>}
+          {paymentOptions.map(option => <label key={option.provider} className={inline}>
+            <input className="size-4 accent-neutral-950" type="radio" name="paymentMethod" value={option.provider} checked={paymentChoice === option.provider} onChange={() => setSelectedPayment(option.provider)} /> {manualPaymentLabels[option.provider]} (manual transfer)
+          </label>)}
         </fieldset>
       </form>
       <OrderSummary>
-        {pricing.quote ? <SummaryTotals subtotal={pricing.quote.subtotal} shipping={pricing.quote.shipping}
+        {!hasShippingOption ? null : pricing.quote ? <SummaryTotals subtotal={pricing.quote.subtotal} shipping={pricing.quote.shipping}
           discount={pricing.quote.discount} total={pricing.quote.total} lines={quotedLines} />
-          : pricing.error ? <Failure message={pricing.error} retry={pricing.retry} />
+          : pricing.error ? <Failure message={pricing.error} retry={() => { refreshSettings(); pricing.retry(); }} />
           : <Preloader label="Checking current prices and availability…" />}
         <CheckoutDiscount pricing={pricing} busy={busy} />
         {problem && <Failure message={problem} />}
