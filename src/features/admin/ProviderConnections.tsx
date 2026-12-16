@@ -116,6 +116,7 @@ function CredentialForm({ provider, storageReady, refresh }: { provider: Provide
 
   return <form className="grid gap-3 border-t border-neutral-200 pt-4" onSubmit={save}>
     <h3 className="font-semibold">{provider.name} credentials</h3>
+    {!storageReady && <AdminNotice>Set the server’s PROVIDER_CREDENTIALS_SECRET to enable credential storage.</AdminNotice>}
     <p className="text-sm text-neutral-600">Use the credentials from your merchant or courier account. Saving replaces the previous set.</p>
     <label className={fieldLabelClass}>Environment
       <SelectControl className={controlClass} value={mode} onChange={event => setMode(event.target.value === 'production' ? 'production' : 'sandbox')} disabled={busy || !storageReady}>
