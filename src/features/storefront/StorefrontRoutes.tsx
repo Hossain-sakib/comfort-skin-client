@@ -37,7 +37,7 @@ export function StorefrontRoutes({ banners }: { banners: Banner[] }) {
       <Route path="shipping" element={<StorePolicy kind="shipping" />} />
       <Route path="terms" element={<StorePolicy kind="terms" />} />
       <Route path="help" element={<StoreInfo />} />
-      <Route path="*" element={<Page title="Page unavailable"><Link className={underlinedLink} to="/shop">Browse underwear</Link></Page>} />
+      <Route path="*" element={<Page title="Page unavailable"><Link className={underlinedLink} to="/shop">Browse products</Link></Page>} />
     </Routes>
   </Suspense>;
 }

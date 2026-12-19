@@ -4,7 +4,8 @@ import { SelectControl } from '../../components/SelectControl';
 import { api } from '../../lib/api';
 import { resources, type Field } from './config';
 import { FieldInput } from './fields';
-import { galleryColour } from './galleryColours';
+import { SwatchPicker } from './SwatchPicker';
+import { galleryColour, pickedColourName } from './galleryColours';
 import { AssetUpload } from './media';
 import { asRows, dataRows, encode, init, rowId, string, type Row } from './model';
 import { ExistingVariants, readVariantSetup, VariantFields } from './VariantGenerator';
@@ -95,7 +96,21 @@ export function Editor({ title, fields, initial, onSave, onClose, description, p
       const data = encode(fields, submitted);
       if (productMode && fields.some(item => item.key === 'boxSizes')) data.boxSizes = string(values.boxSizes).trim();
       if (draft) data.active = false;
-      else if (setUpVariants) data.variantSetup = readVariantSetup(event.currentTarget);
+      else if (setUpVariants) {
+        const setup = readVariantSetup(event.currentTarget);
+        const photoSwatches = new Map(asRows(values.images).filter(image => image.kind !== 'packaging' && image.swatchBody)
+          .map(image => [string(image.color), string(image.swatchBody)]));
+        const variantsByColour = new Map(setup.swatches.map(swatch => [swatch.colour, swatch]));
+        data.variantSetup = {
+          ...setup,
+          swatches: setup.colours.flatMap(colour => {
+            const swatch = variantsByColour.get(colour);
+            const photoValue = photoSwatches.get(colour);
+            if (swatch) return [photoValue && swatch.value === undefined ? { ...swatch, value: photoValue } : swatch];
+            return photoValue ? [{ colour, value: photoValue }] : [];
+          }),
+        };
+      }
       const payload = JSON.stringify(data);
       if (attempt.current.payload !== payload) attempt.current = { payload, key: crypto.randomUUID() };
       setPending(true);
@@ -114,6 +129,21 @@ export function Editor({ title, fields, initial, onSave, onClose, description, p
   function assignPhotoColour(index: number, color: string) {
     setValues(current => ({ ...current, images: asRows(current.images).map((image, position) => position === index ? { ...image, color } : image) }));
   }
+  function pickPhotoSwatch(index: number, swatchBody: string) {
+    const name = pickedColourName(swatchBody);
+    if (!name) return;
+    setValues(current => {
+      const photos = asRows(current.images);
+      const matching = photos.find((photo, position) => position !== index && photo.swatchBody === swatchBody && string(photo.color));
+      let colour = matching ? string(matching.color) : name;
+      if (!matching) {
+        const used = new Set(photos.filter((_, position) => position !== index).map(photo => string(photo.color).toLowerCase()));
+        for (let suffix = 2; used.has(colour.toLowerCase()); suffix++) colour = `${name} ${suffix}`;
+      }
+      return { ...current, images: photos.map((photo, position) => position === index ? { ...photo, color: colour, swatchBody } : photo) };
+    });
+  }
+
   const gallery = fields.find(item => item.key === 'images');
 
   function appendPhoto(src: string, filename: string, estimate?: string) {
@@ -139,24 +169,27 @@ export function Editor({ title, fields, initial, onSave, onClose, description, p
             <p className="mt-1 text-sm text-neutral-600">The first photo is the cover. Assign a variant colour directly below each photo.</p>
           </div>
           <AssetUpload multiple estimateColour onUpload={appendPhoto} onBusy={setUploading} />
-          {images.length > 0 && <ul className="grid grid-cols-[repeat(auto-fill,minmax(min(100%,12rem),1fr))] gap-3">
+          {images.length > 0 && <ul className="grid grid-cols-[repeat(auto-fill,minmax(min(100%,15rem),1fr))] gap-3">
             {images.map((image, index) => <li key={`${string(image.src)}-${index}`} className="min-w-0 overflow-hidden rounded-md border border-neutral-200">
               {image.src ? <img src={string(image.src)} alt="" className="aspect-square w-full bg-neutral-50 object-contain" />
                 : <span className="grid aspect-square place-items-center bg-neutral-50 text-xs">No photo</span>}
               <span className="block px-3 pt-2 text-xs font-semibold">{index === 0 ? 'Cover photo' : `Photo ${index + 1}`}</span>
-              {image.kind !== 'packaging' && <label className="grid gap-1 p-3 pt-2 text-sm font-semibold">
-                <span>Variant colour</span>
+              {image.kind !== 'packaging' && <div className="grid min-w-0 gap-1.5 p-3 pt-2 text-sm font-semibold">
+                <label htmlFor={`${heading}-photo-colour-${index}`}>Variant colour</label>
+                {setUpVariants && variantColours.length === 0 && <SwatchPicker label={`Pick colour for photo ${index + 1}`}
+                  value={string(image.swatchBody)} onChange={colour => pickPhotoSwatch(index, colour)} resettable={false} />}
                 {variantColours.length > 0
-                  ? <SelectControl className={controlClass} value={string(image.color)} disabled={uploading}
+                  ? <SelectControl id={`${heading}-photo-colour-${index}`} className={controlClass} value={string(image.color)} disabled={uploading}
                     onChange={event => assignPhotoColour(index, event.currentTarget.value)}>
                     <option value="">No individual colour</option>
                     {variantColours.map(colour => <option key={colour} value={colour}>{colour}</option>)}
                     {image.color && !variantColours.includes(string(image.color))
                       ? <option value={string(image.color)}>{string(image.color)} (saved)</option> : null}
                   </SelectControl>
-                  : <input className={controlClass} value={string(image.color)} maxLength={160} disabled={uploading}
+                  : <input id={`${heading}-photo-colour-${index}`} className={controlClass} value={string(image.color)} maxLength={160} disabled={uploading}
                     onChange={event => assignPhotoColour(index, event.currentTarget.value)} placeholder="Enter a colour name" />}
-              </label>}
+                {variantColours.length > 0 && string(image.color) && <span aria-hidden="true" className="text-xs leading-relaxed font-medium wrap-anywhere text-neutral-600">{string(image.color)}</span>}
+              </div>}
             </li>)}
           </ul>}
           <details className="rounded-md border border-neutral-200 p-3">

@@ -1,3 +1,4 @@
+import { createPortal } from 'react-dom';
 import { useEffect, useId, useRef, type FormEvent } from 'react';
 import { Search, SlidersHorizontal, X } from 'lucide-react';
 import { SelectControl } from '../../components/SelectControl';
@@ -64,12 +65,12 @@ export function CatalogControls({ search, apply, count, packSizes }: {
     <section aria-label="Search and filter" className="mb-8 hidden gap-3 md:grid">{controls()}</section>
     <div className="mb-4 md:hidden">
       {count !== undefined && <p className="text-sm text-neutral-600" role="status">{count} {count === 1 ? 'style' : 'styles'}</p>}
-      <button type="button" aria-label="Open filters" aria-haspopup="dialog" aria-controls={drawerId}
-        className={`${buttonPrimary} fixed right-4 bottom-[calc(4.25rem+env(safe-area-inset-bottom))] z-30 size-12 p-0! shadow-md`}
+    </div>
+    {createPortal(<button type="button" aria-label="Open filters" aria-haspopup="dialog" aria-controls={drawerId}
+        className={`${buttonPrimary} fixed right-4 bottom-[calc(4.25rem+env(safe-area-inset-bottom))] z-40 size-12 p-0! shadow-md md:hidden`}
         onClick={() => drawer.current?.showModal()}>
         <SlidersHorizontal size={19} aria-hidden="true" />
-      </button>
-    </div>
+      </button>, document.body)}
     <dialog ref={drawer} id={drawerId} aria-labelledby={drawerTitle}
       className="fixed inset-x-0 top-auto bottom-0 m-0 max-h-[85dvh] w-full max-w-none overflow-y-auto rounded-t-md border border-neutral-200 bg-white px-4 pt-4 pb-[calc(1rem+env(safe-area-inset-bottom))] text-neutral-950 backdrop:bg-black/45">
       <div className="grid gap-4">

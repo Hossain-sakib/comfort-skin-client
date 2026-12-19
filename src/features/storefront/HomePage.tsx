@@ -63,7 +63,7 @@ function BrandCollection({ collections, products }: { collections: Collection[];
     <Reveal>
       <div className="mb-7 grid items-end gap-3 sm:grid-cols-[1fr_auto] sm:gap-5 lg:mb-10">
         <div>
-          <h2 className={title}>Shop by brand</h2>
+          <h2 className={title}><span lang="bn">ব্র্যান্ড অনুযায়ী কেনাকাটা</span></h2>
         </div>
         <Link className={`${underlinedLink} gap-2 text-sm font-semibold`} to="/shop">View all products <ArrowRight size={16} aria-hidden="true" /></Link>
       </div>
@@ -88,7 +88,7 @@ function FeaturedProducts({ products }: { products: Product[] }) {
   return <section className="scroll-mt-20 border-y border-neutral-200 bg-neutral-50" aria-labelledby="featured-title">
     <Reveal className={section}>
       <div className="mb-6 flex flex-wrap items-end justify-between gap-3 lg:mb-9">
-        <h2 id="featured-title" className={title}>Shop the collection</h2>
+        <h2 id="featured-title" className={title}><span lang="bn">পছন্দের কালেকশন</span></h2>
         <Link className={`${underlinedLink} gap-2 text-sm font-semibold`} to="/shop">Shop all trunks <ArrowRight size={16} /></Link>
       </div>
       <ProductGrid products={products.slice(0, 6)} />
@@ -150,15 +150,15 @@ function ShoppingGuide() {
         </div>
         <Reveal className="order-1 grid content-center justify-items-start px-[clamp(1.25rem,6vw,6rem)] py-[clamp(3rem,6vw,6rem)] md:order-2">
           <Ruler size={28} strokeWidth={1.5} className="mb-5" aria-hidden="true" />
-          <h2 id="fit-title" className={title}>Find your fit</h2>
-          <p className="mt-4 max-w-[38ch] leading-relaxed text-[#dbdbdb]">Start with your waist measurement. Then compare it with the size guidance on the style you’re shopping for.</p>
+          <h2 id="fit-title" className={title}><span lang="bn">সঠিক সাইজ বেছে নিন</span></h2>
+          <p lang="bn" className="mt-4 max-w-[38ch] leading-relaxed text-[#dbdbdb]">কোমরের মাপ নিয়ে পছন্দের পণ্যের সাইজ গাইডের সঙ্গে মিলিয়ে নিন।</p>
           <Link className={`${lightLink} mt-6`} to="/size-guide">View the size guide <ArrowUpRight size={16} aria-hidden="true" /></Link>
         </Reveal>
       </div>
     </section>
     <section className={`${section} border-t border-[#dbdbdb]`} aria-labelledby="help-heading">
       <Reveal className="grid items-start gap-x-10 gap-y-5 lg:grid-cols-2">
-        <h2 id="help-heading" className={`${title} lg:col-span-2`}>Good to know</h2>
+        <h2 id="help-heading" className={`${title} lg:col-span-2`}><span lang="bn">কেনাকাটার আগে জেনে নিন</span></h2>
         <ul className="min-w-0 divide-y divide-[#d3d3d3] border-y border-[#d3d3d3]">
           {shoppingLinks.map(({ title, text, to, Icon }) => <li key={to}>
             <Link to={to} className="group grid min-h-14 grid-cols-[auto_minmax(0,1fr)_auto] items-start gap-3 rounded-md px-0 py-3 no-underline motion-safe:transition-colors hover:bg-[#f0f0f0] sm:px-2">

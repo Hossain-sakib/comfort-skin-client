@@ -262,7 +262,7 @@ function Section({ role }: { role: Role }) {
 
 const batchFields: Record<string, string[]> = {
   products: ['categoryId', 'productType', 'fabric', 'care', 'sizeGuide'],
-  variants: ['color', 'size', 'price', 'swatchBody'],
+  variants: ['color', 'size', 'price', 'swatchBody', 'swatchBand'],
   categories: ['description'],
   collections: ['description'],
   locations: ['lowStockThreshold'],
