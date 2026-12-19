@@ -48,12 +48,12 @@ export function CatalogPage({ banners }: { banners: Banner[] }) {
   if (sort === 'high') products.sort((a, b) => (itemPrice(b, selectedPack) ?? 0) - (itemPrice(a, selectedPack) ?? 0));
   const collectionBanners = banners.filter((entry) => entry.placement === 'collection' && (!entry.collectionId || entry.collectionId === collection?.id));
   const collectionUrl = slug ? `/collections/${encodeURIComponent(slug)}` : '/shop';
-  const summary = selectedPack === 1 ? 'Single items' : selectedPack ? `${selectedPack}-piece boxes` : collection?.description || 'পছন্দের পোশাক খুঁজে নিন।';
+  const summary = selectedPack === 1 ? 'Single items' : selectedPack ? `${selectedPack}-piece boxes` : collection?.description;
 
   return <Page title={collection?.name ?? 'Shop fashion'} summary={summary}>
     <div className="grid min-w-0 gap-4">
     {categories.length > 1 && <nav aria-label="Categories" className="flex flex-wrap gap-2 border-b border-neutral-200 pb-4">
-      {[{ slug: '', name: 'সব ক্যাটাগরি' }, ...categories].map(category => <button key={category.slug} type="button"
+      {[{ slug: '', name: 'All categories' }, ...categories].map(category => <button key={category.slug} type="button"
         className={option} aria-pressed={(categoryFilter ?? '') === category.slug} onClick={() => {
           const next = new URLSearchParams(search);
           if (category.slug) next.set('category', category.slug);

@@ -4,14 +4,16 @@ import { Failure } from '../../components/Page';
 import { inCollection } from '../catalog/collections';
 import { CatalogImage, ProductGrid } from '../catalog/ProductGrid';
 import accessoriesStudio from './artwork/accessories-studio.webp';
-import accessoriesEditorial from './artwork/accessories-editorial.webp';
+import accessoriesEditorial from './artwork/accessories-editorial-680.webp';
 import fashionDetails from './artwork/fashion-details.webp';
+import fashionDetailsMobile from './artwork/fashion-details-680.webp';
 import fashionStudio from './artwork/fashion-studio.webp';
+import fashionStudioMobile from './artwork/fashion-studio-680.webp';
 import fashionWeekend from './artwork/fashion-weekend.webp';
+import fashionWeekendMobile from './artwork/fashion-weekend-680.webp';
 import { BannerCarousel } from './BannerCarousel';
 import { BannerActions, BannerFrame, BannerImage, bannerArtwork } from './CampaignBanner';
 import { Preloader } from '../../components/Preloader';
-import { Reveal } from './Reveal';
 import { imageAt, productPacks, useResource, type Banner, type Collection, type Product } from './model';
 import { contentWidth, underlinedLink } from './styles';
 
@@ -24,7 +26,7 @@ function HomeHero({ banner }: { banner: Banner }) {
   const source = bannerArtwork(banner) ? banner : exportBanner;
   return <BannerFrame featured mobileOverlay artwork={<BannerImage banner={source} hero />} actions={<BannerActions banner={banner} />}>
     <h2 className="max-w-[16ch] font-display text-[clamp(1.75rem,4vw,3.75rem)] leading-[1.04] font-[750] tracking-[-.052em] text-balance wrap-anywhere">{banner.headline}</h2>
-    {banner.body && <p lang={banner.id === accessoriesBanner.id ? 'bn' : undefined} className="max-w-[40ch] text-sm leading-relaxed text-neutral-300 sm:text-base">{banner.body}</p>}
+    {banner.body && <p className="max-w-[40ch] text-sm leading-relaxed text-neutral-300 sm:text-base">{banner.body}</p>}
   </BannerFrame>;
 }
 
@@ -32,15 +34,15 @@ const exportBanner: Banner = {
   id: 'export-quality', placement: 'hero', headline: 'Men’s trunks for wholesale',
   body: 'Trade quotes for Jockey, Tommy Hilfiger and Calvin Klein trunks.',
   cta: 'Request a quote', destination: '/wholesale?contact=1',
-  desktopImage: fashionStudio,
+  desktopImage: fashionStudio, mobileImage: fashionStudioMobile,
   alt: 'Folded cotton basics and a kraft box on a studio table',
 };
 
 const retailBanner: Banner = {
   id: 'home-retail', placement: 'hero', headline: 'Find your everyday pair',
-  body: 'পছন্দের রং ও সাইজ বেছে নিন। Explore the collection and available packs.',
+  body: 'Find your colour, size and pack in the collection.',
   cta: 'Shop the collection', destination: '/shop',
-  desktopImage: fashionWeekend,
+  desktopImage: fashionWeekend, mobileImage: fashionWeekendMobile,
   alt: 'Linen overshirt, cap and wristwatch on warm limestone',
 };
 
@@ -48,13 +50,13 @@ const boxBanner: Banner = {
   id: 'home-three-piece', placement: 'hero', headline: 'Build your own box',
   body: 'Choose a box size and pick the colours you want.',
   cta: 'Browse trunks', destination: '/shop',
-  desktopImage: fashionDetails,
+  desktopImage: fashionDetails, mobileImage: fashionDetailsMobile,
   alt: 'Sunglasses, leather belt and folded denim on slate',
 };
 
 const accessoriesBanner: Banner = {
   id: 'accessories-preview', placement: 'hero', headline: 'Accessories coming soon',
-  body: 'সামনে আসছে ঘড়ি, সানগ্লাস, বেল্ট ও ক্যাপ।',
+  body: 'Watches, sunglasses, belts and caps are coming soon.',
   cta: 'Shop the collection', destination: '/shop',
   desktopImage: accessoriesStudio, mobileImage: accessoriesEditorial,
   alt: 'Studio arrangement of fashion accessories',
@@ -68,10 +70,10 @@ const featuredBrands = [
 
 function BrandCollection({ collections, products }: { collections: Collection[]; products: Product[] }) {
   return <section id="collections" className={`${section} scroll-mt-24`}>
-    <Reveal>
+    <div>
       <div className="mb-7 grid items-end gap-3 sm:grid-cols-[1fr_auto] sm:gap-5 lg:mb-10">
         <div>
-          <h2 className={title}><span lang="bn">ব্র্যান্ড অনুযায়ী কেনাকাটা</span></h2>
+          <h2 className={title}>Shop by brand</h2>
         </div>
         <Link className={`${underlinedLink} gap-2 text-sm font-semibold`} to="/shop">View all products <ArrowRight size={16} aria-hidden="true" /></Link>
       </div>
@@ -88,19 +90,19 @@ function BrandCollection({ collections, products }: { collections: Collection[];
           </Link>;
         })}
       </div>
-    </Reveal>
+    </div>
   </section>;
 }
 
 function FeaturedProducts({ products }: { products: Product[] }) {
   return <section className="scroll-mt-20 border-y border-neutral-200 bg-neutral-50" aria-labelledby="featured-title">
-    <Reveal className={section}>
+    <div className={section}>
       <div className="mb-6 flex flex-wrap items-end justify-between gap-3 lg:mb-9">
-        <h2 id="featured-title" className={title}><span lang="bn">পছন্দের কালেকশন</span></h2>
-        <Link className={`${underlinedLink} gap-2 text-sm font-semibold`} to="/shop">Shop all trunks <ArrowRight size={16} /></Link>
+        <h2 id="featured-title" className={title}>Featured products</h2>
+        <Link className={`${underlinedLink} gap-2 text-sm font-semibold`} to="/shop">Shop all products <ArrowRight size={16} /></Link>
       </div>
       <ProductGrid products={products.slice(0, 6)} />
-    </Reveal>
+    </div>
   </section>;
 }
 
@@ -113,7 +115,7 @@ function ShopCategories({ products }: { products: Product[] }) {
   }
   if (!categories.size) return null;
   return <section className={section} aria-labelledby="store-categories">
-    <h2 id="store-categories" className={`${title} mb-5`} lang="bn">ক্যাটাগরি</h2>
+    <h2 id="store-categories" className={`${title} mb-5`}>Shop by category</h2>
     <div className="grid grid-cols-2 gap-3 md:grid-cols-3 lg:grid-cols-4">
       {[...categories.values()].map(({ category, product }) => <Link key={category.slug}
         to={`/shop?category=${encodeURIComponent(category.slug)}`}
@@ -129,7 +131,7 @@ function PackOptions({ products }: { products: Product[] }) {
   const sizes = [...new Set(products.flatMap(product => productPacks(product).map(pack => pack.pack)))].sort((a, b) => a - b);
   if (!sizes.some(size => size > 1)) return null;
   return <section className={section} aria-labelledby="pack-options-heading">
-    <h2 id="pack-options-heading" className={`${title} mb-5`} lang="bn">প্যাক বেছে নিন</h2>
+    <h2 id="pack-options-heading" className={`${title} mb-5`}>Shop by pack size</h2>
     <div className="grid grid-cols-2 gap-3 md:grid-cols-3 lg:grid-cols-4">
       {sizes.map(size => <Link key={size} to={`/shop?pack=${size}`} className="flex min-h-14 items-center justify-between gap-2 rounded-md border border-neutral-200 bg-neutral-50 p-3 text-sm font-semibold no-underline hover:border-neutral-950">
         {size === 1 ? 'Single items' : `${size}-piece boxes`}<ArrowRight size={16} aria-hidden="true" />
@@ -156,17 +158,17 @@ function ShoppingGuide() {
         <div className="relative order-2 min-h-[15rem] overflow-hidden bg-[#272727] md:order-1 md:min-h-[25rem]">
           <img className="absolute inset-0 size-full object-cover" src="/catalog/comfort-skin-waist-guide.webp" alt="A man holding a measuring tape level around his waist" loading="lazy" />
         </div>
-        <Reveal className="order-1 grid content-center justify-items-start px-[clamp(1.25rem,6vw,6rem)] py-[clamp(3rem,6vw,6rem)] md:order-2">
+        <div className="order-1 grid content-center justify-items-start px-[clamp(1.25rem,6vw,6rem)] py-[clamp(3rem,6vw,6rem)] md:order-2">
           <Ruler size={28} strokeWidth={1.5} className="mb-5" aria-hidden="true" />
-          <h2 id="fit-title" className={title}><span lang="bn">সঠিক সাইজ বেছে নিন</span></h2>
-          <p lang="bn" className="mt-4 max-w-[38ch] leading-relaxed text-[#dbdbdb]">কোমরের মাপ নিয়ে পছন্দের পণ্যের সাইজ গাইডের সঙ্গে মিলিয়ে নিন।</p>
+          <h2 id="fit-title" className={title}>Find your size</h2>
+          <p className="mt-4 max-w-[38ch] leading-relaxed text-[#dbdbdb]">Measure your waist and compare it with the size guide for your chosen product.</p>
           <Link className={`${lightLink} mt-6`} to="/size-guide">View the size guide <ArrowUpRight size={16} aria-hidden="true" /></Link>
-        </Reveal>
+        </div>
       </div>
     </section>
     <section className={`${section} border-t border-[#dbdbdb]`} aria-labelledby="help-heading">
-      <Reveal className="grid items-start gap-x-10 gap-y-5 lg:grid-cols-2">
-        <h2 id="help-heading" className={`${title} lg:col-span-2`}><span lang="bn">কেনাকাটার আগে জেনে নিন</span></h2>
+      <div className="grid items-start gap-x-10 gap-y-5 lg:grid-cols-2">
+        <h2 id="help-heading" className={`${title} lg:col-span-2`}>Good to know</h2>
         <ul className="min-w-0 divide-y divide-[#d3d3d3] border-y border-[#d3d3d3]">
           {shoppingLinks.map(({ title, text, to, Icon }) => <li key={to}>
             <Link to={to} className="group grid min-h-14 grid-cols-[auto_minmax(0,1fr)_auto] items-start gap-3 rounded-md px-0 py-3 no-underline motion-safe:transition-colors hover:bg-[#f0f0f0] sm:px-2">
@@ -183,7 +185,7 @@ function ShoppingGuide() {
             <Link className={`${underlinedLink} mb-2 gap-1.5 text-sm font-semibold`} to={path}>{link}<ArrowRight size={14} aria-hidden="true" /></Link>
           </details>)}
         </div>
-      </Reveal>
+      </div>
     </section>
   </>;
 }

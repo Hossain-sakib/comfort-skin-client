@@ -1,24 +1,36 @@
+import { useState } from 'react';
 import { Link } from 'react-router-dom';
 import { Images } from 'lucide-react';
 import { money } from '../../lib/api';
 import { imageAt, itemPrice, productPacks, responsiveMedia, type Product, type ProductImage } from '../storefront/model';
 
-export function CatalogImage({ image, className, sizes = '(max-width: 767px) 96vw, 46vw', priority = false }: {
-  image?: ProductImage; className?: string; sizes?: string; priority?: boolean;
-}) {
-  return image ? <img className={`block w-full ${className ?? ''}`} src={image.url} srcSet={responsiveMedia(image.url)} sizes={sizes} alt={image.alt} loading={priority ? 'eager' : 'lazy'} fetchPriority={priority ? 'high' : undefined} decoding="async" /> : null;
+type ImageProps = { image?: ProductImage; className?: string; sizes?: string; priority?: boolean };
+
+export function CatalogImage({ image, ...props }: ImageProps) {
+  return image ? <CatalogPhoto key={image.url} image={image} {...props} /> : null;
 }
 
-export function ProductArtworkPlaceholder() {
+function CatalogPhoto({ image, className, sizes = '(max-width: 767px) 96vw, 46vw', priority = false }: Omit<ImageProps, 'image'> & { image: ProductImage }) {
+  const [state, setState] = useState<'responsive' | 'original' | 'unavailable'>('responsive');
+  const srcSet = state === 'responsive' ? responsiveMedia(image.url) : undefined;
+  const layout = `block w-full ${className ?? ''}`;
+  if (state === 'unavailable') return <div className={`relative min-h-16 ${layout}`}><ProductArtworkPlaceholder label="Photo unavailable" /></div>;
+
+  return <img key={state} className={layout} src={image.url} srcSet={srcSet} sizes={srcSet ? sizes : undefined}
+    alt={image.alt} loading={priority ? 'eager' : 'lazy'} fetchPriority={priority ? 'high' : undefined} decoding="async"
+    onError={event => setState(srcSet && event.currentTarget.currentSrc !== event.currentTarget.src ? 'original' : 'unavailable')} />;
+}
+
+export function ProductArtworkPlaceholder({ label = 'Photo pending' }: { label?: string } = {}) {
   return <div className="absolute inset-0 grid content-center justify-items-center gap-2 bg-neutral-100 text-neutral-600">
     <Images strokeWidth={1.4} size={26} aria-hidden="true" />
-    <span className="text-xs font-medium">Photo pending</span>
+    <span className="text-xs font-medium">{label}</span>
   </div>;
 }
 
 export function ProductCard({ product, pack }: { product: Product; pack?: number }) {
   const price = itemPrice(product, pack);
-  const image = imageAt(product, 0);
+  const image = product.images?.map((_, index) => imageAt(product, index)).find(Boolean);
   const hasPriceRange = productPacks(product).some((variant) => (pack === undefined || variant.pack === pack) && variant.price !== price);
   const soldOut = product.variants?.length && product.variants.every((variant) => variant.availability < 1);
   return <Link className="group grid h-full min-w-0 grid-rows-[auto_1fr] gap-2.5 rounded-md text-neutral-950 no-underline outline-offset-4 focus-visible:outline-2 focus-visible:outline-neutral-950 sm:gap-3" to={`/products/${encodeURIComponent(product.slug)}${pack ? `?pack=${pack}` : ''}`}>

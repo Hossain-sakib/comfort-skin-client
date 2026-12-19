@@ -1,4 +1,4 @@
-import type { ReactNode } from 'react';
+import { useState, type ReactNode } from 'react';
 import { Link } from 'react-router-dom';
 import { bannerLink, responsiveMedia, type Banner } from './model';
 import fashionWeekend from './artwork/fashion-weekend.webp';
@@ -17,17 +17,26 @@ export function BannerImage({ banner, hero = false }: { banner?: Banner; hero?: 
   const replaced = isLegacyModelPhoto(artwork.desktop);
   const desktop = replaced ? fashionWeekend : artwork.desktop;
   const mobile = artwork.mobile && !isLegacyModelPhoto(artwork.mobile) ? artwork.mobile : undefined;
-  const sizes = hero ? '(max-width: 767px) 100vw, 58vw' : '100vw';
-  return <picture className="absolute inset-0 block">
-    {mobile && <source media="(max-width: 767px)" srcSet={responsiveMedia(mobile) ?? mobile} sizes={sizes} />}
+  const alt = replaced ? 'Linen overshirt, cap and wristwatch on warm limestone' : banner?.altText ?? banner?.alt ?? '';
+  return <CampaignPicture key={JSON.stringify([desktop, mobile])} desktop={desktop} mobile={mobile} alt={alt} hero={hero} />;
+}
+
+function CampaignPicture({ desktop, mobile, alt, hero }: { desktop: string; mobile?: string; alt: string; hero: boolean }) {
+  const [attempt, setAttempt] = useState(0);
+  const sizes = '(max-width: 767px) 100vw, 50vw';
+  const fallback = attempt > 1;
+  const retry = Boolean(mobile || responsiveMedia(desktop));
+  return <picture key={attempt} className="absolute inset-0 block">
+    {attempt === 0 && mobile && <source media="(max-width: 767px)" srcSet={responsiveMedia(mobile) ?? mobile} sizes={sizes} />}
     <img
       className="block h-full w-full object-cover"
-      src={desktop}
-      srcSet={responsiveMedia(desktop)}
+      src={fallback ? fashionWeekend : desktop}
+      srcSet={attempt === 0 ? responsiveMedia(desktop) : undefined}
       sizes={sizes}
       fetchPriority={hero ? 'high' : undefined}
       loading={hero ? undefined : 'lazy'}
-      alt={replaced ? 'Linen overshirt, cap and wristwatch on warm limestone' : banner?.altText ?? banner?.alt ?? ''}
+      alt={fallback ? 'Linen overshirt, cap and wristwatch on warm limestone' : alt}
+      onError={() => { if (!fallback && desktop !== fashionWeekend) setAttempt(attempt === 0 && retry ? 1 : 2); else if (attempt === 0 && retry) setAttempt(1); }}
     />
   </picture>;
 }
