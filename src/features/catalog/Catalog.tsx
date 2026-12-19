@@ -48,9 +48,11 @@ export function CatalogPage({ banners }: { banners: Banner[] }) {
   if (sort === 'high') products.sort((a, b) => (itemPrice(b, selectedPack) ?? 0) - (itemPrice(a, selectedPack) ?? 0));
   const collectionBanners = banners.filter((entry) => entry.placement === 'collection' && (!entry.collectionId || entry.collectionId === collection?.id));
   const collectionUrl = slug ? `/collections/${encodeURIComponent(slug)}` : '/shop';
-  const summary = selectedPack === 1 ? 'Single items' : selectedPack ? `${selectedPack}-piece boxes` : collection?.description;
+  const summary = selectedPack === 1
+    ? 'পুরো বক্স লাগবে না? এক পিস করে পছন্দের পণ্য নিন।'
+    : selectedPack ? `এক বক্সে ${new Intl.NumberFormat('bn-BD').format(selectedPack)} পিস। পছন্দের পণ্য দেখুন।` : collection?.description;
 
-  return <Page title={collection?.name ?? 'Shop fashion'} summary={summary}>
+  return <Page title={collection?.name ?? 'Shop fashion'} summary={summary} summaryLanguage={contentLanguage(summary)}>
     <div className="grid min-w-0 gap-4">
     {categories.length > 1 && <nav aria-label="Categories" className="flex flex-wrap gap-2 border-b border-neutral-200 pb-4">
       {[{ slug: '', name: 'All categories' }, ...categories].map(category => <button key={category.slug} type="button"
