@@ -31,41 +31,41 @@ function HomeHero({ banner }: { banner: Banner }) {
 }
 
 const exportBanner: Banner = {
-  id: 'export-quality', placement: 'hero', headline: 'পাইকারিতে পুরুষদের ট্রাঙ্কস',
-  body: 'Jockey, Tommy Hilfiger ও Calvin Klein ট্রাঙ্কসের পাইকারি দর জেনে নিন।',
+  id: 'export-quality', placement: 'hero', headline: 'পাইকারি কেনাকাটা',
+  body: 'দোকানের জন্য ট্রাঙ্কস লাগবে? দাম জানতে যোগাযোগ করুন।',
   cta: 'Request a quote', destination: '/wholesale?contact=1',
   desktopImage: fashionStudio, mobileImage: fashionStudioMobile,
   alt: 'Folded cotton basics and a kraft box on a studio table',
 };
 
 const retailBanner: Banner = {
-  id: 'home-retail', placement: 'hero', headline: 'প্রতিদিনের জন্য পছন্দের ট্রাঙ্কস',
-  body: 'সংগ্রহ থেকে পছন্দের রং, সাইজ ও প্যাক বেছে নিন।',
+  id: 'home-retail', placement: 'hero', headline: 'প্রতিদিনের ট্রাঙ্কস',
+  body: 'আপনার পছন্দের রং আর সাইজ বেছে নিন।',
   cta: 'Shop the collection', destination: '/shop',
   desktopImage: fashionWeekend, mobileImage: fashionWeekendMobile,
   alt: 'Linen overshirt, cap and wristwatch on warm limestone',
 };
 
 const boxBanner: Banner = {
-  id: 'home-three-piece', placement: 'hero', headline: 'নিজের পছন্দে বক্স সাজান',
-  body: 'বক্সের আকার ঠিক করে প্রতিটি পণ্যের রং বেছে নিন।',
+  id: 'home-three-piece', placement: 'hero', headline: 'পছন্দের রঙে এক বক্স',
+  body: 'এক বক্সে রাখতে পারেন আপনার পছন্দের কয়েকটি রং।',
   cta: 'Browse trunks', destination: '/shop',
   desktopImage: fashionDetails, mobileImage: fashionDetailsMobile,
   alt: 'Sunglasses, leather belt and folded denim on slate',
 };
 
 const accessoriesBanner: Banner = {
-  id: 'accessories-preview', placement: 'hero', headline: 'শিগগিরই আসছে নতুন অ্যাকসেসরিজ',
-  body: 'সংগ্রহে যোগ হচ্ছে ঘড়ি, সানগ্লাস, বেল্ট ও ক্যাপ।',
+  id: 'accessories-preview', placement: 'hero', headline: 'নতুন কিছু আসছে',
+  body: 'শিগগিরই পাবেন ঘড়ি, সানগ্লাস, বেল্ট আর ক্যাপ।',
   cta: 'Shop the collection', destination: '/shop',
   desktopImage: accessoriesStudio, mobileImage: accessoriesEditorial,
   alt: 'Studio arrangement of fashion accessories',
 };
 
 const featuredBrands = [
-  { key: 'jockey', name: 'Jockey', logo: 'jockey.png', caption: 'হেদার রং ও ভিন্ন রঙের কোমরবন্ধ।' },
-  { key: 'tommy-hilfiger', name: 'Tommy Hilfiger', logo: 'tommy-hilfiger.svg', caption: 'চেনা রঙের সঙ্গে সিগনেচার পতাকা নকশার কোমরবন্ধ।' },
-  { key: 'calvin-klein', name: 'Calvin Klein', logo: 'calvin-klein.svg', caption: 'হালকা রং, চেক নকশা ও প্রিন্ট।' },
+  { key: 'jockey', name: 'Jockey', logo: 'jockey.png', caption: 'ভিন্ন রঙের কোমরব্যান্ড।' },
+  { key: 'tommy-hilfiger', name: 'Tommy Hilfiger', logo: 'tommy-hilfiger.svg', caption: 'কোমরব্যান্ডে ব্র্যান্ডের চেনা পতাকার নকশা।' },
+  { key: 'calvin-klein', name: 'Calvin Klein', logo: 'calvin-klein.svg', caption: 'হালকা রং, চেক আর প্রিন্ট।' },
 ];
 
 function BrandCollection({ collections, products }: { collections: Collection[]; products: Product[] }) {
@@ -73,7 +73,7 @@ function BrandCollection({ collections, products }: { collections: Collection[];
     <div>
       <div className="mb-7 grid items-end gap-3 sm:grid-cols-[1fr_auto] sm:gap-5 lg:mb-10">
         <div>
-          <h2 lang="bn" className={title}>ব্র্যান্ড অনুযায়ী কেনাকাটা</h2>
+          <h2 lang="bn" className={title}>ব্র্যান্ডগুলো দেখুন</h2>
         </div>
         <Link className={`${underlinedLink} gap-2 text-sm font-semibold`} to="/shop">View all products <ArrowRight size={16} aria-hidden="true" /></Link>
       </div>
@@ -98,7 +98,7 @@ function FeaturedProducts({ products }: { products: Product[] }) {
   return <section className="scroll-mt-20 border-y border-neutral-200 bg-neutral-50" aria-labelledby="featured-title">
     <div className={section}>
       <div className="mb-6 flex flex-wrap items-end justify-between gap-3 lg:mb-9">
-        <h2 lang="bn" id="featured-title" className={title}>বাছাই করা পণ্য</h2>
+        <h2 lang="bn" id="featured-title" className={title}>আমাদের বাছাই</h2>
         <Link className={`${underlinedLink} gap-2 text-sm font-semibold`} to="/shop">Shop all products <ArrowRight size={16} /></Link>
       </div>
       <ProductGrid products={products.slice(0, 6)} />
@@ -115,7 +115,7 @@ function ShopCategories({ products }: { products: Product[] }) {
   }
   if (!categories.size) return null;
   return <section className={section} aria-labelledby="store-categories">
-    <h2 lang="bn" id="store-categories" className={`${title} mb-5`}>ক্যাটাগরি অনুযায়ী কেনাকাটা</h2>
+    <h2 lang="bn" id="store-categories" className={`${title} mb-5`}>পণ্যের ধরন</h2>
     <div className="grid grid-cols-2 gap-3 md:grid-cols-3 lg:grid-cols-4">
       {[...categories.values()].map(({ category, product }) => <Link key={category.slug}
         to={`/shop?category=${encodeURIComponent(category.slug)}`}
@@ -141,14 +141,14 @@ function PackOptions({ products }: { products: Product[] }) {
 }
 
 const shoppingLinks = [
-  { title: 'Delivery and returns', text: 'বাংলাদেশে কুরিয়ার ডেলিভারি ও সহায়তা নেওয়ার নিয়ম জানুন।', to: '/help', Icon: Truck },
-  { title: 'Wholesale orders', text: 'পাইকারি কেনাকাটার জন্য অ্যাকাউন্ট খুলতে ও দর জানতে আবেদন করুন।', to: '/wholesale', Icon: Boxes },
+  { title: 'Delivery and returns', text: 'ডেলিভারি, পণ্য ফেরত আর সাহায্য পাওয়ার নিয়ম।', to: '/help', Icon: Truck },
+  { title: 'Wholesale orders', text: 'পাইকারি অ্যাকাউন্ট খুলুন বা দাম জানতে যোগাযোগ করুন।', to: '/wholesale', Icon: Boxes },
 ];
 
 const questions = [
-  { question: 'সঠিক সাইজ কীভাবে বেছে নেব?', answer: 'নরম ফিতা দিয়ে কোমরের মাপ নিন। এরপর পছন্দের পণ্যের সাইজ গাইডের সঙ্গে মিলিয়ে দেখুন।', path: '/size-guide', link: 'Open the size guide' },
-  { question: 'প্রতিটি প্যাকে কী থাকে?', answer: 'পণ্যের পাতায় প্যাকের আকার দেওয়া আছে। নিজের পছন্দে বক্স সাজাতে ব্যাগে যোগ করার আগে প্রতিটি পণ্যের রং বেছে নিন।', path: '/shop', link: 'Browse products' },
-  { question: 'অর্ডারের অবস্থা কীভাবে দেখব?', answer: 'অর্ডার রেফারেন্স ও অর্ডারে দেওয়া মোবাইল নম্বর ব্যবহার করুন। আগের অর্ডারগুলো দেখতে অ্যাকাউন্টে সাইন ইন করুন।', path: '/track', link: 'Track an order' },
+  { question: 'সঠিক সাইজ কীভাবে বেছে নেব?', answer: 'কোমরের মাপ নিন। তারপর পণ্যের পাতায় সাইজ চার্ট দেখে মিলিয়ে নিন।', path: '/size-guide', link: 'Open the size guide' },
+  { question: 'এক প্যাকে কয়টা থাকে?', answer: 'কোন প্যাকে কয়টা আছে, পণ্যের পাতায় দেখবেন। বক্স নেওয়ার সময় প্রতিটির রং আলাদা করে বেছে নিতে পারেন।', path: '/shop', link: 'Browse products' },
+  { question: 'আমার অর্ডার এখন কোথায়?', answer: 'অর্ডার নম্বর আর যে মোবাইল নম্বর দিয়ে অর্ডার করেছেন, সেটি দিন। আগের অর্ডার দেখতে অ্যাকাউন্টে ঢুকুন।', path: '/track', link: 'Track an order' },
 ];
 
 function ShoppingGuide() {
@@ -161,7 +161,7 @@ function ShoppingGuide() {
         <div className="order-1 grid content-center justify-items-start px-[clamp(1.25rem,6vw,6rem)] py-[clamp(3rem,6vw,6rem)] md:order-2">
           <Ruler size={28} strokeWidth={1.5} className="mb-5" aria-hidden="true" />
           <h2 lang="bn" id="fit-title" className={title}>সঠিক সাইজ বেছে নিন</h2>
-          <p lang="bn" className="mt-4 max-w-[38ch] leading-relaxed text-[#dbdbdb]">কোমরের মাপ নিয়ে পছন্দের পণ্যের সাইজ গাইডের সঙ্গে মিলিয়ে নিন।</p>
+          <p lang="bn" className="mt-4 max-w-[38ch] leading-relaxed text-[#dbdbdb]">কোমরের মাপ নিন, তারপর সাইজ চার্টে মিলিয়ে দেখুন।</p>
           <Link className={`${lightLink} mt-6`} to="/size-guide">View the size guide <ArrowUpRight size={16} aria-hidden="true" /></Link>
         </div>
       </div>

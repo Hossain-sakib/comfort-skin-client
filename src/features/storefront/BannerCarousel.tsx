@@ -83,20 +83,20 @@ export function BannerCarousel({ slides, label, featured = false, renderSlide }:
 
 export const packBanner: Banner = {
   id: 'three-piece-boxes', placement: 'collection', headline: 'তিন পিসের বক্স',
-  body: 'প্যাকের আকার অনুযায়ী পছন্দের ডিজাইন খুঁজে নিন।', cta: 'Browse boxes of three',
+  body: 'তিন পিস একসঙ্গে নিতে চাইলে এই বক্সগুলো দেখুন।', cta: 'Browse boxes of three',
   destination: '/shop?pack=3', desktopImage: fashionStudio,
   alt: 'Folded cotton basics and a kraft box on a studio table',
 };
 
 export const fitBanner: Banner = {
   id: 'find-your-size', placement: 'collection', headline: 'সঠিক সাইজ বেছে নিন',
-  body: 'কোমরবন্ধ যেখানে বসে সেখানে মাপ নিন এবং পণ্যের সাইজ গাইড দেখুন।', cta: 'Open the size guide',
+  body: 'কোমরের মাপ নিয়ে পণ্যের সাইজ চার্টে মিলিয়ে নিন।', cta: 'Open the size guide',
   destination: '/size-guide', desktopImage: '/catalog/comfort-skin-waist-guide.webp', alt: 'A measuring tape held level around the waist',
 };
 
 export const wholesaleBanner: Banner = {
-  id: 'bulk-trunks', placement: 'wholesale', headline: 'আপনার ব্যবসার জন্য পাইকারি কেনাকাটা',
-  body: 'পাইকারি দরের জন্য আবেদন করুন এবং সাইজ ও SKU অনুযায়ী দর জানতে চেয়ে পাঠান।', cta: 'Apply for a trade account',
+  id: 'bulk-trunks', placement: 'wholesale', headline: 'দোকানের জন্য পাইকারি অর্ডার',
+  body: 'কোন পণ্য আর কোন সাইজ লাগবে জানালে আমরা দাম বলে দেব।', cta: 'Apply for a trade account',
   destination: '/wholesale/portal', desktopImage: '/catalog/comfort-skin-trade-studio.webp', alt: 'Retail packaging arranged in a studio',
 };
 

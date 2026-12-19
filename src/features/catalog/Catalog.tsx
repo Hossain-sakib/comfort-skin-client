@@ -130,7 +130,7 @@ function ProductContent({ product, initialColor, initialPack }: { product: Produ
   const packs = variants.length ? [1, ...(product.boxSizes ?? [3])] : [];
   const defaultDescription = /^(Jockey|Tommy Hilfiger|Calvin Klein) export-quality men’s trunks in single pairs and boxes of three\. Choose a colour and size to see available packs\.$/.exec(product.description?.trim() ?? '');
   const description = defaultDescription
-    ? `${defaultDescription[1]}-এর রপ্তানিমানের পুরুষদের ট্রাঙ্কস। এক পিস বা তিন পিসের বক্সে পাওয়া যায়। কোন প্যাক পাওয়া যাচ্ছে, তা দেখতে রং ও সাইজ বেছে নিন।`
+    ? `${defaultDescription[1]}-এর ট্রাঙ্কস। এক পিস নিতে পারেন, চাইলে তিন পিসের বক্সও আছে। পছন্দের রং আর সাইজ বেছে নিন।`
     : product.description;
   const colorPhoto = photoForColor((product.images ?? []).flatMap((_, index) => {
     const image = imageAt(product, index);
@@ -310,8 +310,8 @@ export function SizeGuide() {
         : <Preloader label="Loading size guidance…" />)}
       {!slug && <>
         <h2 className="font-display text-2xl font-bold tracking-[-.035em]">Measure your waist</h2>
-        <p lang="bn">কোমরবন্ধ যেখানে বসবে, সেখানে নরম মাপের ফিতা জড়ান। ফিতাটি সমান ও শরীরের কাছাকাছি রাখুন, তবে টেনে আঁটসাঁট করবেন না।</p>
-        <p lang="bn">পণ্যের পাতায় দেওয়া সাইজ গাইডের সঙ্গে মাপ মিলিয়ে নিন। ব্র্যান্ড ও ডিজাইন অনুযায়ী মাপ বদলাতে পারে।</p>
+        <p lang="bn">কোমরব্যান্ড যেখানে থাকবে, সেখানে ফিতা দিয়ে মাপ নিন। ফিতা সোজা রাখুন, বেশি টানবেন না।</p>
+        <p lang="bn">পণ্যের পাতায় সাইজ চার্ট দেখে মাপ মিলিয়ে নিন। সব ব্র্যান্ড বা ডিজাইনের মাপ এক রকম হয় না।</p>
       </>}
       {guidance && <p className="whitespace-pre-wrap">{guidance}</p>}
       {(!slug || product) && !guidance && <WaistSizeChart />}
@@ -327,10 +327,10 @@ export function StoreInfo() {
   return <Page title="Delivery and returns">
     <section className={copy}>
       <h2 className="font-display text-xl font-bold">Delivery in Bangladesh</h2>
-      <p lang="bn">চেকআউটে জেলা ও সম্পূর্ণ ঠিকানা দিন। পার্সেলের অবস্থান জানতে অর্ডার রেফারেন্স ও ট্র্যাকিংয়ের তথ্য সংরক্ষণ করুন।</p>
+      <p lang="bn">অর্ডার করার সময় জেলা আর পুরো ঠিকানা লিখুন। পার্সেল কোথায় আছে দেখতে অর্ডার নম্বর ও ট্র্যাকিংয়ের তথ্য রেখে দিন।</p>
       <p><Link className={underlinedLink} to="/track">Track an order</Link></p>
       <h2 className="font-display text-xl font-bold">Returns and exchanges</h2>
-      <p lang="bn">অন্তর্বাস ফেরত দেওয়ার আগে শর্তগুলো দেখে নিন। স্বাস্থ্যবিধির কারণে খোলা বা পরা অন্তর্বাস ফেরত দেওয়ার ক্ষেত্রে বিধিনিষেধ রয়েছে। পণ্য ক্ষতিগ্রস্ত বা ভুল হলে প্যাকেট ও অর্ডার রেফারেন্স রেখে দিন।</p>
+      <p lang="bn">ফেরত পাঠানোর আগে নিয়ম দেখে নিন। স্বাস্থ্যবিধির কারণে খোলা বা পরা অন্তর্বাস ফেরত নেওয়ার ক্ষেত্রে কিছু সীমাবদ্ধতা আছে। ভুল বা নষ্ট পণ্য পেলে প্যাকেট আর অর্ডার নম্বর রেখে দিন।</p>
       <p lang="bn">ডেলিভারি বা ফেরত নিয়ে সহায়তার জন্য ইমেইল করুন <a className="underline" href="mailto:shop@comfortskinbd.com">shop@comfortskinbd.com</a>.</p>
     </section>
     <div className="mt-12"><BannerCarousel slides={shopBanners} label="Shopping guides" /></div>
