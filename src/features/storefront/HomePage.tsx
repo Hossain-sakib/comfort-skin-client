@@ -3,6 +3,8 @@ import { Link } from 'react-router-dom';
 import { Failure } from '../../components/Page';
 import { inCollection } from '../catalog/collections';
 import { CatalogImage, ProductGrid } from '../catalog/ProductGrid';
+import accessoriesStudio from './artwork/accessories-studio.webp';
+import accessoriesEditorial from './artwork/accessories-editorial.webp';
 import mobileEssentials from './artwork/mobile-essentials.webp';
 import mobileBox from './artwork/mobile-box.webp';
 import { BannerCarousel } from './BannerCarousel';
@@ -207,6 +209,16 @@ export function HomePage({ banners }: { banners: Banner[] }) {
     <BrandCollection collections={collections.data ?? []} products={products} />
     {products.length > 0 && <FeaturedProducts products={featured.length > 2 ? featured : products} />}
     <PackOptions products={products} />
+    <section className={section} aria-labelledby="accessories-preview-heading">
+      <h2 id="accessories-preview-heading" className={`${title} mb-2`}>Accessories preview</h2>
+      <p className="mb-5 text-sm text-neutral-700" lang="bn">সামনে আসছে ঘড়ি, সানগ্লাস, বেল্ট ও ক্যাপ।</p>
+      <div className="grid gap-3 sm:grid-cols-2 sm:gap-4">
+        <img src={accessoriesStudio} alt="Studio styling with a watch, sunglasses, a rolled belt, and a charcoal cap"
+          className="aspect-[4/3] w-full rounded-md object-cover object-right" width="1200" height="900" loading="lazy" decoding="async" />
+        <img src={accessoriesEditorial} alt="Cap, sunglasses, watch, and leather belt arranged on stone steps"
+          className="aspect-[4/3] w-full rounded-md object-cover" width="1200" height="900" loading="lazy" decoding="async" />
+      </div>
+    </section>
     <ShoppingGuide />
   </div>;
 }
