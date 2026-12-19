@@ -1,6 +1,7 @@
 import type { ReactNode } from 'react';
 import { Link } from 'react-router-dom';
 import { bannerLink, responsiveMedia, type Banner } from './model';
+import fashionWeekend from './artwork/fashion-weekend.webp';
 import { buttonWhite, campaignActions } from './styles';
 
 export function bannerArtwork(banner?: Banner) {
@@ -12,7 +13,10 @@ export function bannerArtwork(banner?: Banner) {
 export function BannerImage({ banner, hero = false }: { banner?: Banner; hero?: boolean }) {
   const artwork = bannerArtwork(banner);
   if (!artwork) return null;
-  const { desktop, mobile } = artwork;
+  const isLegacyModelPhoto = (url: string) => /\/(?:campaign-model-[^/?#]+|comfort-skin-model-campaign)\.webp(?:[?#]|$)/i.test(url);
+  const replaced = isLegacyModelPhoto(artwork.desktop);
+  const desktop = replaced ? fashionWeekend : artwork.desktop;
+  const mobile = artwork.mobile && !isLegacyModelPhoto(artwork.mobile) ? artwork.mobile : undefined;
   const sizes = hero ? '(max-width: 767px) 100vw, 58vw' : '100vw';
   return <picture className="absolute inset-0 block">
     {mobile && <source media="(max-width: 767px)" srcSet={responsiveMedia(mobile) ?? mobile} sizes={sizes} />}
@@ -23,7 +27,7 @@ export function BannerImage({ banner, hero = false }: { banner?: Banner; hero?: 
       sizes={sizes}
       fetchPriority={hero ? 'high' : undefined}
       loading={hero ? undefined : 'lazy'}
-      alt={banner?.altText ?? banner?.alt ?? ''}
+      alt={replaced ? 'Linen overshirt, cap and wristwatch on warm limestone' : banner?.altText ?? banner?.alt ?? ''}
     />
   </picture>;
 }
@@ -62,7 +66,7 @@ export function BannerActions({ banner }: { banner: Banner }) {
 }
 
 export function CampaignBanner({ banner }: { banner: Banner }) {
-  const artwork = bannerArtwork(banner) ? banner : { ...banner, desktopImage: '/catalog/comfort-skin-catalog-editorial.webp', alt: '' };
+  const artwork = bannerArtwork(banner) ? banner : { ...banner, desktopImage: fashionWeekend, alt: '' };
   return <BannerFrame artwork={<BannerImage banner={artwork} />} actions={<BannerActions banner={banner} />}>
     <h2 className="font-display text-[clamp(1.5rem,3.45vw,3rem)] leading-[1.12] font-bold tracking-[-.055em] text-balance wrap-anywhere">{banner.headline}</h2>
     {banner.body && <p className="max-w-[40ch] leading-relaxed wrap-anywhere text-neutral-300">{banner.body}</p>}

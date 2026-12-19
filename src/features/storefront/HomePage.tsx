@@ -5,8 +5,9 @@ import { inCollection } from '../catalog/collections';
 import { CatalogImage, ProductGrid } from '../catalog/ProductGrid';
 import accessoriesStudio from './artwork/accessories-studio.webp';
 import accessoriesEditorial from './artwork/accessories-editorial.webp';
-import mobileEssentials from './artwork/mobile-essentials.webp';
-import mobileBox from './artwork/mobile-box.webp';
+import fashionDetails from './artwork/fashion-details.webp';
+import fashionStudio from './artwork/fashion-studio.webp';
+import fashionWeekend from './artwork/fashion-weekend.webp';
 import { BannerCarousel } from './BannerCarousel';
 import { BannerActions, BannerFrame, BannerImage, bannerArtwork } from './CampaignBanner';
 import { Preloader } from '../../components/Preloader';
@@ -21,8 +22,7 @@ const lightLink = `${actionLink} border-transparent bg-[#fafafa] text-[#171717] 
 const arrow = 'shrink-0 motion-safe:transition-transform motion-safe:group-hover:translate-x-0.5';
 function HomeHero({ banner }: { banner: Banner }) {
   const source = bannerArtwork(banner) ? banner : exportBanner;
-  const artwork = { ...source, mobileImage: source.mobileImage || source.mobileImageUrl || (banner.destination?.startsWith('/wholesale') || banner.id === boxBanner.id ? mobileBox : mobileEssentials) };
-  return <BannerFrame featured mobileOverlay artwork={<BannerImage banner={artwork} hero />} actions={<BannerActions banner={banner} />}>
+  return <BannerFrame featured mobileOverlay artwork={<BannerImage banner={source} hero />} actions={<BannerActions banner={banner} />}>
     <h2 className="max-w-[16ch] font-display text-[clamp(1.75rem,4vw,3.75rem)] leading-[1.04] font-[750] tracking-[-.052em] text-balance wrap-anywhere">{banner.headline}</h2>
     {banner.body && <p lang={banner.id === accessoriesBanner.id ? 'bn' : undefined} className="max-w-[40ch] text-sm leading-relaxed text-neutral-300 sm:text-base">{banner.body}</p>}
   </BannerFrame>;
@@ -32,24 +32,24 @@ const exportBanner: Banner = {
   id: 'export-quality', placement: 'hero', headline: 'Men’s trunks for wholesale',
   body: 'Trade quotes for Jockey, Tommy Hilfiger and Calvin Klein trunks.',
   cta: 'Request a quote', destination: '/wholesale?contact=1',
-  desktopImage: '/catalog/campaign-model-jockey-full.webp',
-  alt: 'Model wearing navy Jockey trunks with a tonal waistband',
+  desktopImage: fashionStudio,
+  alt: 'Folded cotton basics and a kraft box on a studio table',
 };
 
 const retailBanner: Banner = {
   id: 'home-retail', placement: 'hero', headline: 'Find your everyday pair',
   body: 'পছন্দের রং ও সাইজ বেছে নিন। Explore the collection and available packs.',
   cta: 'Shop the collection', destination: '/shop',
-  desktopImage: '/catalog/campaign-model-tommy-beige-wide.webp',
-  alt: 'Model wearing beige Tommy Hilfiger trunks with a navy waistband',
+  desktopImage: fashionWeekend,
+  alt: 'Linen overshirt, cap and wristwatch on warm limestone',
 };
 
 const boxBanner: Banner = {
   id: 'home-three-piece', placement: 'hero', headline: 'Build your own box',
   body: 'Choose a box size and pick the colours you want.',
   cta: 'Browse trunks', destination: '/shop',
-  desktopImage: '/catalog/campaign-model-jockey-burgundy-wide.webp',
-  alt: 'Model wearing burgundy Jockey trunks with a plum waistband',
+  desktopImage: fashionDetails,
+  alt: 'Sunglasses, leather belt and folded denim on slate',
 };
 
 const accessoriesBanner: Banner = {
@@ -196,7 +196,7 @@ export function HomePage({ banners }: { banners: Banner[] }) {
   const configured = banners.filter((banner) => ['hero', 'home'].includes(banner.placement));
   const wholesaleLead = configured.find((banner) => banner.destination?.split('?')[0] === '/wholesale');
   const leadImage = bannerArtwork(wholesaleLead)?.desktop;
-  const legacyArtwork = leadImage === '/catalog/jockey-classic-colours.webp' || leadImage === '/catalog/comfort-skin-model-campaign.webp' || leadImage === '/catalog/campaign-model-jockey-navy.webp';
+  const legacyArtwork = leadImage === '/catalog/jockey-classic-colours.webp';
   const lead = wholesaleLead && {
     ...wholesaleLead,
     ...((legacyArtwork || !bannerArtwork(wholesaleLead)) && {
