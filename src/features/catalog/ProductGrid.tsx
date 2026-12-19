@@ -1,5 +1,5 @@
 import { Link } from 'react-router-dom';
-import { ArrowUpRight, Images } from 'lucide-react';
+import { Images } from 'lucide-react';
 import { money } from '../../lib/api';
 import { imageAt, itemPrice, productPacks, responsiveMedia, type Product, type ProductImage } from '../storefront/model';
 
@@ -21,23 +21,25 @@ export function ProductCard({ product, pack }: { product: Product; pack?: number
   const image = imageAt(product, 0);
   const hasPriceRange = productPacks(product).some((variant) => (pack === undefined || variant.pack === pack) && variant.price !== price);
   const soldOut = product.variants?.length && product.variants.every((variant) => variant.availability < 1);
-  return <Link className="group block min-w-0 overflow-hidden rounded-lg border border-neutral-200 bg-white no-underline hover:border-neutral-400 motion-safe:transition-colors" to={`/products/${encodeURIComponent(product.slug)}${pack ? `?pack=${pack}` : ''}`}>
-    <div className="relative aspect-square overflow-hidden border-b border-neutral-100 bg-white">
-      {image ? <CatalogImage className="absolute inset-0 h-full object-contain motion-safe:transition-transform motion-safe:duration-500 motion-safe:group-hover:scale-[1.045]" image={image} sizes="(max-width: 767px) 48vw, (max-width: 1023px) 32vw, 29vw" />
+  return <Link className="group grid h-full min-w-0 grid-rows-[auto_1fr] gap-2.5 rounded-md text-neutral-950 no-underline outline-offset-4 focus-visible:outline-2 focus-visible:outline-neutral-950 sm:gap-3" to={`/products/${encodeURIComponent(product.slug)}${pack ? `?pack=${pack}` : ''}`}>
+    <div className="relative aspect-square overflow-hidden rounded-md bg-[#f5f3ef] ring-1 ring-neutral-950/8 ring-inset">
+      {image ? <CatalogImage className="absolute inset-0 h-full object-contain mix-blend-multiply" image={image} sizes="(max-width: 1023px) 48vw, 32vw" />
         : <ProductArtworkPlaceholder />}
-      <span className="absolute top-2.5 right-2.5 grid size-9 place-items-center rounded-md bg-[#fafafa] text-[#171717] shadow-sm motion-safe:transition-transform motion-safe:group-hover:-translate-y-0.5 sm:size-10" aria-hidden="true"><ArrowUpRight size={16} /></span>
     </div>
-    <h3 className="px-3 pt-3 text-[clamp(.84rem,1.4vw,1.06rem)] leading-snug font-[700] tracking-[-.027em] group-hover:underline group-hover:underline-offset-4">{product.name}</h3>
-    <div className="mt-1 flex flex-wrap px-3 pb-3 items-center gap-x-3 gap-y-1 text-sm text-[#505050]">
-      {typeof price === 'number' && <p className="tabular-nums">{hasPriceRange ? 'From ' : ''}{money(price)}</p>}
-      {product.preview ? <p>Preview</p> : !!soldOut && <p>Sold out</p>}
+    <div className="flex min-w-0 flex-col items-start gap-1.5 px-0.5">
+      <h3 className="text-[clamp(.875rem,1.3vw,1.0625rem)] leading-snug font-semibold tracking-tight wrap-anywhere underline-offset-4 group-hover:underline">{product.name}</h3>
+      <div className="mt-auto flex w-full flex-wrap items-baseline justify-between gap-x-2 gap-y-1 pt-0.5">
+        {typeof price === 'number' && <p className="text-sm font-semibold tabular-nums sm:text-base">
+          {hasPriceRange && <span className="mr-1 text-xs font-normal text-neutral-600">From</span>}{money(price)}
+        </p>}
+        {product.preview ? <p className="text-xs text-neutral-600">Preview</p> : !!soldOut && <p className="text-xs text-neutral-600">Sold out</p>}
+      </div>
     </div>
   </Link>;
 }
 
 export function ProductGrid({ products, pack }: { products: Product[]; pack?: number }) {
-  const columns = products.length < 3 ? 'max-w-[900px]' : products.length === 3 ? 'sm:grid-cols-3' : 'md:grid-cols-3 lg:grid-cols-4';
-  return <div className={`grid grid-cols-2 gap-x-[clamp(.65rem,1.7vw,1.5rem)] gap-y-[clamp(1.5rem,3.3vw,2.75rem)] ${columns}`}>
+  return <div className="grid grid-cols-2 gap-x-[clamp(.75rem,1.8vw,1.75rem)] gap-y-[clamp(1.5rem,3vw,2.5rem)] lg:grid-cols-3">
     {products.map((product) => <ProductCard key={product.id} product={product} pack={pack} />)}
   </div>;
 }
