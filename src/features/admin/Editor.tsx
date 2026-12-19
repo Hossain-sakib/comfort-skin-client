@@ -1,15 +1,17 @@
-import { Plus } from 'lucide-react';
+import { Plus, Trash2 } from 'lucide-react';
 import { useEffect, useId, useLayoutEffect, useRef, useState, type FormEvent } from 'react';
+import { Link } from 'react-router-dom';
 import { SelectControl } from '../../components/SelectControl';
 import { api } from '../../lib/api';
+import { useResource } from '../storefront/model';
 import { resources, type Field } from './config';
 import { FieldInput } from './fields';
 import { SwatchPicker } from './SwatchPicker';
 import { galleryColour, pickedColourName } from './galleryColours';
-import { AssetUpload } from './media';
+import { AssetUpload, MediaPicker } from './media';
 import { asRows, dataRows, encode, init, rowId, string, type Row } from './model';
 import { ExistingVariants, readVariantSetup, VariantFields } from './VariantGenerator';
-import { AdminButton, AdminNotice, AdminPanelHeading, controlClass, formGridClass } from './ui';
+import { AdminButton, AdminNotice, AdminPanelHeading, adminActionClass, controlClass, formGridClass } from './ui';
 
 export function Editor({ title, fields, initial, onSave, onClose, description, productMode = false, fullPage = false, twoColumns = false, canSetUpVariants = false }: {
   title: string;
@@ -74,7 +76,7 @@ export function Editor({ title, fields, initial, onSave, onClose, description, p
   }
 
   const render = (item: Field) => <FieldInput key={item.key} item={item} value={values[item.key]} variants={galleryVariants} onValue={value => update(item, value)} />;
-  const basics = ['name', 'categoryId', 'boxSizes'];
+  const basics = ['name', 'categoryId', 'description'];
   const extras = fields.filter(item => !basics.includes(item.key) && item.key !== 'images' && item.key !== 'active');
 
   async function submit(event: FormEvent<HTMLFormElement>) {
@@ -127,7 +129,7 @@ export function Editor({ title, fields, initial, onSave, onClose, description, p
   const variantColours = [...new Set(galleryVariants.map(variant => variant.colour).filter(Boolean))];
 
   function assignPhotoColour(index: number, color: string) {
-    setValues(current => ({ ...current, images: asRows(current.images).map((image, position) => position === index ? { ...image, color } : image) }));
+    setValues(current => ({ ...current, images: asRows(current.images).map((image, position) => position === index ? { ...image, color, swatchBody: undefined } : image) }));
   }
   function pickPhotoSwatch(index: number, swatchBody: string) {
     const name = pickedColourName(swatchBody);
@@ -145,6 +147,11 @@ export function Editor({ title, fields, initial, onSave, onClose, description, p
   }
 
   const gallery = fields.find(item => item.key === 'images');
+  const library = useResource<unknown>(productMode && gallery ? resources.media.path : undefined);
+
+  function updatePhotos(change: (photos: Row[]) => Row[]) {
+    setValues(current => ({ ...current, images: change(asRows(current.images)) }));
+  }
 
   function appendPhoto(src: string, filename: string, estimate?: string) {
     const color = galleryColour(filename, galleryVariants, estimate);
@@ -157,7 +164,10 @@ export function Editor({ title, fields, initial, onSave, onClose, description, p
   const contents = <>
     <AdminPanelHeading id={heading} close={close} as={fullPage && productMode ? 'h1' : 'h2'}>{title}</AdminPanelHeading>
     {description && <p className="mb-3 text-sm text-neutral-700">{description}</p>}
-    <form onSubmit={submit}>
+    <form onSubmit={submit} onInvalidCapture={event => {
+      const details = event.target instanceof HTMLElement && event.target.closest('details');
+      if (details) details.open = true;
+    }}>
       {productMode ? <div className="mb-4 grid gap-4">
         <section className="rounded-md border border-neutral-200 p-4" aria-label="Product details">
           <h3 className="mb-3 text-base font-bold">Product details</h3>
@@ -166,17 +176,29 @@ export function Editor({ title, fields, initial, onSave, onClose, description, p
         {gallery && <section className="grid gap-3 rounded-md border border-neutral-200 p-4" aria-label="Product photos">
           <div>
             <h3 className="text-base font-bold">Product photos</h3>
-            <p className="mt-1 text-sm text-neutral-600">The first photo is the cover. Assign a variant colour directly below each photo.</p>
+            <p className="mt-1 text-sm text-neutral-600">Choose a cover and link photos to the colours shoppers can select.</p>
           </div>
-          <AssetUpload multiple estimateColour onUpload={appendPhoto} onBusy={setUploading} />
+          <div className="flex flex-wrap items-start gap-2">
+            <AssetUpload multiple estimateColour onUpload={appendPhoto} onBusy={setUploading} />
+            <MediaPicker id={heading + '-library'} options={dataRows(library.data)} value="" onValue={appendPhoto} />
+          </div>
+          {library.error && <p className="text-sm text-neutral-600" role="status">{library.error}</p>}
           {images.length > 0 && <ul className="grid grid-cols-[repeat(auto-fill,minmax(min(100%,15rem),1fr))] gap-3">
             {images.map((image, index) => <li key={`${string(image.src)}-${index}`} className="min-w-0 overflow-hidden rounded-md border border-neutral-200">
               {image.src ? <img src={string(image.src)} alt="" className="aspect-square w-full bg-neutral-50 object-contain" />
                 : <span className="grid aspect-square place-items-center bg-neutral-50 text-xs">No photo</span>}
-              <span className="block px-3 pt-2 text-xs font-semibold">{index === 0 ? 'Cover photo' : `Photo ${index + 1}`}</span>
+              <div className="flex flex-wrap items-center justify-between gap-1 px-3 pt-2">
+                <span className="text-xs font-semibold">{index === 0 ? 'Cover photo' : `Photo ${index + 1}`}</span>
+                <div className="flex items-center gap-1">
+                  {index > 0 && <AdminButton size="small" disabled={uploading} onClick={() => updatePhotos(photos =>
+                    [photos[index], ...photos.filter((_, position) => position !== index)])}>Set as cover</AdminButton>}
+                  <AdminButton size="icon" aria-label={`Remove photo ${index + 1}`} disabled={uploading}
+                    onClick={() => updatePhotos(photos => photos.filter((_, position) => position !== index))}><Trash2 size={16} aria-hidden="true" /></AdminButton>
+                </div>
+              </div>
               {image.kind !== 'packaging' && <div className="grid min-w-0 gap-1.5 p-3 pt-2 text-sm font-semibold">
                 <label htmlFor={`${heading}-photo-colour-${index}`}>Variant colour</label>
-                {setUpVariants && variantColours.length === 0 && <SwatchPicker label={`Pick colour for photo ${index + 1}`}
+                {setUpVariants && <SwatchPicker label={`Pick colour for photo ${index + 1}`}
                   value={string(image.swatchBody)} onChange={colour => pickPhotoSwatch(index, colour)} resettable={false} />}
                 {variantColours.length > 0
                   ? <SelectControl id={`${heading}-photo-colour-${index}`} className={controlClass} value={string(image.color)} disabled={uploading}
@@ -188,33 +210,40 @@ export function Editor({ title, fields, initial, onSave, onClose, description, p
                   </SelectControl>
                   : <input id={`${heading}-photo-colour-${index}`} className={controlClass} value={string(image.color)} maxLength={160} disabled={uploading}
                     onChange={event => assignPhotoColour(index, event.currentTarget.value)} placeholder="Enter a colour name" />}
-                {variantColours.length > 0 && string(image.color) && <span aria-hidden="true" className="text-xs leading-relaxed font-medium wrap-anywhere text-neutral-600">{string(image.color)}</span>}
+
               </div>}
+              <details className="px-3 pb-3">
+                <summary className="cursor-pointer text-xs font-semibold">Photo settings</summary>
+                <div className="mt-2 grid gap-2">
+                  {gallery.fields?.filter(field => ['alt', 'kind'].includes(field.key)).map(field =>
+                    <FieldInput key={field.key} item={field} value={image[field.key]} onValue={value => updatePhotos(photos =>
+                      photos.map((photo, position) => position === index ? { ...photo, [field.key]: value } : photo))} />)}
+                </div>
+              </details>
             </li>)}
           </ul>}
-          <details className="rounded-md border border-neutral-200 p-3">
-            <summary className="cursor-pointer text-sm font-semibold">Photo details</summary>
-            <fieldset className="mt-3 min-w-0" disabled={uploading}>{render(gallery)}</fieldset>
-          </details>
         </section>}
         {(canSetUpVariants || productId) && <section className="grid gap-3 rounded-md border border-neutral-200 p-4" aria-label="Product variants">
           <div className="flex flex-wrap items-center justify-between gap-2">
-            <h3 className="text-base font-bold">{productId ? 'Variants' : 'Price and stock'}</h3>
-            {canSetUpVariants && productId && <AdminButton size="small" disabled={!variants} onClick={() => setSetUpVariants(current => !current)}>
-              {!setUpVariants && <Plus size={16} aria-hidden="true" />}
-              {setUpVariants ? 'Cancel new variants' : 'Add variants'}
-            </AdminButton>}
+            <h3 className="text-base font-bold">{productId ? 'Variants, prices and stock' : 'Price and stock'}</h3>
+            {canSetUpVariants && productId && <div className="flex flex-wrap gap-2">
+              <Link className={adminActionClass('secondary', 'small')} to="/admin/inventory">Adjust stock</Link>
+              <AdminButton size="small" disabled={!variants} onClick={() => setSetUpVariants(current => !current)}>
+                {!setUpVariants && <Plus size={16} aria-hidden="true" />}
+                {setUpVariants ? 'Cancel new variants' : 'Add variants'}
+              </AdminButton>
+            </div>}
           </div>
           {productId && <ExistingVariants productId={productId} variants={singleVariants} error={variantError} onEdit={canSetUpVariants ? setEditingVariant : undefined} />}
-          {setUpVariants && <VariantFields images={values.images} variants={singleVariants} defaultAllSizes />}
+          {setUpVariants && <VariantFields images={values.images} variants={singleVariants} />}
         </section>}
         <details className="rounded-md border border-neutral-200 p-4">
-          <summary className="cursor-pointer font-semibold">More product settings</summary>
+          <summary className="cursor-pointer font-semibold">Packaging and other settings</summary>
           <div className={`mt-3 ${formGridClass}`}>{extras.map(render)}</div>
         </details>
-        {fields.filter(item => item.key === 'active').map(render)}
       </div> : <div className={`mb-4 ${twoColumns ? "grid gap-x-3 gap-y-3 sm:grid-cols-2" : formGridClass}`}>{fields.map(render)}</div>}
       {failure && <AdminNotice error>{failure}</AdminNotice>}
+      {productMode && <div className="mb-2">{fields.filter(item => item.key === 'active').map(render)}</div>}
       <div className="flex flex-wrap gap-2">
         <AdminButton type="submit" tone="primary" disabled={pending || uploading}>{uploading ? 'Uploading photos…' : pending ? 'Saving…' : productMode ? 'Save product' : 'Save changes'}</AdminButton>
         {productMode && !productId && canSetUpVariants && <AdminButton type="submit" value="draft" formNoValidate disabled={pending || uploading}>Save draft</AdminButton>}

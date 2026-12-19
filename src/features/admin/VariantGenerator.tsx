@@ -120,7 +120,7 @@ export function VariantFields({ images, variants = [], defaultAllSizes = false }
       <label className={alignedLabel}><span>Price per item (BDT)</span>
         <input className={controlClass} name="variant-price" type="number" min="0" step="0.01" required />
       </label>
-      <label className={alignedLabel}><span>Default opening stock per variant</span>
+      <label className={alignedLabel}><span>Starting stock per variant</span>
         <input className={controlClass} name="variant-stock" type="number" min="0" max="10000" step="1" defaultValue="0" required />
       </label>
       {activeLocations.length === 1 ? <input type="hidden" name="variant-location" value={stockLocation} /> : <label className={alignedLabel}><span>Inventory location</span>
@@ -134,7 +134,7 @@ export function VariantFields({ images, variants = [], defaultAllSizes = false }
       <legend className="px-1 text-sm font-semibold">Product options</legend>
       <label className="flex min-h-10 items-center gap-2 text-sm">
         <input className={checkInput} type="checkbox" checked={singleOption} onChange={event => setSingleOption(event.target.checked)} />
-        One option only (no size choices)
+        One option (no size choices)
       </label>
       {singleOption && <>
         <input type="hidden" name="variant-size" value="One size" />
@@ -228,7 +228,7 @@ export function VariantFields({ images, variants = [], defaultAllSizes = false }
       </div>
     </details>}
     {count > 0 && <details className="rounded-md border border-neutral-200 p-3">
-      <summary className="cursor-pointer text-sm font-semibold">Enter stock by colour and size</summary>
+      <summary className="cursor-pointer text-sm font-semibold">Set different stock by colour and size</summary>
       <p className="mt-2 text-sm text-neutral-600">Leave a quantity blank to use the default opening stock.</p>
       {stockColours.map(colour => <fieldset key={colour} className="mt-3 grid gap-2 sm:grid-cols-3">
         <legend className="text-sm font-semibold">{colour}</legend>
