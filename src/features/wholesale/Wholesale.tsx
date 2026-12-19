@@ -84,8 +84,8 @@ function WholesaleLanding({ banners }: { banners: Banner[] }) {
         <button className={buttonWhite} type="button" onClick={() => dialog.current?.showModal()}>Buy wholesale</button>
         <Link className={secondaryBannerButton} to="/wholesale/portal">Wholesale sign in</Link>
       </>}>
-        <h1 className="max-w-[15ch] text-balance font-display text-[clamp(1.8rem,4.1vw,3.65rem)] leading-[1.08] font-bold tracking-[-.06em]">Wholesale for your business</h1>
-        <p className="max-w-[40ch] text-neutral-300">Tell us the brands, sizes, and quantities you need. We’ll confirm availability and pricing with you.</p>
+        <h1 lang="bn" className="max-w-[15ch] text-balance font-display text-[clamp(1.8rem,4.1vw,3.65rem)] leading-[1.08] font-bold tracking-[-.06em]">আপনার ব্যবসার জন্য পাইকারি কেনাকাটা</h1>
+        <p lang="bn" className="max-w-[40ch] text-neutral-300">কোন ব্র্যান্ড, সাইজ ও কত পিস দরকার জানিয়ে দিন। পণ্য পাওয়া যাবে কি না এবং দাম কত, তা আমরা জানাব।</p>
       </BannerFrame>
     </section>
     <dialog ref={dialog} onClose={() => { if (search.has('contact')) setSearch({}, { replace: true }); }} aria-labelledby="wholesale-contact-title" className="m-auto w-[min(94vw,28rem)] rounded-lg border border-neutral-200 bg-white p-5 shadow-xl backdrop:bg-black/60">
@@ -100,11 +100,11 @@ function WholesaleLanding({ banners }: { banners: Banner[] }) {
     </dialog>
     <section className={`${contentWidth} grid gap-3 py-8 sm:grid-cols-3 lg:py-12`} aria-label="How to order wholesale">
       {[
-        ['Send your requirements', 'Share the brand, sizes and quantities you need.'],
-        ['Review your quote', 'We confirm stock, trade pricing and delivery details.'],
-        ['Confirm your order', 'Approve the quote with our team to proceed.'],
+        ['আপনার চাহিদা জানান', 'ব্র্যান্ড, সাইজ ও পণ্যের সংখ্যা জানিয়ে দিন।'],
+        ['দরপত্র দেখে নিন', 'স্টক, পাইকারি দর ও ডেলিভারির তথ্য আমরা নিশ্চিত করব।'],
+        ['অর্ডার নিশ্চিত করুন', 'এগিয়ে যেতে আমাদের টিমকে দরপত্রে আপনার সম্মতি জানান।'],
       ].map(([title, detail]) => <div key={title} className="rounded-sm border border-neutral-200 bg-white p-4 sm:p-6">
-        <h2 className="font-bold">{title}</h2><p className="mt-2 text-sm text-neutral-700">{detail}</p>
+        <h2 lang="bn" className="font-bold">{title}</h2><p lang="bn" className="mt-2 text-sm text-neutral-700">{detail}</p>
       </div>)}
     </section>
     <section className={`${contentWidth} grid gap-5 border-t border-neutral-200 bg-neutral-50 py-8 md:grid-cols-2 md:gap-10 md:py-12`} aria-labelledby="wholesale-details">
@@ -113,18 +113,18 @@ function WholesaleLanding({ banners }: { banners: Banner[] }) {
       </div>
       <div className="order-1 flex min-w-0 flex-col gap-5 self-center md:order-2">
         <div>
-          <h2 id="wholesale-details" className="text-2xl font-bold tracking-tight md:text-3xl">Plan your wholesale order</h2>
-          <p className="mt-3 max-w-[46ch] text-sm leading-relaxed text-neutral-700">For retailers and resellers. Start with the brands you want to carry and the size range you expect to sell.</p>
+          <h2 lang="bn" id="wholesale-details" className="text-2xl font-bold tracking-tight md:text-3xl">পাইকারি অর্ডারের পরিকল্পনা করুন</h2>
+          <p lang="bn" className="mt-3 max-w-[46ch] text-sm leading-relaxed text-neutral-700">খুচরা বিক্রেতাদের জন্য। যে ব্র্যান্ড ও সাইজগুলো বিক্রি করতে চান, সেগুলো দিয়ে শুরু করুন।</p>
           <button className={`${buttonPrimary} mt-4`} type="button" onClick={() => dialog.current?.showModal()}>Request a quote</button>
         </div>
         <div className="divide-y divide-neutral-200 rounded-md border border-neutral-200 bg-white">
           {[
-            ['What should I include in my enquiry?', 'List the brand or style, the sizes, how many pairs or boxes you need, and your delivery district. If you’re restocking, include your previous order reference.'],
-            ['How are trade prices and minimum quantities set?', 'Our team confirms trade pricing, any minimum quantities, and available colour and size combinations for your request before you commit.'],
-            ['When will I know the delivery cost and payment details?', 'We confirm delivery options, charges, and payment terms with your quote. You can review those details before approving the order.'],
+            ['দর জানতে কী তথ্য দিতে হবে?', 'ব্র্যান্ড বা স্টাইল, সাইজ, কত পিস বা বক্স দরকার এবং ডেলিভারির জেলা লিখুন। আবার স্টক নিতে চাইলে আগের অর্ডার রেফারেন্স দিন।'],
+            ['পাইকারি দর ও ন্যূনতম পরিমাণ কীভাবে ঠিক হয়?', 'অর্ডার নিশ্চিত করার আগে আমাদের টিম পাইকারি দর, প্রযোজ্য ন্যূনতম পরিমাণ এবং কোন রং ও সাইজ পাওয়া যাচ্ছে, তা জানাবে।'],
+            ['ডেলিভারি খরচ ও পেমেন্টের তথ্য কখন জানব?', 'দরপত্রে ডেলিভারির বিকল্প, খরচ ও পেমেন্টের শর্ত দেওয়া হবে। অর্ডার অনুমোদনের আগে সব তথ্য দেখে নিতে পারবেন।'],
           ].map(([question, answer]) => <details key={question} className="px-4 py-3 sm:px-5">
-            <summary className="cursor-pointer text-sm font-semibold">{question}</summary>
-            <p className="mt-2 text-sm leading-relaxed text-neutral-700">{answer}</p>
+            <summary lang="bn" className="cursor-pointer text-sm font-semibold">{question}</summary>
+            <p lang="bn" className="mt-2 text-sm leading-relaxed text-neutral-700">{answer}</p>
           </details>)}
         </div>
       </div>

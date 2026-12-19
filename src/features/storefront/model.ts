@@ -205,3 +205,7 @@ export function bannerLink(value: string | undefined, fallback: string) {
 export function jsonBody(method: 'POST' | 'PATCH' | 'PUT', value: unknown): RequestInit {
   return { method, body: JSON.stringify(value) };
 }
+
+export function contentLanguage(text?: string): 'bn' | undefined {
+  return text && /[\u0980-\u09ef]/u.test(text) ? 'bn' : undefined;
+}

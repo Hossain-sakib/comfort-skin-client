@@ -5,7 +5,7 @@ import { Minus, PackageCheck, Plus } from 'lucide-react';
 import { money } from '../../lib/api';
 import { BannerCarousel, packBanner, shopBanners, wholesaleBanner } from '../storefront/BannerCarousel';
 import { Failure, Page } from '../../components/Page';
-import { imageAt, itemPrice, productPacks, useCart, useResource, type Banner, type Collection, type Product } from '../storefront/model';
+import { contentLanguage, imageAt, itemPrice, productPacks, useCart, useResource, type Banner, type Collection, type Product } from '../storefront/model';
 import { blank, buttonPrimary, contentWidth, copy, kicker, notice, pageSection, underlinedLink } from '../storefront/styles';
 import { collectionMatches, inCollection } from './collections';
 import { CatalogControls } from './CatalogControls';
@@ -128,6 +128,10 @@ function ProductContent({ product, initialColor, initialPack }: { product: Produ
   const buildingBox = pack > 1;
   const colors = [...new Set(variants.map((variant) => variant.color))];
   const packs = variants.length ? [1, ...(product.boxSizes ?? [3])] : [];
+  const defaultDescription = /^(Jockey|Tommy Hilfiger|Calvin Klein) export-quality men’s trunks in single pairs and boxes of three\. Choose a colour and size to see available packs\.$/.exec(product.description?.trim() ?? '');
+  const description = defaultDescription
+    ? `${defaultDescription[1]}-এর রপ্তানিমানের পুরুষদের ট্রাঙ্কস। এক পিস বা তিন পিসের বক্সে পাওয়া যায়। কোন প্যাক পাওয়া যাচ্ছে, তা দেখতে রং ও সাইজ বেছে নিন।`
+    : product.description;
   const colorPhoto = photoForColor((product.images ?? []).flatMap((_, index) => {
     const image = imageAt(product, index);
     return image && image.kind !== 'packaging' ? [image] : [];
@@ -196,7 +200,7 @@ function ProductContent({ product, initialColor, initialPack }: { product: Produ
         {category && <p className={`${kicker} text-[#555]`}>{category}</p>}
         <h1 className="font-display text-[clamp(1.65rem,3.1vw,2.9rem)] leading-[1.1] font-[710] tracking-[-.055em] text-balance wrap-anywhere">{product.name}</h1>
         {!product.preview && typeof price === 'number' && <p className="text-[1.22rem] font-[750] tabular-nums">{from ? 'From ' : ''}{money(price)}</p>}
-        {product.description && <p className="max-w-[58ch] text-[#444]">{product.description}</p>}
+        {description && <p lang={contentLanguage(description)} className="max-w-[58ch] text-[#444]">{description}</p>}
         {packs.length > 1 && <ProductChoices title="Pack">
           {packs.map((value) => <button className={option} key={value} type="button" aria-pressed={pack === value} onClick={() => {
             if (value === pack) return;
@@ -306,8 +310,8 @@ export function SizeGuide() {
         : <Preloader label="Loading size guidance…" />)}
       {!slug && <>
         <h2 className="font-display text-2xl font-bold tracking-[-.035em]">Measure your waist</h2>
-        <p>Wrap a soft measuring tape around your waist where the waistband will sit. Keep the tape level and close to your body without pulling it tight.</p>
-        <p>Compare your measurement with the size guide on the product page. Sizing may vary by brand and style.</p>
+        <p lang="bn">কোমরবন্ধ যেখানে বসবে, সেখানে নরম মাপের ফিতা জড়ান। ফিতাটি সমান ও শরীরের কাছাকাছি রাখুন, তবে টেনে আঁটসাঁট করবেন না।</p>
+        <p lang="bn">পণ্যের পাতায় দেওয়া সাইজ গাইডের সঙ্গে মাপ মিলিয়ে নিন। ব্র্যান্ড ও ডিজাইন অনুযায়ী মাপ বদলাতে পারে।</p>
       </>}
       {guidance && <p className="whitespace-pre-wrap">{guidance}</p>}
       {(!slug || product) && !guidance && <WaistSizeChart />}
@@ -323,11 +327,11 @@ export function StoreInfo() {
   return <Page title="Delivery and returns">
     <section className={copy}>
       <h2 className="font-display text-xl font-bold">Delivery in Bangladesh</h2>
-      <p>Enter your district and delivery address at checkout. Keep your order reference and tracking access details to check the shipment status.</p>
+      <p lang="bn">চেকআউটে জেলা ও সম্পূর্ণ ঠিকানা দিন। পার্সেলের অবস্থান জানতে অর্ডার রেফারেন্স ও ট্র্যাকিংয়ের তথ্য সংরক্ষণ করুন।</p>
       <p><Link className={underlinedLink} to="/track">Track an order</Link></p>
       <h2 className="font-display text-xl font-bold">Returns and exchanges</h2>
-      <p>Check eligibility before returning underwear. Opened or worn underwear is subject to hygiene restrictions. If an item arrives damaged or incorrect, retain the packaging and the order reference.</p>
-      <p>For help with delivery or returns, email <a className="underline" href="mailto:shop@comfortskinbd.com">shop@comfortskinbd.com</a>.</p>
+      <p lang="bn">অন্তর্বাস ফেরত দেওয়ার আগে শর্তগুলো দেখে নিন। স্বাস্থ্যবিধির কারণে খোলা বা পরা অন্তর্বাস ফেরত দেওয়ার ক্ষেত্রে বিধিনিষেধ রয়েছে। পণ্য ক্ষতিগ্রস্ত বা ভুল হলে প্যাকেট ও অর্ডার রেফারেন্স রেখে দিন।</p>
+      <p lang="bn">ডেলিভারি বা ফেরত নিয়ে সহায়তার জন্য ইমেইল করুন <a className="underline" href="mailto:shop@comfortskinbd.com">shop@comfortskinbd.com</a>.</p>
     </section>
     <div className="mt-12"><BannerCarousel slides={shopBanners} label="Shopping guides" /></div>
   </Page>;

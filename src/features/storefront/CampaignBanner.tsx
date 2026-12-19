@@ -1,6 +1,6 @@
 import { useState, type ReactNode } from 'react';
 import { Link } from 'react-router-dom';
-import { bannerLink, responsiveMedia, type Banner } from './model';
+import { bannerLink, contentLanguage, responsiveMedia, type Banner } from './model';
 import fashionWeekend from './artwork/fashion-weekend.webp';
 import { buttonWhite, campaignActions } from './styles';
 
@@ -77,7 +77,7 @@ export function BannerActions({ banner }: { banner: Banner }) {
 export function CampaignBanner({ banner }: { banner: Banner }) {
   const artwork = bannerArtwork(banner) ? banner : { ...banner, desktopImage: fashionWeekend, alt: '' };
   return <BannerFrame artwork={<BannerImage banner={artwork} />} actions={<BannerActions banner={banner} />}>
-    <h2 className="font-display text-[clamp(1.5rem,3.45vw,3rem)] leading-[1.12] font-bold tracking-[-.055em] text-balance wrap-anywhere">{banner.headline}</h2>
-    {banner.body && <p className="max-w-[40ch] leading-relaxed wrap-anywhere text-neutral-300">{banner.body}</p>}
+    <h2 lang={contentLanguage(banner.headline)} className="font-display text-[clamp(1.5rem,3.45vw,3rem)] leading-[1.12] font-bold tracking-[-.055em] text-balance wrap-anywhere">{banner.headline}</h2>
+    {banner.body && <p lang={contentLanguage(banner.body)} className="max-w-[40ch] leading-relaxed wrap-anywhere text-neutral-300">{banner.body}</p>}
   </BannerFrame>;
 }

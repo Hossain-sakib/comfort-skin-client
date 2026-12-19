@@ -18,7 +18,7 @@ export function StoreFooter() {
       <div className="grid grid-cols-2 items-start gap-x-5 gap-y-4 lg:grid-cols-4 lg:gap-x-8">
         <div className="col-span-2 min-w-0 max-sm:border-b max-sm:border-white/15 max-sm:pb-4 max-sm:text-center sm:col-span-1">
           <Link className="inline-flex items-center no-underline" to="/"><Brand inverse className="w-[153px] max-[880px]:w-[126px]" /></Link>
-          <p className="mt-2 max-w-[35ch] text-sm leading-relaxed text-[#d0d0d0] max-sm:mx-auto">Fashion for everyday wear, available for retail and wholesale.</p>
+          <p lang="bn" className="mt-2 max-w-[35ch] text-sm leading-relaxed text-[#d0d0d0] max-sm:mx-auto">প্রতিদিনের পরার পোশাক, খুচরা ও পাইকারি দরে পাওয়া যায়।</p>
         </div>
         <FooterNavigation title="Shop" label="Shop and account" links={[
           { to: '/shop', text: 'All products' }, { to: '/size-guide', text: 'Size guide' }, { to: '/wholesale', text: 'Wholesale' },
