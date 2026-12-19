@@ -58,7 +58,7 @@ export const resources: Record<string, Resource> = {
   ] },
   products: { title: 'Products', group: 'Catalog', path: '/admin/products', columns: ['name','storefrontStatus','featured'], roles: catalog, fields: [
     required('name','Name'),required('slug','URL slug'),lookup('categoryId','Category','categories'),many('collectionIds','Collections','collections'),
-    field('productType','Product type'),field('description','Description','area'),field('fabric','Fabric'),field('care','Care','area'),field('sizeGuide','Size guide','area'),
+    field('boxSizes','Box sizes (optional, e.g. 2, 3, 4)'),field('productType','Product type'),field('description','Description','area'),field('fabric','Fabric'),field('care','Care','area'),field('sizeGuide','Size guide','area'),
     rows('images','Product gallery',[field('src','Image','image',{required:true}),field('alt','Image description (optional)'),choose('kind','Photo type',['product','packaging'],'product'),field('color','Single matching colour (optional)'),field('colors','Group photo colours','textList')],false),
     field('featured','Featured','check'),field('demo','Demo product','check'),field('active','Publish on storefront','check'),
   ] },

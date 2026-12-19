@@ -52,13 +52,15 @@ export function ProductGallery({ product, color, pack, setColors }: { product: P
   const chooseKind = (next: typeof kind) => { setKind(next); setSelected(undefined); };
 
   const setPhotos = setColors.flatMap((slot) => photos.find((image) => image.color === slot) ?? []);
-  const showSet = pack === 3 && currentKind === 'product' && !selected && setPhotos.length === 3;
-  const setPreview = showSet && <div role="img" aria-label={`Three selected pairs · ${setColors.join(' / ')}`} className="mx-auto grid aspect-square w-full max-w-[min(100%,75vh)] md:max-w-[min(100%,clamp(14rem,calc(100dvh-15rem),52rem))] grid-cols-2 content-center px-4 sm:px-7">
+  const showSet = pack > 1 && currentKind === 'product' && !selected && setPhotos.length === pack;
+  const columns = pack > 6 ? 3 : 2;
+  const setPreview = showSet && <div role="img" aria-label={`Selected box items · ${setColors.join(' / ')}`} className="mx-auto grid aspect-square w-full max-w-[min(100%,75vh)] md:max-w-[min(100%,clamp(14rem,calc(100dvh-15rem),52rem))] gap-2 px-4 py-3 sm:px-7"
+    style={{ gridTemplateColumns: `repeat(${columns}, minmax(0, 1fr))`, gridTemplateRows: `repeat(${Math.ceil(pack / columns)}, minmax(0, 1fr))` }}>
     {setPhotos.map((entry, pair) => <CatalogImage key={pair} image={{ ...entry, alt: '' }}
-      className={pair === 2 ? 'col-span-2 mx-auto max-w-1/2 object-contain' : 'object-contain'} sizes="(max-width: 550px) 45vw, 260px" />)}
+      className="size-full min-h-0 object-contain" sizes="(max-width: 550px) 45vw, 260px" />)}
   </div>;
 
-  const boxPairs = (pack === 3 ? setPhotos : matchingPhotos.slice(0, 1));
+  const boxPairs = pack === 3 ? setPhotos : pack === 1 ? matchingPhotos.slice(0, 1) : [];
   const boxWindow = photo.url === '/catalog/calvin-solid-retail-box.webp' ? 'left-[50%] top-[31.3%] h-[43.4%] w-[18%]'
     : photo.url === '/catalog/calvin-print-retail-box.webp' ? 'left-[48.2%] top-[29.6%] h-[49.2%] w-[21.5%]' : '';
   const boxPreview = currentKind === 'packaging' && boxPairs.length > 0 && (
@@ -77,7 +79,7 @@ export function ProductGallery({ product, color, pack, setColors }: { product: P
 
   return <div className="grid w-full min-w-0 gap-3 p-3 md:sticky md:top-24 md:p-6">
     {photos.length > 0 && boxes.length > 0 && <div className="grid grid-cols-2 gap-1 rounded-md bg-neutral-100 p-1 md:flex md:gap-4 md:rounded-none md:border-b md:border-neutral-200 md:bg-transparent md:p-0" role="group" aria-label="Gallery type">
-      {([['product', pack === 3 && matchingPhotos.length ? 'Set preview' : 'Product photos'], ['packaging', 'Box photos']] as const).map(([value, label]) => <button
+      {([['product', pack > 1 && matchingPhotos.length ? 'Set preview' : 'Product photos'], ['packaging', 'Box photos']] as const).map(([value, label]) => <button
         key={value} type="button" aria-pressed={currentKind === value} onClick={() => chooseKind(value)}
         className="min-h-11 rounded-sm px-2 text-xs font-semibold text-neutral-600 aria-pressed:bg-white aria-pressed:text-black md:rounded-none md:border-b-2 md:border-transparent md:px-1 md:text-sm md:aria-pressed:border-black">{label}</button>)}
     </div>}

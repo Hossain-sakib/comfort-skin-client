@@ -2,13 +2,13 @@ import { ArrowRight, ArrowUpRight, Boxes, ChevronDown, Ruler, Truck } from 'luci
 import { Link } from 'react-router-dom';
 import { Failure } from '../../components/Page';
 import { inCollection } from '../catalog/collections';
-import { ProductGrid } from '../catalog/ProductGrid';
+import { CatalogImage, ProductGrid } from '../catalog/ProductGrid';
 import { BannerCarousel } from './BannerCarousel';
 import { BannerActions, BannerFrame, BannerImage, bannerArtwork } from './CampaignBanner';
 import { Preloader } from '../../components/Preloader';
 import { Reveal } from './Reveal';
-import { useResource, type Banner, type Collection, type Product } from './model';
-import { buttonOutline, buttonPrimary, campaignActions, contentWidth, underlinedLink } from './styles';
+import { imageAt, productPacks, useResource, type Banner, type Collection, type Product } from './model';
+import { contentWidth, underlinedLink } from './styles';
 
 const title = 'font-display text-[clamp(1.45rem,3vw,2.75rem)] leading-[1.12] font-[720] tracking-[-.045em] text-balance';
 const section = `${contentWidth} scroll-mt-20 py-[clamp(2.25rem,5.5vw,5rem)]`;
@@ -33,15 +33,15 @@ const exportBanner: Banner = {
 
 const retailBanner: Banner = {
   id: 'home-retail', placement: 'hero', headline: 'Find your everyday pair',
-  body: 'Explore single pairs and three-piece boxes in your preferred colours and sizes.',
+  body: 'পছন্দের রং ও সাইজ বেছে নিন। Explore the collection and available packs.',
   cta: 'Shop the collection', destination: '/shop',
   desktopImage: '/catalog/campaign-model-tommy-beige-wide.webp',
   alt: 'Model wearing beige Tommy Hilfiger trunks with a navy waistband',
 };
 
 const boxBanner: Banner = {
-  id: 'home-three-piece', placement: 'hero', headline: 'Three pairs. One box.',
-  body: 'Choose three colours and your size to build a box for your everyday rotation.',
+  id: 'home-three-piece', placement: 'hero', headline: 'Build your own box',
+  body: 'Choose a box size and pick the colours you want.',
   cta: 'Browse trunks', destination: '/shop',
   desktopImage: '/catalog/campaign-model-jockey-burgundy-wide.webp',
   alt: 'Model wearing burgundy Jockey trunks with a plum waistband',
@@ -60,7 +60,7 @@ function BrandCollection({ collections, products }: { collections: Collection[];
         <div>
           <h2 className={title}>Shop by brand</h2>
         </div>
-        <Link className={`${underlinedLink} gap-2 text-sm font-semibold`} to="/shop">View all underwear <ArrowRight size={16} aria-hidden="true" /></Link>
+        <Link className={`${underlinedLink} gap-2 text-sm font-semibold`} to="/shop">View all products <ArrowRight size={16} aria-hidden="true" /></Link>
       </div>
       <div className="grid gap-3 sm:grid-cols-3 lg:gap-4">
         {featuredBrands.map(({ name, key, logo, caption }) => {
@@ -91,41 +91,37 @@ function FeaturedProducts({ products }: { products: Product[] }) {
   </section>;
 }
 
-function PackOptions() {
-  const options = [
-    {
-      pairs: 1, title: 'Single pairs', copy: 'Choose one pair in your preferred colour and size.',
-      image: 'jockey-trunks-near-black-gray-logo-studio.webp', alt: 'Single pair of black Jockey trunks',
-      secondary: { to: '/size-guide', label: 'Size guide' },
-    },
-    {
-      pairs: 3, title: 'Boxes of three', copy: 'Choose the three colours you want in your box.',
-      image: 'calvin-prints.webp', alt: 'Three Calvin Klein trunks displayed with their retail box',
-      secondary: { to: '/wholesale', label: 'Buy wholesale' },
-    },
-  ] as const;
+function ShopCategories({ products }: { products: Product[] }) {
+  const categories = new Map<string, { category: Collection; product: Product }>();
+  for (const product of products) {
+    const category = product.category;
+    if (!category || typeof category === 'string') continue;
+    if (!categories.has(category.slug)) categories.set(category.slug, { category, product });
+  }
+  if (!categories.size) return null;
+  return <section className={section} aria-labelledby="store-categories">
+    <h2 id="store-categories" className={`${title} mb-5`} lang="bn">ক্যাটাগরি</h2>
+    <div className="grid grid-cols-2 gap-3 md:grid-cols-3 lg:grid-cols-4">
+      {[...categories.values()].map(({ category, product }) => <Link key={category.slug}
+        to={`/shop?category=${encodeURIComponent(category.slug)}`}
+        className="grid overflow-hidden rounded-md border border-neutral-200 bg-neutral-50 no-underline hover:border-neutral-950">
+        <CatalogImage image={imageAt(product, 0)} className="aspect-[4/3] w-full bg-white object-contain" sizes="(max-width: 768px) 44vw, 24vw" />
+        <span className="flex items-center justify-between gap-2 p-3 text-sm font-semibold sm:p-4">{category.name}<ArrowRight size={16} aria-hidden="true" /></span>
+      </Link>)}
+    </div>
+  </section>;
+}
+
+function PackOptions({ products }: { products: Product[] }) {
+  const sizes = [...new Set(products.flatMap(product => productPacks(product).map(pack => pack.pack)))].sort((a, b) => a - b);
+  if (!sizes.some(size => size > 1)) return null;
   return <section className={section} aria-labelledby="pack-options-heading">
-    <Reveal>
-      <h2 id="pack-options-heading" className={`${title} mb-7 lg:mb-10`}>Choose your pack</h2>
-      <div className="grid gap-3 sm:grid-cols-2 lg:gap-4">
-        {options.map(option => <article key={option.pairs}
-          className="grid min-w-0 grid-rows-[auto_1fr] overflow-hidden rounded-md border border-neutral-200 bg-neutral-50">
-          <div className="aspect-[1.8] overflow-hidden border-b border-neutral-200 bg-white">
-            <img className="size-full object-contain" src={`/catalog/${option.image}`} alt={option.alt} loading="lazy" />
-          </div>
-          <div className="grid gap-3 p-5 sm:p-6">
-            <div>
-              <h3 className="font-display text-[clamp(1.25rem,2.8vw,2.25rem)] leading-tight font-[750] tracking-[-.05em]">{option.title}</h3>
-              <p className="mt-2 text-sm leading-relaxed text-neutral-700 sm:text-base">{option.copy}</p>
-            </div>
-            <div className={campaignActions}>
-              <Link className={buttonPrimary} to={`/shop?pack=${option.pairs}`}>Browse styles</Link>
-              <Link className={buttonOutline} to={option.secondary.to}>{option.secondary.label}</Link>
-            </div>
-          </div>
-        </article>)}
-      </div>
-    </Reveal>
+    <h2 id="pack-options-heading" className={`${title} mb-5`} lang="bn">প্যাক বেছে নিন</h2>
+    <div className="grid grid-cols-2 gap-3 md:grid-cols-3 lg:grid-cols-4">
+      {sizes.map(size => <Link key={size} to={`/shop?pack=${size}`} className="flex min-h-14 items-center justify-between gap-2 rounded-md border border-neutral-200 bg-neutral-50 p-3 text-sm font-semibold no-underline hover:border-neutral-950">
+        {size === 1 ? 'Single items' : `${size}-piece boxes`}<ArrowRight size={16} aria-hidden="true" />
+      </Link>)}
+    </div>
   </section>;
 }
 
@@ -136,7 +132,7 @@ const shoppingLinks = [
 
 const questions = [
   { question: 'How do I choose my size?', answer: 'Measure your waist with a soft tape and compare it with the size guidance for the style you want.', path: '/size-guide', link: 'Open the size guide' },
-  { question: 'What comes in each pack?', answer: 'A single contains one pair. A box of three contains three pairs. Check the pack details on each product page.', path: '/shop', link: 'Browse underwear' },
+  { question: 'What comes in each pack?', answer: 'Each product page lists the available pack sizes. For a build-your-own box, choose a colour for each item before adding it to your bag.', path: '/shop', link: 'Browse products' },
   { question: 'How do I track my order?', answer: 'Use the order reference and mobile number from your order, or sign in to view your order history.', path: '/track', link: 'Track an order' },
 ];
 
@@ -198,15 +194,16 @@ export function HomePage({ banners }: { banners: Banner[] }) {
   const extraCampaigns = configured.filter((banner) => banner !== wholesaleLead);
   const slides = [lead ?? exportBanner, ...[...extraCampaigns, retailBanner, boxBanner].slice(0, 2)];
   return <div className="bg-white text-[#171717]">
-    <h1 className="sr-only">Men’s trunks for retail and wholesale in Bangladesh</h1>
+    <h1 className="sr-only">Comfort Skin fashion for retail and wholesale in Bangladesh</h1>
     <div className={`${contentWidth} pt-3 sm:pt-5`}>
       <BannerCarousel slides={slides} label="Homepage campaigns" featured renderSlide={banner => <HomeHero banner={banner} />} />
     </div>
     {catalog.error && <section className={`${contentWidth} py-6`} aria-label="Catalog status"><Failure message={catalog.error} retry={catalog.retry} /></section>}
     {!catalog.data && !catalog.error && <Preloader label="Loading the collection…" />}
+    <ShopCategories products={products} />
     <BrandCollection collections={collections.data ?? []} products={products} />
     {products.length > 0 && <FeaturedProducts products={featured.length > 2 ? featured : products} />}
-    <PackOptions />
+    <PackOptions products={products} />
     <ShoppingGuide />
   </div>;
 }

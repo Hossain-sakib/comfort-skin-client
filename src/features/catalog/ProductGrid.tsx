@@ -21,7 +21,7 @@ export function ProductCard({ product, pack }: { product: Product; pack?: number
   const image = imageAt(product, 0);
   const hasPriceRange = productPacks(product).some((variant) => (pack === undefined || variant.pack === pack) && variant.price !== price);
   const soldOut = product.variants?.length && product.variants.every((variant) => variant.availability < 1);
-  return <Link className="group block min-w-0 overflow-hidden rounded-lg border border-neutral-200 bg-white no-underline hover:border-neutral-400 motion-safe:transition-colors" to={`/products/${encodeURIComponent(product.slug)}`}>
+  return <Link className="group block min-w-0 overflow-hidden rounded-lg border border-neutral-200 bg-white no-underline hover:border-neutral-400 motion-safe:transition-colors" to={`/products/${encodeURIComponent(product.slug)}${pack ? `?pack=${pack}` : ''}`}>
     <div className="relative aspect-square overflow-hidden border-b border-neutral-100 bg-white">
       {image ? <CatalogImage className="absolute inset-0 h-full object-contain motion-safe:transition-transform motion-safe:duration-500 motion-safe:group-hover:scale-[1.045]" image={image} sizes="(max-width: 767px) 48vw, (max-width: 1023px) 32vw, 29vw" />
         : <ProductArtworkPlaceholder />}

@@ -38,6 +38,7 @@ export interface Product {
   demo?: boolean;
   featured?: boolean;
   preview?: boolean;
+  boxSizes?: number[];
   packOptions?: { pack: number; price: number }[];
   price?: number;
   variants?: Variant[];
@@ -149,7 +150,7 @@ export function responsiveMedia(url: string): string | undefined {
 export function productPacks(product: Product) {
   if (product.preview) return product.packOptions ?? [];
   return (product.variants ?? []).filter(variant => variant.pack === 1)
-    .flatMap(({ price }) => [{ pack: 1, price }, { pack: 3, price: price * 3 }]);
+    .flatMap(({ price }) => [1, ...(product.boxSizes ?? [3])].map(pack => ({ pack, price: price * pack })));
 }
 
 export function itemPrice(product: Product, pack?: number): number | undefined {

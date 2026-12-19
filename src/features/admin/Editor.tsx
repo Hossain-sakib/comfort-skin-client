@@ -73,7 +73,7 @@ export function Editor({ title, fields, initial, onSave, onClose, description, p
   }
 
   const render = (item: Field) => <FieldInput key={item.key} item={item} value={values[item.key]} variants={galleryVariants} onValue={value => update(item, value)} />;
-  const basics = ['name', 'categoryId'];
+  const basics = ['name', 'categoryId', 'boxSizes'];
   const extras = fields.filter(item => !basics.includes(item.key) && item.key !== 'images' && item.key !== 'active');
 
   async function submit(event: FormEvent<HTMLFormElement>) {
@@ -93,6 +93,7 @@ export function Editor({ title, fields, initial, onSave, onClose, description, p
         images: asRows(values.images).map((image, index) => ({ ...image, alt: string(image.alt).trim() || `${string(values.name).slice(0, 140)} photo ${index + 1}` })),
       } : values;
       const data = encode(fields, submitted);
+      if (productMode && fields.some(item => item.key === 'boxSizes')) data.boxSizes = string(values.boxSizes).trim();
       if (draft) data.active = false;
       else if (setUpVariants) data.variantSetup = readVariantSetup(event.currentTarget);
       const payload = JSON.stringify(data);
