@@ -9,7 +9,7 @@ import { errorMessage, jsonBody, useResource } from '../storefront/model';
 import { asRows, dataRows, rowId, string, type Row } from './model';
 import { AdminButton, AdminNotice, AdminPanel, adminActionClass, controlClass, fieldLabelClass } from './ui';
 
-const sizes = ['S', 'M', 'L', 'XL', 'XXL'];
+const clothingSizes = ['S', 'M', 'L', 'XL', 'XXL'];
 const checkInput = 'size-4 shrink-0 accent-neutral-950';
 const checkbox = 'flex min-h-11 items-center gap-2 rounded border border-neutral-200 px-3 text-sm';
 
@@ -23,7 +23,7 @@ function stockFieldName(colour: string, size: string) {
 
 export function readVariantSetup(form: HTMLFormElement) {
   const inputs = new FormData(form);
-  if (inputs.has('unnamed-variant-colour')) throw new Error('Pick a main colour or enter a colour name for each new waistband.');
+  if (inputs.has('unnamed-variant-colour')) throw new Error('Pick a colour or enter a colour name for every option.');
   const colours = [...new Set(inputs.getAll('variant-colour').map(String))];
   const sizes = inputs.getAll('variant-size').map(String);
   const swatches = colours.flatMap(colour => {
@@ -59,7 +59,14 @@ export function VariantFields({ images, variants = [], defaultAllSizes = false }
   const [drafts, setDrafts] = useState<{ id: number; name: string; body: string; band: string }[]>([]);
   const [excluded, setExcluded] = useState<string[]>([]);
   const [selectedExisting, setSelectedExisting] = useState<string[]>([]);
-  const [selectedSizes, setSelectedSizes] = useState<string[]>(defaultAllSizes ? sizes : []);
+  const [clothingSelection, setClothingSelection] = useState<string[]>(defaultAllSizes ? clothingSizes : []);
+  const [customSizes, setCustomSizes] = useState('');
+  const [singleOption, setSingleOption] = useState(false);
+  const [singleColour, setSingleColour] = useState('');
+  const addedSizes = [...new Map(customSizes.split(',').map(size => size.trim()).filter(Boolean)
+    .filter(size => !clothingSelection.some(value => value.toLowerCase() === size.toLowerCase()))
+    .map(size => [size.toLowerCase(), size])).values()];
+  const selectedSizes = singleOption ? ['One size'] : [...clothingSelection, ...addedSizes];
   const options = [...new Map([...photoColours, ...existingColours].map(colour => [colour.toLowerCase(), colour])).values()];
   const [location, setLocation] = useState('');
   const locations = useResource<unknown>('/admin/locations');
@@ -94,7 +101,8 @@ export function VariantFields({ images, variants = [], defaultAllSizes = false }
     assigned.set(colour.toLowerCase(), { colour, body: draft.body || previous?.body || '', band: draft.band || previous?.band || '' });
     return { ...draft, autoName, colour };
   });
-  const stockColours = [...new Set([...picked, ...rows.map(row => row.colour).filter(Boolean)])];
+  const chosenSingleColour = options.includes(singleColour) ? singleColour : options[0] ?? 'Standard';
+  const stockColours = singleOption ? [chosenSingleColour] : [...new Set([...picked, ...rows.map(row => row.colour).filter(Boolean)])];
   const colourCount = stockColours.length;
   const count = colourCount * selectedSizes.length;
 
@@ -109,7 +117,7 @@ export function VariantFields({ images, variants = [], defaultAllSizes = false }
 
   return <div className="grid gap-4">
     <div className="grid gap-3 sm:grid-cols-2">
-      <label className={alignedLabel}><span>Price per pair (BDT)</span>
+      <label className={alignedLabel}><span>Price per item (BDT)</span>
         <input className={controlClass} name="variant-price" type="number" min="0" step="0.01" required />
       </label>
       <label className={alignedLabel}><span>Default opening stock per variant</span>
@@ -122,7 +130,22 @@ export function VariantFields({ images, variants = [], defaultAllSizes = false }
         </SelectControl>
       </label>}
     </div>
-    <details className="rounded-md border border-neutral-200 p-3" open={!defaultAllSizes || options.length === 0 || undefined}>
+    <fieldset className="grid gap-2 rounded-md border border-neutral-200 p-3">
+      <legend className="px-1 text-sm font-semibold">Product options</legend>
+      <label className="flex min-h-10 items-center gap-2 text-sm">
+        <input className={checkInput} type="checkbox" checked={singleOption} onChange={event => setSingleOption(event.target.checked)} />
+        One option only (no size choices)
+      </label>
+      {singleOption && <>
+        <input type="hidden" name="variant-size" value="One size" />
+        {options.length > 1 ? <label className={fieldLabelClass}>Product colour
+          <SelectControl className={controlClass} name="variant-colour" value={chosenSingleColour} onChange={event => setSingleColour(event.target.value)}>
+            {options.map(colour => <option key={colour} value={colour}>{colour}</option>)}
+          </SelectControl>
+        </label> : <input type="hidden" name="variant-colour" value={chosenSingleColour} />}
+      </>}
+    </fieldset>
+    {!singleOption && <details className="rounded-md border border-neutral-200 p-3" open={!defaultAllSizes || options.length === 0 || undefined}>
       <summary className="cursor-pointer text-sm font-semibold">Colours and sizes
         <span className="ml-2 font-normal text-neutral-600">{colourCount} colours · {selectedSizes.length} sizes</span>
       </summary>
@@ -191,13 +214,19 @@ export function VariantFields({ images, variants = [], defaultAllSizes = false }
         </fieldset>
         <fieldset>
           <legend className="mb-2 text-sm font-semibold">Sizes</legend>
-          <div className="flex flex-wrap gap-2">{sizes.map(size => <label className={checkbox} key={size}>
-            <input className={checkInput} type="checkbox" name="variant-size" value={size} checked={selectedSizes.includes(size)} onChange={() => setSelectedSizes(current => toggle(current, size))} />
+          <div className="flex flex-wrap gap-2">{clothingSizes.map(size => <label className={checkbox} key={size}>
+            <input className={checkInput} type="checkbox" name="variant-size" value={size} checked={clothingSelection.includes(size)} onChange={() => setClothingSelection(current => toggle(current, size))} />
             {size}
           </label>)}</div>
+          <label className={`${fieldLabelClass} mt-3`}>Custom sizes
+            <input className={controlClass} value={customSizes} onChange={event => setCustomSizes(event.target.value)}
+              placeholder="e.g. Adjustable, 38 mm, 42 mm" maxLength={480} />
+          </label>
+          <p className="mt-1 text-xs text-neutral-600">Separate sizes with commas. Use up to 12 sizes per setup.</p>
+          {addedSizes.map(size => <input type="hidden" key={size} name="variant-size" value={size} />)}
         </fieldset>
       </div>
-    </details>
+    </details>}
     {count > 0 && <details className="rounded-md border border-neutral-200 p-3">
       <summary className="cursor-pointer text-sm font-semibold">Enter stock by colour and size</summary>
       <p className="mt-2 text-sm text-neutral-600">Leave a quantity blank to use the default opening stock.</p>
