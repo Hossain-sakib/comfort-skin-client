@@ -33,9 +33,9 @@ export function AdminPanel({ flush = false, className = '', ...props }: PanelPro
   return <section className={`min-w-0 rounded-2xl border border-[#dfdfdf] bg-white shadow-[0_1px_2px_#1a191808] ${inset} ${className}`} {...props} />;
 }
 
-export function AdminPanelHeading({ children, close, id }: { children: ReactNode; close: () => void; id?: string }) {
+export function AdminPanelHeading({ children, close, id, as: Heading = 'h2' }: { children: ReactNode; close: () => void; id?: string; as?: 'h1' | 'h2' }) {
   return <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
-    <h2 id={id} className="min-w-0 font-display text-xl font-bold tracking-tight wrap-anywhere">{children}</h2>
+    <Heading id={id} className="min-w-0 font-display text-xl font-bold tracking-tight wrap-anywhere">{children}</Heading>
     <AdminButton className="print:hidden" onClick={close}>Close</AdminButton>
   </div>;
 }

@@ -155,7 +155,7 @@ export function Editor({ title, fields, initial, onSave, onClose, description, p
   }
 
   const contents = <>
-    <AdminPanelHeading id={heading} close={close}>{title}</AdminPanelHeading>
+    <AdminPanelHeading id={heading} close={close} as={fullPage && productMode ? 'h1' : 'h2'}>{title}</AdminPanelHeading>
     {description && <p className="mb-3 text-sm text-neutral-700">{description}</p>}
     <form onSubmit={submit}>
       {productMode ? <div className="mb-4 grid gap-4">
