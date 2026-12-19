@@ -24,7 +24,7 @@ function HomeHero({ banner }: { banner: Banner }) {
   const artwork = { ...source, mobileImage: source.mobileImage || source.mobileImageUrl || (banner.destination?.startsWith('/wholesale') || banner.id === boxBanner.id ? mobileBox : mobileEssentials) };
   return <BannerFrame featured mobileOverlay artwork={<BannerImage banner={artwork} hero />} actions={<BannerActions banner={banner} />}>
     <h2 className="max-w-[16ch] font-display text-[clamp(1.75rem,4vw,3.75rem)] leading-[1.04] font-[750] tracking-[-.052em] text-balance wrap-anywhere">{banner.headline}</h2>
-    {banner.body && <p className="max-w-[40ch] text-sm leading-relaxed text-neutral-300 sm:text-base">{banner.body}</p>}
+    {banner.body && <p lang={banner.id === accessoriesBanner.id ? 'bn' : undefined} className="max-w-[40ch] text-sm leading-relaxed text-neutral-300 sm:text-base">{banner.body}</p>}
   </BannerFrame>;
 }
 
@@ -50,6 +50,14 @@ const boxBanner: Banner = {
   cta: 'Browse trunks', destination: '/shop',
   desktopImage: '/catalog/campaign-model-jockey-burgundy-wide.webp',
   alt: 'Model wearing burgundy Jockey trunks with a plum waistband',
+};
+
+const accessoriesBanner: Banner = {
+  id: 'accessories-preview', placement: 'hero', headline: 'Accessories coming soon',
+  body: 'সামনে আসছে ঘড়ি, সানগ্লাস, বেল্ট ও ক্যাপ।',
+  cta: 'Shop the collection', destination: '/shop',
+  desktopImage: accessoriesStudio, mobileImage: accessoriesEditorial,
+  alt: 'Studio arrangement of fashion accessories',
 };
 
 const featuredBrands = [
@@ -197,7 +205,7 @@ export function HomePage({ banners }: { banners: Banner[] }) {
     }),
   };
   const extraCampaigns = configured.filter((banner) => banner !== wholesaleLead);
-  const slides = [lead ?? exportBanner, ...[...extraCampaigns, retailBanner, boxBanner].slice(0, 2)];
+  const slides = [accessoriesBanner, lead ?? exportBanner, ...[...extraCampaigns, retailBanner, boxBanner].slice(0, 2)];
   return <div className="bg-white text-[#171717]">
     <h1 className="sr-only">Comfort Skin fashion for retail and wholesale in Bangladesh</h1>
     <div className={`${contentWidth} pt-3 sm:pt-5`}>
@@ -209,16 +217,6 @@ export function HomePage({ banners }: { banners: Banner[] }) {
     <BrandCollection collections={collections.data ?? []} products={products} />
     {products.length > 0 && <FeaturedProducts products={featured.length > 2 ? featured : products} />}
     <PackOptions products={products} />
-    <section className={section} aria-labelledby="accessories-preview-heading">
-      <h2 id="accessories-preview-heading" className={`${title} mb-2`}>Accessories preview</h2>
-      <p className="mb-5 text-sm text-neutral-700" lang="bn">সামনে আসছে ঘড়ি, সানগ্লাস, বেল্ট ও ক্যাপ।</p>
-      <div className="grid gap-3 sm:grid-cols-2 sm:gap-4">
-        <img src={accessoriesStudio} alt="Studio styling with a watch, sunglasses, a rolled belt, and a charcoal cap"
-          className="aspect-[4/3] w-full rounded-md object-cover object-right" width="1200" height="900" loading="lazy" decoding="async" />
-        <img src={accessoriesEditorial} alt="Cap, sunglasses, watch, and leather belt arranged on stone steps"
-          className="aspect-[4/3] w-full rounded-md object-cover" width="1200" height="900" loading="lazy" decoding="async" />
-      </div>
-    </section>
     <ShoppingGuide />
   </div>;
 }
