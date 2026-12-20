@@ -13,6 +13,9 @@ import { asRows, dataRows, encode, init, rowId, string, type Row } from './model
 import { ExistingVariants, readVariantSetup, VariantFields } from './VariantGenerator';
 import { AdminButton, AdminNotice, AdminPanelHeading, adminActionClass, controlClass, formGridClass } from './ui';
 
+const productSections = ['Details', 'Photos', 'Price and stock', 'Storefront'] as const;
+type ProductSection = typeof productSections[number];
+
 export function Editor({ title, fields, initial, onSave, onClose, description, productMode = false, fullPage = false, twoColumns = false, canSetUpVariants = false }: {
   title: string;
   fields: Field[];
@@ -26,6 +29,13 @@ export function Editor({ title, fields, initial, onSave, onClose, description, p
   onClose: () => void;
 }) {
   const heading = useId();
+  const [section, setSection] = useState<ProductSection>('Details');
+  const sectionTabs = useRef<HTMLDivElement>(null);
+
+  function showSection(next: ProductSection) {
+    setSection(next);
+    sectionTabs.current?.scrollIntoView({ block: 'nearest' });
+  }
   const popup = useRef<HTMLDialogElement>(null);
   const workspace = useRef<HTMLElement>(null);
   useLayoutEffect(() => {
@@ -76,8 +86,8 @@ export function Editor({ title, fields, initial, onSave, onClose, description, p
   }
 
   const render = (item: Field) => <FieldInput key={item.key} item={item} value={values[item.key]} variants={galleryVariants} onValue={value => update(item, value)} />;
-  const basics = ['name', 'categoryId', 'description'];
-  const extras = fields.filter(item => !basics.includes(item.key) && item.key !== 'images' && item.key !== 'active');
+  const basics = ['name', 'categoryId', 'description', 'productType'];
+  const extras = fields.filter(item => !basics.includes(item.key) && !['images', 'active', 'boxSizes', 'featured', 'collectionIds'].includes(item.key));
 
   async function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -103,7 +113,13 @@ export function Editor({ title, fields, initial, onSave, onClose, description, p
       }
       if (draft) data.active = false;
       else if (setUpVariants) {
-        const setup = readVariantSetup(event.currentTarget);
+        let setup: ReturnType<typeof readVariantSetup>;
+        try {
+          setup = readVariantSetup(event.currentTarget);
+        } catch (error) {
+          showSection('Price and stock');
+          throw error;
+        }
         const photoSwatches = new Map(asRows(values.images).filter(image => image.kind !== 'packaging' && image.swatchBody)
           .map(image => [string(image.color), string(image.swatchBody)]));
         const variantsByColour = new Map(setup.swatches.map(swatch => [swatch.colour, swatch]));
@@ -167,22 +183,40 @@ export function Editor({ title, fields, initial, onSave, onClose, description, p
     }));
   }
 
+  const sections = productSections.filter(item => item !== 'Photos' || gallery);
+  const nextSection = sections[sections.indexOf(section) + 1];
+
   const contents = <>
     <AdminPanelHeading id={heading} close={close} as={fullPage && productMode ? 'h1' : 'h2'}>{title}</AdminPanelHeading>
     {description && <p className="mb-3 text-sm text-neutral-700">{description}</p>}
+    {productMode && <div ref={sectionTabs} className="mb-4 grid scroll-mt-24 grid-cols-2 gap-2 rounded-md bg-neutral-100 p-2 sm:grid-cols-4" role="group" aria-label="Product editor sections">
+      {sections.map(item => <AdminButton key={item} aria-pressed={section === item} aria-controls={heading + '-' + item.replaceAll(' ', '-')}
+        tone={section === item ? 'primary' : 'secondary'} className="px-2 text-xs sm:text-sm" onClick={() => showSection(item)}>{item}</AdminButton>)}
+    </div>}
     <form onSubmit={submit} onInvalidCapture={event => {
-      const details = event.target instanceof HTMLElement && event.target.closest('details');
+      const target = event.target;
+      if (!(target instanceof HTMLElement)) return;
+      const details = target.closest('details');
       if (details) details.open = true;
+      const panel = target.closest<HTMLElement>('[data-product-section]');
+      if (panel?.hidden && target.matches('input, select, textarea')) {
+        event.preventDefault();
+        const firstInvalid = event.currentTarget.querySelector<HTMLElement>('input:invalid, select:invalid, textarea:invalid');
+        if (target !== firstInvalid) return;
+        setFailure((target as HTMLInputElement).validationMessage);
+        showSection(panel.dataset.productSection as ProductSection);
+        requestAnimationFrame(() => target.focus());
+      }
     }}>
-      {productMode ? <div className="mb-4 grid gap-4">
-        <section className="rounded-md border border-neutral-200 p-4" aria-label="Product details">
+      {productMode ? <div className="mb-4">
+        <section id={heading + '-Details'} data-product-section="Details" hidden={section !== 'Details'} className="rounded-md border border-neutral-200 p-4" aria-label="Product details">
           <h3 className="mb-3 text-base font-bold">Product details</h3>
           <div className={formGridClass}>{fields.filter(item => basics.includes(item.key)).map(render)}</div>
         </section>
-        {gallery && <section className="grid gap-3 rounded-md border border-neutral-200 p-4" aria-label="Product photos">
+        {gallery && <section id={heading + '-Photos'} data-product-section="Photos" hidden={section !== 'Photos'} className={`${section === 'Photos' ? 'grid' : 'hidden'} gap-3 rounded-md border border-neutral-200 p-4`} aria-label="Product photos">
           <div>
             <h3 className="text-base font-bold">Product photos</h3>
-            <p className="mt-1 text-sm text-neutral-600">Choose a cover and link photos to the colours shoppers can select.</p>
+            <p className="mt-1 text-sm text-neutral-600">Choose a cover and link each photo to the colour shoppers will select. Add sizes, prices and stock under Price and stock.</p>
           </div>
           <div className="flex flex-wrap items-start gap-2">
             <AssetUpload multiple estimateColour onUpload={appendPhoto} onBusy={setUploading} />
@@ -242,7 +276,7 @@ export function Editor({ title, fields, initial, onSave, onClose, description, p
             </div>
           </div>}
         </section>}
-        {(canSetUpVariants || productId) && <section className="grid gap-3 rounded-md border border-neutral-200 p-4" aria-label="Product variants">
+        <section id={heading + '-Price-and-stock'} data-product-section="Price and stock" hidden={section !== 'Price and stock'} className={`${section === 'Price and stock' ? 'grid' : 'hidden'} gap-4 rounded-md border border-neutral-200 p-4`} aria-label="Price and stock">
           <div className="flex flex-wrap items-center justify-between gap-2">
             <h3 className="text-base font-bold">Price and stock</h3>
             {canSetUpVariants && productId && <div className="flex flex-wrap gap-2">
@@ -255,17 +289,26 @@ export function Editor({ title, fields, initial, onSave, onClose, description, p
           </div>
           {productId && <ExistingVariants productId={productId} variants={singleVariants} error={variantError} onEdit={canSetUpVariants ? setEditingVariant : undefined} />}
           {setUpVariants && <VariantFields images={values.images} variants={singleVariants} />}
-        </section>}
-        <details className="rounded-md border border-neutral-200 p-4">
-          <summary className="cursor-pointer font-semibold">Packaging and other settings</summary>
-          <div className={`mt-3 ${formGridClass}`}>{extras.map(render)}</div>
-        </details>
+          {fields.some(item => item.key === 'boxSizes') && <details className="rounded-md border border-neutral-200 p-3">
+            <summary className="cursor-pointer text-sm font-semibold">Box packs</summary>
+            <div className={`mt-3 ${formGridClass}`}>{fields.filter(item => item.key === 'boxSizes').map(render)}</div>
+            <p className="mt-2 text-sm text-neutral-600">Leave box sizes blank to sell individual items only.</p>
+          </details>}
+        </section>
+        <section id={heading + '-Storefront'} data-product-section="Storefront" hidden={section !== 'Storefront'} className="rounded-md border border-neutral-200 p-4" aria-label="Storefront settings">
+          <h3 className="mb-3 text-base font-bold">Storefront settings</h3>
+          <div className={formGridClass}>{fields.filter(item => ['active', 'featured', 'collectionIds'].includes(item.key)).map(render)}</div>
+          {extras.length > 0 && <details className="mt-4 rounded-md border border-neutral-200 p-3">
+            <summary className="cursor-pointer text-sm font-semibold">Advanced details</summary>
+            <div className={`mt-3 ${formGridClass}`}>{extras.map(render)}</div>
+          </details>}
+        </section>
       </div> : <div className={`mb-4 ${twoColumns ? "grid gap-x-3 gap-y-3 sm:grid-cols-2" : formGridClass}`}>{fields.map(render)}</div>}
       {failure && <AdminNotice error>{failure}</AdminNotice>}
-      {productMode && <div className="mb-2">{fields.filter(item => item.key === 'active').map(render)}</div>}
       <div className="flex flex-wrap gap-2">
         <AdminButton type="submit" tone="primary" disabled={pending || uploading}>{uploading ? 'Uploading photos…' : pending ? 'Saving…' : productMode ? 'Save product' : 'Save changes'}</AdminButton>
         {productMode && !productId && canSetUpVariants && <AdminButton type="submit" value="draft" formNoValidate disabled={pending || uploading}>Save draft</AdminButton>}
+        {productMode && nextSection && <AdminButton disabled={pending} onClick={() => showSection(nextSection)}>Continue</AdminButton>}
       </div>
     </form>
   </>;
