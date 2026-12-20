@@ -38,7 +38,7 @@ export function ProductCard({ product, pack }: { product: Product; pack?: number
   const productUrl = `/products/${encodeURIComponent(product.slug)}${pack ? `?pack=${pack}` : ''}`;
   return <article className="flex h-full min-w-0 flex-col overflow-hidden rounded-md border border-neutral-200 bg-white">
     <Link className="group grid flex-1 min-w-0 grid-rows-[auto_1fr] text-neutral-950 no-underline outline-offset-[-3px] focus-visible:outline-2 focus-visible:outline-neutral-950" to={productUrl}>
-      <div className="relative aspect-square overflow-hidden bg-[#f5f3ef]">
+      <div className="relative aspect-square overflow-hidden bg-neutral-100">
         {image ? <CatalogImage className="absolute inset-0 h-full object-contain mix-blend-multiply" image={image} sizes="(max-width: 1023px) 48vw, 32vw" />
           : <ProductArtworkPlaceholder />}
       </div>

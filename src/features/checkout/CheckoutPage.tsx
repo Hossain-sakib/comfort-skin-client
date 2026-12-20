@@ -214,7 +214,7 @@ function CheckoutForm({ settings, refreshSettings, initialProof, onOrderPlaced }
     <div className={columns}>
       <div className="overflow-hidden rounded-md border border-neutral-200 bg-white md:hidden">
         <table className="w-full table-fixed text-xs" aria-label="Cart items">
-          <thead className="bg-[#20271f] text-white">
+          <thead className="bg-black text-white">
             <tr><th scope="col" className="px-2 py-2.5 text-left">Product</th><th scope="col" className="w-16">Price</th><th scope="col" className="w-[5.25rem]">Qty</th><th scope="col" className="w-10"><span className="sr-only">Remove</span></th></tr>
           </thead>
           <tbody className="divide-y divide-neutral-200">

@@ -3,7 +3,7 @@ export const pageSection = `${contentWidth} min-h-[48vh] min-w-0 scroll-mt-20 py
 
 const buttonBase = 'inline-flex min-h-12 min-w-0 max-w-full items-center justify-center rounded-md border px-5 py-2.5 text-center text-sm leading-snug font-[670] whitespace-nowrap no-underline motion-safe:transition-colors';
 
-export const buttonPrimary = `${buttonBase} border-[#283329] bg-[#283329] text-white hover:bg-[#3c4c3e] disabled:hover:bg-[#283329]`;
+export const buttonPrimary = `${buttonBase} border-black bg-black text-white hover:bg-neutral-800 disabled:hover:bg-black`;
 export const buttonOutline = `${buttonBase} border-[#111] text-[#111] hover:bg-[#ebebeb] disabled:hover:bg-transparent`;
 export const buttonWhite = `${buttonBase} border-white bg-white text-[#111] hover:bg-[#e8e8e8] disabled:hover:bg-white`;
 export const underlinedLink = 'inline-flex min-h-10 items-center underline underline-offset-[.26em]';

@@ -25,7 +25,7 @@ const lightLink = `${actionLink} border-transparent bg-[#fafafa] text-[#171717] 
 const arrow = 'shrink-0 motion-safe:transition-transform motion-safe:group-hover:translate-x-0.5';
 function HomeHero({ banner }: { banner: Banner }) {
   const source = bannerArtwork(banner) ? banner : exportBanner;
-  return <article className="relative isolate flex min-h-[clamp(11rem,45vw,17rem)] items-end overflow-hidden bg-[#262b23] text-white md:min-h-[clamp(27rem,40vw,38rem)] md:items-center">
+  return <article className="relative isolate flex min-h-[clamp(11rem,45vw,17rem)] items-end overflow-hidden bg-black text-white md:min-h-[clamp(27rem,40vw,38rem)] md:items-center">
     <BannerImage banner={source} hero />
     <div aria-hidden="true" className="pointer-events-none absolute inset-0 bg-linear-to-t from-black/90 via-black/35 to-transparent md:bg-linear-to-r md:from-black/90 md:via-black/45 md:to-transparent" />
     <div data-banner-copy className={`${contentWidth} relative grid justify-items-start gap-1 pt-2 pb-3 md:gap-4 md:py-16`}>
@@ -123,7 +123,7 @@ function ShopCategories({ products }: { products: Product[] }) {
   }
   if (!categories.size) return null;
   return <section className={`${contentWidth} py-7 md:py-10`} aria-labelledby="store-categories">
-    <div className="mb-4 flex items-center gap-4 before:h-px before:flex-1 before:bg-[#d8d4cb] after:h-px after:flex-1 after:bg-[#d8d4cb] md:mb-6">
+    <div className="mb-4 flex items-center gap-4 before:h-px before:flex-1 before:bg-neutral-200 after:h-px after:flex-1 after:bg-neutral-200 md:mb-6">
       <h2 lang="bn" id="store-categories" className="text-center text-lg font-bold md:text-2xl">ক্যাটাগরি</h2>
     </div>
     <div className="grid auto-cols-[calc(50%-0.375rem)] grid-flow-col snap-x snap-mandatory gap-3 overflow-x-auto pb-2 md:grid-flow-row md:grid-cols-3 lg:grid-cols-4">
@@ -131,9 +131,9 @@ function ShopCategories({ products }: { products: Product[] }) {
         const label = category.name === 'Men’s Trunks' ? 'পুরুষদের ট্রাঙ্কস' : category.name;
         return <Link key={category.slug}
           to={`/shop?category=${encodeURIComponent(category.slug)}`}
-          className="group relative isolate aspect-square min-w-0 snap-start overflow-hidden rounded-md border border-[#d8d4cb] bg-[#eeeae2] no-underline outline-offset-[-4px]">
+          className="group relative isolate aspect-square min-w-0 snap-start overflow-hidden rounded-md border border-neutral-200 bg-neutral-100 no-underline outline-offset-[-4px]">
           <CatalogImage image={imageAt(product, 0)} className="size-full object-contain mix-blend-multiply" sizes="(max-width: 767px) 48vw, (max-width: 1023px) 32vw, 24vw" />
-          <div className="absolute inset-x-0 bottom-0 flex items-center justify-between gap-2 bg-[#20271f] px-2.5 py-2 text-xs font-semibold text-white sm:px-4 sm:py-3 sm:text-sm">
+          <div className="absolute inset-x-0 bottom-0 flex items-center justify-between gap-2 bg-black px-2.5 py-2 text-xs font-semibold text-white sm:px-4 sm:py-3 sm:text-sm">
             <span lang={contentLanguage(label)} className="min-w-0 wrap-anywhere">{label}</span><ArrowRight size={15} className="shrink-0" aria-hidden="true" />
           </div>
         </Link>;
@@ -210,7 +210,7 @@ export function HomePage({ banners }: { banners: Banner[] }) {
   };
   const extraCampaigns = configured.filter((banner) => banner !== wholesaleLead);
   const slides = [accessoriesBanner, lead ?? exportBanner, ...[...extraCampaigns, retailBanner, boxBanner].slice(0, 2)];
-  return <div className="bg-[#f8f6f0] text-[#242a22]">
+  return <div className="bg-white text-black">
     <h1 className="sr-only">Comfort Skin fashion for retail and wholesale in Bangladesh</h1>
     <BannerCarousel slides={slides} label="Homepage campaigns" featured renderSlide={banner => <HomeHero banner={banner} />} />
     {catalog.error && <section className={`${contentWidth} py-6`} aria-label="Catalog status"><Failure message={catalog.error} retry={catalog.retry} /></section>}

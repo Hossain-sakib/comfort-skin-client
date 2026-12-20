@@ -40,7 +40,7 @@ export function StoreHeader({ announcement }: { announcement?: Banner }) {
   const navigation = useLocation();
   const categories = useResource<Collection[]>(menu ? '/categories' : undefined);
   const collections = useResource<Collection[]>(menu ? '/collections' : undefined);
-  const drawerRow = 'flex min-h-12 min-w-0 items-center justify-between gap-3 border-b border-neutral-200 px-4 py-2 text-sm no-underline hover:bg-neutral-50 aria-[current=page]:bg-[#e8eadf]';
+  const drawerRow = 'flex min-h-12 min-w-0 items-center justify-between gap-3 border-b border-neutral-200 px-4 py-2 text-sm no-underline hover:bg-neutral-50 aria-[current=page]:bg-neutral-100';
   const closeMenu = () => setMenu(false);
   const dialog = useRef<HTMLDialogElement>(null);
 
@@ -62,14 +62,14 @@ export function StoreHeader({ announcement }: { announcement?: Banner }) {
     { name: 'Size guide', to: '/size-guide' },
   ];
   return <>
-    <div className={`${contentWidth} hidden min-h-7 grid-cols-[minmax(0,1fr)_minmax(0,2fr)_minmax(0,1fr)] items-center gap-3 bg-[#20271f] py-2 text-[.72rem] text-white md:grid`}>
+    <div className={`${contentWidth} hidden min-h-7 grid-cols-[minmax(0,1fr)_minmax(0,2fr)_minmax(0,1fr)] items-center gap-3 bg-black py-2 text-[.72rem] text-white md:grid`}>
       {announcement?.headline
         ? <a className="col-start-2 row-start-1 justify-self-center text-center underline underline-offset-3" href={bannerLink(announcement.destination, '/shop')}>{announcement.headline}</a>
         : <span className="col-start-2 row-start-1 justify-self-center text-center" lang="bn">সারা বাংলাদেশে ডেলিভারি</span>}
       <a className="col-start-1 row-start-1 inline-flex min-h-6 items-center gap-2.5 justify-self-start hover:underline" href={`mailto:${storeEmail}`}><Mail size={13} aria-hidden="true" />shop@comfortskinbd.com</a>
       <a className="col-start-3 row-start-1 inline-flex min-h-6 items-center gap-2.5 justify-self-end hover:underline" href={`tel:${storePhone}`}><Phone size={13} aria-hidden="true" />{storePhoneDisplay}</a>
     </div>
-    <header className="sticky top-0 z-30 border-b border-[#424b3f] bg-[#20271f] text-white">
+    <header className="sticky top-0 z-30 border-b border-neutral-700 bg-black text-white">
       <div className={`${contentWidth} grid min-h-[52px] grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)] items-center gap-1 min-[881px]:min-h-[68px] min-[881px]:gap-6`}>
         <button ref={menuButton} type="button" className="grid size-11 place-items-center justify-self-start rounded-md hover:bg-white/10 min-[881px]:hidden"
           aria-expanded={menu} aria-controls="shop-mobile-links" aria-label="Open menu" onClick={() => setMenu(true)}><Menu size={22} aria-hidden="true" /></button>
@@ -83,12 +83,12 @@ export function StoreHeader({ announcement }: { announcement?: Banner }) {
           <Link className={`${headerAction} hidden min-[881px]:inline-flex`} to="/account" aria-label="Account"><UserRound size={19} aria-hidden="true" /></Link>
           <Link className="relative grid size-10 place-items-center rounded-md hover:bg-white/10 min-[881px]:size-11" to="/cart" aria-label={`Cart, ${count} ${count === 1 ? 'item' : 'items'}`}>
             <ShoppingCart size={20} aria-hidden="true" />
-            {count > 0 && <span className="absolute top-0.5 right-0.5 min-w-4 rounded-full bg-[#34422e] px-1 text-center text-[.65rem] tabular-nums text-white">{count}</span>}
+            {count > 0 && <span className="absolute top-0.5 right-0.5 min-w-4 rounded-full bg-white px-1 text-center text-[.65rem] tabular-nums text-black">{count}</span>}
           </Link>
         </nav>
       </div>
     </header>
-    <dialog ref={dialog} id="shop-mobile-links" className="fixed inset-y-0 left-0 m-0 h-dvh max-h-none w-[min(80vw,22rem)] max-w-none border-r border-[#dedbd4] bg-white p-0 text-[#242a22] shadow-xl backdrop:bg-black/45"
+    <dialog ref={dialog} id="shop-mobile-links" className="fixed inset-y-0 left-0 m-0 h-dvh max-h-none w-[min(80vw,22rem)] max-w-none border-r border-neutral-200 bg-white p-0 text-black shadow-xl backdrop:bg-black/45"
       onClose={() => { setMenu(false); if (menuButton.current?.offsetWidth) menuButton.current.focus(); }}
       onClick={event => { if (event.target === event.currentTarget) setMenu(false); }}
       aria-label="Mobile navigation">

@@ -13,7 +13,7 @@ function FooterNavigation({ title, label, links }: { title: string; label: strin
 }
 
 export function StoreFooter() {
-  return <footer className="bg-[#20271f] py-5 text-white sm:py-6">
+  return <footer className="bg-black py-5 text-white sm:py-6">
     <div className={contentWidth}>
       <div className="grid grid-cols-2 items-start gap-x-5 gap-y-4 lg:grid-cols-4 lg:gap-x-8">
         <div className="col-span-2 min-w-0 max-sm:border-b max-sm:border-white/15 max-sm:pb-4 max-sm:text-center sm:col-span-1">
