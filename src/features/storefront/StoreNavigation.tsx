@@ -1,10 +1,10 @@
 import { useEffect, useRef, useState } from 'react';
 import { Link, NavLink, useLocation } from 'react-router-dom';
-import { House, LayoutDashboard, Mail, Menu, Phone, ShoppingCart, Store, UserRound, X } from 'lucide-react';
+import { ChevronDown, House, LayoutDashboard, Mail, Menu, Phone, ShoppingCart, Store, UserRound, X } from 'lucide-react';
 import { Brand } from '../../components/Brand';
 import { HeaderSearch } from './HeaderSearch';
 import { storeEmail, storePhone, storePhoneDisplay } from './contactLinks';
-import { bannerLink, canOpenOwnerDashboard, useAccount, useCart, type Banner } from './model';
+import { bannerLink, canOpenOwnerDashboard, contentLanguage, useAccount, useCart, useResource, type Banner, type Collection } from './model';
 import { contentWidth } from './styles';
 
 const headerLink = 'min-h-11 items-center gap-1.5 whitespace-nowrap text-[.87rem] no-underline underline-offset-4 hover:underline';
@@ -38,6 +38,10 @@ export function StoreHeader({ announcement }: { announcement?: Banner }) {
   const [menu, setMenu] = useState(false);
   const menuButton = useRef<HTMLButtonElement>(null);
   const navigation = useLocation();
+  const categories = useResource<Collection[]>(menu ? '/categories' : undefined);
+  const collections = useResource<Collection[]>(menu ? '/collections' : undefined);
+  const drawerRow = 'flex min-h-12 min-w-0 items-center justify-between gap-3 border-b border-neutral-200 px-4 py-2 text-sm no-underline hover:bg-neutral-50 aria-[current=page]:bg-[#e8eadf]';
+  const closeMenu = () => setMenu(false);
   const dialog = useRef<HTMLDialogElement>(null);
 
   useEffect(() => {
@@ -84,18 +88,39 @@ export function StoreHeader({ announcement }: { announcement?: Banner }) {
         </nav>
       </div>
     </header>
-    <dialog ref={dialog} id="shop-mobile-links" className="fixed inset-y-0 left-0 m-0 h-dvh max-h-none w-[min(86vw,23rem)] max-w-none border-r border-[#dedbd4] bg-[#f8f6f0] p-0 text-[#242a22] shadow-xl backdrop:bg-black/45"
+    <dialog ref={dialog} id="shop-mobile-links" className="fixed inset-y-0 left-0 m-0 h-dvh max-h-none w-[min(80vw,22rem)] max-w-none border-r border-[#dedbd4] bg-white p-0 text-[#242a22] shadow-xl backdrop:bg-black/45"
       onClose={() => { setMenu(false); if (menuButton.current?.offsetWidth) menuButton.current.focus(); }}
       onClick={event => { if (event.target === event.currentTarget) setMenu(false); }}
       aria-label="Mobile navigation">
-      <div className="min-h-full px-4 pb-6">
-        <div className="sticky top-0 flex items-center justify-between gap-2 border-b border-[#dedbd4] bg-[#f8f6f0] py-3">
-          <Brand className="w-[142px]" />
-          <button type="button" autoFocus className="grid size-11 place-items-center rounded-md hover:bg-black/5" aria-label="Close menu" onClick={() => setMenu(false)}><X size={22} aria-hidden="true" /></button>
+      <div className="min-h-full pb-5">
+        <div className="sticky top-0 z-10 flex items-center justify-between gap-2 border-b border-neutral-200 bg-white py-1 pr-2 pl-4">
+          <h2 className="text-base font-bold">Menu</h2>
+          <button type="button" autoFocus className="grid size-11 place-items-center rounded-md hover:bg-neutral-100" aria-label="Close menu" onClick={closeMenu}><X size={20} aria-hidden="true" /></button>
         </div>
-        <nav className="grid gap-1 pt-3" aria-label="Shop navigation" key={navigation.pathname}>
-          {[{ name: 'Home', to: '/' }, ...links, { name: 'Track an order', to: '/track' }, { name: 'My account', to: '/account' }, ...(staff ? [{ name: 'Dashboard', to: '/admin' }] : [])].map(link =>
-            <NavLink end={link.to === '/'} className="flex min-h-12 items-center justify-between gap-3 rounded-md px-3 text-sm font-semibold no-underline hover:bg-black/5 aria-[current=page]:bg-[#e8eadf]" key={link.to} to={link.to} onClick={() => setMenu(false)}>{link.name}<span aria-hidden="true">›</span></NavLink>)}
+        <nav aria-label="Shop navigation" key={navigation.pathname}>
+          <NavLink className={drawerRow} to="/shop" end onClick={closeMenu}>Shop</NavLink>
+          {categories.data?.map(category => {
+            const label = category.name === 'Men’s Trunks' ? 'পুরুষদের ট্রাঙ্কস' : category.name;
+            return <Link className={drawerRow} key={category.id} to={`/shop?category=${encodeURIComponent(category.slug)}`} onClick={closeMenu}>
+              <span lang={contentLanguage(label)}>{label}</span>
+            </Link>;
+          })}
+          {!!collections.data?.length && <details className="group">
+            <summary className={`${drawerRow} cursor-pointer list-none font-semibold [&::-webkit-details-marker]:hidden`}>Collections <ChevronDown size={16} className="group-open:rotate-180" aria-hidden="true" /></summary>
+            {collections.data.map(collection => <NavLink className={`${drawerRow} bg-neutral-50 pl-7`} key={collection.id} to={`/collections/${encodeURIComponent(collection.slug)}`} onClick={closeMenu}>{collection.name}</NavLink>)}
+          </details>}
+          <NavLink className={drawerRow} to="/wholesale" onClick={closeMenu}>Wholesale</NavLink>
+          <div className="mt-4 border-t border-neutral-200 bg-neutral-50 px-4 py-2.5 text-xs font-semibold text-neutral-600">Help and account</div>
+          <details className="group">
+            <summary className={`${drawerRow} cursor-pointer list-none font-semibold [&::-webkit-details-marker]:hidden`}>Shopping help <ChevronDown size={16} className="group-open:rotate-180" aria-hidden="true" /></summary>
+            {[
+              { name: 'Size guide', to: '/size-guide' },
+              { name: 'Track an order', to: '/track' },
+              { name: 'Delivery and returns', to: '/help' },
+            ].map(link => <NavLink className={`${drawerRow} bg-neutral-50 pl-7`} key={link.to} to={link.to} onClick={closeMenu}>{link.name}</NavLink>)}
+          </details>
+          <NavLink className={drawerRow} to="/account" onClick={closeMenu}>My account</NavLink>
+          {staff && <NavLink className={drawerRow} to="/admin" onClick={closeMenu}>Dashboard</NavLink>}
         </nav>
       </div>
     </dialog>

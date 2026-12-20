@@ -122,20 +122,22 @@ function ShopCategories({ products }: { products: Product[] }) {
     if (!categories.has(category.slug)) categories.set(category.slug, { category, product });
   }
   if (!categories.size) return null;
-  const oneCategory = categories.size === 1;
   return <section className={`${contentWidth} py-7 md:py-10`} aria-labelledby="store-categories">
     <div className="mb-4 flex items-center gap-4 before:h-px before:flex-1 before:bg-[#d8d4cb] after:h-px after:flex-1 after:bg-[#d8d4cb] md:mb-6">
       <h2 lang="bn" id="store-categories" className="text-center text-lg font-bold md:text-2xl">ক্যাটাগরি</h2>
     </div>
-    <div className={oneCategory ? 'grid' : 'grid grid-cols-2 gap-3 md:grid-cols-3 lg:grid-cols-4'}>
-      {[...categories.values()].map(({ category, product }) => <Link key={category.slug}
-        to={`/shop?category=${encodeURIComponent(category.slug)}`}
-        className={`grid overflow-hidden rounded-md border border-neutral-200 bg-neutral-50 no-underline hover:border-neutral-950 ${oneCategory ? 'grid-cols-[7rem_minmax(0,1fr)]' : ''}`}>
-        <div className="aspect-[4/3] overflow-hidden bg-white">
-          <CatalogImage image={imageAt(product, 0)} className="size-full object-contain" sizes={oneCategory ? '112px' : '(max-width: 768px) 44vw, 24vw'} />
-        </div>
-        <span className="flex items-center justify-between gap-2 p-3 text-sm font-semibold sm:p-4"><span lang={category.name === "Men’s Trunks" ? "bn" : contentLanguage(category.name)}>{category.name === "Men’s Trunks" ? "পুরুষদের ট্রাঙ্কস" : category.name}</span><ArrowRight size={16} aria-hidden="true" /></span>
-      </Link>)}
+    <div className="grid auto-cols-[calc(50%-0.375rem)] grid-flow-col snap-x snap-mandatory gap-3 overflow-x-auto pb-2 md:grid-flow-row md:grid-cols-3 lg:grid-cols-4">
+      {[...categories.values()].map(({ category, product }) => {
+        const label = category.name === 'Men’s Trunks' ? 'পুরুষদের ট্রাঙ্কস' : category.name;
+        return <Link key={category.slug}
+          to={`/shop?category=${encodeURIComponent(category.slug)}`}
+          className="group relative isolate aspect-square min-w-0 snap-start overflow-hidden rounded-md border border-[#d8d4cb] bg-[#eeeae2] no-underline outline-offset-[-4px]">
+          <CatalogImage image={imageAt(product, 0)} className="size-full object-contain mix-blend-multiply" sizes="(max-width: 767px) 48vw, (max-width: 1023px) 32vw, 24vw" />
+          <div className="absolute inset-x-0 bottom-0 flex items-center justify-between gap-2 bg-[#20271f] px-2.5 py-2 text-xs font-semibold text-white sm:px-4 sm:py-3 sm:text-sm">
+            <span lang={contentLanguage(label)} className="min-w-0 wrap-anywhere">{label}</span><ArrowRight size={15} className="shrink-0" aria-hidden="true" />
+          </div>
+        </Link>;
+      })}
     </div>
   </section>;
 }

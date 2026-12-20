@@ -40,16 +40,16 @@ export function AddressFields({ user, contact, verification, requireEmail = true
   return <fieldset className={formSection}>
     <legend className={legend}>Contact and delivery</legend>
     <div className="grid gap-[.9rem] min-[621px]:grid-cols-2">
-      <label className={pairedField}><span>Full name</span><input className={fieldControl} name="name" autoComplete="name" required minLength={2} maxLength={100} defaultValue={user?.name} /></label>
-      <label className={pairedField}><span>Mobile number</span><input className={fieldControl} name="phone" type="tel" autoComplete="tel" inputMode="tel" placeholder="01XXXXXXXXX" required maxLength={30}
+      <label className={pairedField}><span>Full name</span><input className={fieldControl} name="name" autoComplete="name" placeholder="আপনার পুরো নাম লিখুন" required minLength={2} maxLength={100} defaultValue={user?.name} /></label>
+      <label className={pairedField}><span>Mobile number</span><input className={fieldControl} name="phone" type="tel" autoComplete="tel" inputMode="tel" placeholder="১১ সংখ্যার মোবাইল নম্বর লিখুন" required maxLength={30}
         {...(contact ? { value: contact.phone, onChange: event => contact.onPhoneChange(event.currentTarget.value) } : { defaultValue: user?.phone ?? undefined })} /></label>
       {(!contact || contact.showEmail) && <label className={`${field} col-span-full`}>Email address{!requireEmail && <small className={optional}>Optional</small>}
         <input className={fieldControl} name="email" type="email" autoComplete="email" required={requireEmail} maxLength={180}
           {...(contact ? { value: contact.email, onChange: event => contact.onEmailChange(event.currentTarget.value) } : { defaultValue: user?.email ?? undefined })} />
       </label>}
       {verification && <div className="col-span-full">{verification}</div>}
-      <label className={`${field} col-span-full`}>House, road and street address<input className={fieldControl} name="street" autoComplete="address-line1" required minLength={5} maxLength={120} /></label>
-      <label className={`${field} col-span-full`}>Area or upazila<input className={fieldControl} name="area" autoComplete="address-line2" required maxLength={100} /></label>
+      <label className={`${field} col-span-full`}>House, road and street address<input className={fieldControl} name="street" autoComplete="address-line1" placeholder="বাসা ও রাস্তার ঠিকানা লিখুন" required minLength={5} maxLength={120} /></label>
+      <label className={`${field} col-span-full`}>Area or upazila<input className={fieldControl} name="area" autoComplete="address-line2" placeholder="এলাকা বা উপজেলার নাম লিখুন" required maxLength={100} /></label>
       <div className={pairedField}>
         <label htmlFor={`${addressId}-division`}>Division</label>
         <SelectControl id={`${addressId}-division`} className={fieldControl} name="division" value={division} onChange={(event) => setDivision(event.currentTarget.value)} autoComplete="address-level1" required>

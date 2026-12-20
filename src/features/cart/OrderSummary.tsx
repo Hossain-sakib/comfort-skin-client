@@ -16,15 +16,16 @@ export function OrderSummary({ children }: { children: ReactNode }) {
   </aside>;
 }
 
-export function SummaryTotals({ subtotal, shipping, discount, total, lines }: {
+export function SummaryTotals({ subtotal, shipping, discount, total, lines, hideLinesOnMobile }: {
   subtotal: number;
   shipping?: number;
   discount?: number;
   total?: number;
   lines?: SummaryLine[];
+  hideLinesOnMobile?: boolean;
 }) {
   return <dl className="grid gap-3 text-sm [&>div]:flex [&>div]:items-start [&>div]:justify-between [&>div]:gap-3 [&_dd]:text-right [&_dd]:whitespace-nowrap [&_dd]:tabular-nums">
-    {lines?.map((line) => <div className="border-b border-neutral-200 pb-3" key={line.id}>
+    {lines?.map((line) => <div className={`border-b border-neutral-200 pb-3 ${hideLinesOnMobile ? 'max-md:hidden!' : ''}`} key={line.id}>
       <dt className="min-w-0 wrap-anywhere">
         <span className="block font-semibold">{line.name}</span>
         <span className="block text-neutral-600">{line.detail}</span>

@@ -36,13 +36,13 @@ export function ProductCard({ product, pack }: { product: Product; pack?: number
   const purchasable = product.variants?.some(variant => variant.pack === 1 && variant.availability > 0);
   const soldOut = Boolean(product.variants?.length) && !purchasable;
   const productUrl = `/products/${encodeURIComponent(product.slug)}${pack ? `?pack=${pack}` : ''}`;
-  return <article className="flex h-full min-w-0 flex-col gap-3">
-    <Link className="group grid flex-1 min-w-0 grid-rows-[auto_1fr] gap-2.5 rounded-md text-neutral-950 no-underline outline-offset-4 focus-visible:outline-2 focus-visible:outline-neutral-950 sm:gap-3" to={productUrl}>
-      <div className="relative aspect-square overflow-hidden rounded-md bg-[#f5f3ef] ring-1 ring-neutral-950/8 ring-inset">
+  return <article className="flex h-full min-w-0 flex-col overflow-hidden rounded-md border border-neutral-200 bg-white">
+    <Link className="group grid flex-1 min-w-0 grid-rows-[auto_1fr] text-neutral-950 no-underline outline-offset-[-3px] focus-visible:outline-2 focus-visible:outline-neutral-950" to={productUrl}>
+      <div className="relative aspect-square overflow-hidden bg-[#f5f3ef]">
         {image ? <CatalogImage className="absolute inset-0 h-full object-contain mix-blend-multiply" image={image} sizes="(max-width: 1023px) 48vw, 32vw" />
           : <ProductArtworkPlaceholder />}
       </div>
-      <div className="flex min-w-0 flex-col items-start gap-1.5 px-0.5">
+      <div className="flex min-w-0 flex-col items-start gap-1.5 p-2.5 sm:p-3">
         <h3 className="text-[clamp(.875rem,1.3vw,1.0625rem)] leading-snug font-semibold tracking-tight wrap-anywhere underline-offset-4 group-hover:underline">{product.name}</h3>
         <div className="mt-auto flex w-full flex-wrap items-baseline justify-between gap-x-2 gap-y-1 pt-0.5">
           {typeof price === 'number' && <p className="text-sm font-semibold tabular-nums sm:text-base">
@@ -52,7 +52,7 @@ export function ProductCard({ product, pack }: { product: Product; pack?: number
         </div>
       </div>
     </Link>
-    {!product.preview && purchasable && <Link className={`${buttonPrimary} w-full px-2`} to={productUrl + '#purchase-options'}
+    {!product.preview && purchasable && <Link className={`${buttonPrimary} w-full rounded-none! px-2 text-xs uppercase tracking-wide outline-offset-[-4px] focus-visible:outline-white sm:text-sm`} to={productUrl + '#purchase-options'}
       aria-label={`Buy now: ${product.name}`}>Buy now</Link>}
   </article>;
 }

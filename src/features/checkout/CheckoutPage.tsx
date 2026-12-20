@@ -3,8 +3,9 @@ import { manualPaymentLabels, type ManualPaymentOption } from '../payments/manua
 import { Preloader } from '../../components/Preloader';
 import { useId, useMemo, useRef, useState, type FormEvent } from 'react';
 import { Link, Navigate, useNavigate } from 'react-router-dom';
-import { CheckCircle2 } from 'lucide-react';
+import { CheckCircle2, Minus, Plus, Trash2 } from 'lucide-react';
 import { ApiError, api, money, type User } from '../../lib/api';
+import { SelectControl } from '../../components/SelectControl';
 import { Failure, Page } from '../../components/Page';
 import { OrderSummary, SummaryTotals } from '../cart/OrderSummary';
 import { AddressFields, readAddress } from './AddressFields';
@@ -65,7 +66,7 @@ function CheckoutForm({ settings, refreshSettings, initialProof, onOrderPlaced }
   initialProof: VerifiedContact | null;
   onOrderPlaced: () => void;
 }) {
-  const { items, clear } = useCart();
+  const { items, update, clear } = useCart();
   const { user, setUser } = useAccount();
   const orderFormId = useId();
   const orderItems = useMemo(() => {
@@ -209,8 +210,33 @@ function CheckoutForm({ settings, refreshSettings, initialProof, onOrderPlaced }
     }
   }
 
-  return <Page title="Checkout" summary="Delivery within Bangladesh. All amounts are in BDT.">
+  return <Page title="Checkout">
     <div className={columns}>
+      <div className="overflow-hidden rounded-md border border-neutral-200 bg-white md:hidden">
+        <table className="w-full table-fixed text-xs" aria-label="Cart items">
+          <thead className="bg-[#20271f] text-white">
+            <tr><th scope="col" className="px-2 py-2.5 text-left">Product</th><th scope="col" className="w-16">Price</th><th scope="col" className="w-[5.25rem]">Qty</th><th scope="col" className="w-10"><span className="sr-only">Remove</span></th></tr>
+          </thead>
+          <tbody className="divide-y divide-neutral-200">
+            {items.map((item, index) => <tr key={item.variantId}>
+              <td className="p-2"><Link to={`/products/${encodeURIComponent(item.slug)}?pack=${item.pack}`} className="flex min-w-0 items-center gap-1.5 no-underline hover:underline">
+                {item.image && <img src={item.image} className="size-8 shrink-0 rounded-sm bg-neutral-50 object-contain" alt="" />}
+                <span className="min-w-0 wrap-anywhere">{item.name}<small className="block text-neutral-600">{item.size}{item.pack > 1 && ` · ${item.pack}-piece box`}</small></span>
+              </Link></td>
+              <td className="text-center tabular-nums">{money(quotedLines?.[index]?.total ?? item.price * item.quantity)}</td>
+              <td><div className="flex items-center justify-center gap-1">
+                <button className="grid size-6 place-items-center rounded border border-neutral-300" type="button"
+                  disabled={busy || item.quantity <= 1} aria-label={`Decrease quantity of ${item.name}`} onClick={() => update(item.variantId, item.quantity - 1)}><Minus size={12} aria-hidden="true" /></button>
+                <span className="min-w-3 text-center tabular-nums">{item.quantity}</span>
+                <button className="grid size-6 place-items-center rounded border border-neutral-300" type="button"
+                  disabled={busy || item.quantity >= Math.min(99, item.availability ?? 99)} aria-label={`Increase quantity of ${item.name}`} onClick={() => update(item.variantId, item.quantity + 1)}><Plus size={12} aria-hidden="true" /></button>
+              </div></td>
+              <td className="text-center"><button className="inline-grid size-8 place-items-center rounded hover:bg-neutral-100" type="button"
+                disabled={busy} aria-label={`Remove ${item.name}`} onClick={() => update(item.variantId, 0)}><Trash2 size={15} aria-hidden="true" /></button></td>
+            </tr>)}
+          </tbody>
+        </table>
+      </div>
       <form id={orderFormId} className={stack} onSubmit={(event) => void submit(event)}>
         <AddressFields user={user} requireEmail={verificationRequired && method === 'email'} contact={verificationRequired ? { phone, email, onPhoneChange: setPhone, onEmailChange: setEmail, showEmail: method === 'email' } : undefined}
           verification={staff ? <p className="text-sm" role="alert">Sign out of your staff session to check out. <Link className="underline underline-offset-4" to="/account">Go to your account</Link></p> : verificationRequired ? <>
@@ -220,11 +246,10 @@ function CheckoutForm({ settings, refreshSettings, initialProof, onOrderPlaced }
         {shippingMethods && <fieldset className={formSection}>
           <legend className={legend}>Shipping method</legend>
           {!hasShippingOption && <p role="status">Delivery is temporarily unavailable.</p>}
-          {shippingMethods.map(method => <label className={inline} key={method.id}>
-            <input className="size-4 accent-neutral-950" type="radio" name="shippingMethod" value={method.id}
-              checked={shippingMethodId === method.id} onChange={() => setShippingMethodId(method.id)} />
-            {method.name} · {money(method.fee)}
-          </label>)}
+          {hasShippingOption && <SelectControl className={fieldControl} name="shippingMethod" aria-label="Choose delivery area"
+            disabled={busy} value={shippingMethodId ?? ''} onChange={event => setShippingMethodId(Number(event.currentTarget.value))}>
+            {shippingMethods.map(method => <option key={method.id} value={method.id}>{method.name} · {money(method.fee)}</option>)}
+          </SelectControl>}
         </fieldset>}
         <fieldset className={formSection}>
           <legend className={legend}>Payment</legend>
@@ -237,7 +262,7 @@ function CheckoutForm({ settings, refreshSettings, initialProof, onOrderPlaced }
       </form>
       <OrderSummary>
         {!hasShippingOption ? null : pricing.quote ? <SummaryTotals subtotal={pricing.quote.subtotal} shipping={pricing.quote.shipping}
-          discount={pricing.quote.discount} total={pricing.quote.total} lines={quotedLines} />
+          discount={pricing.quote.discount} total={pricing.quote.total} lines={quotedLines} hideLinesOnMobile />
           : pricing.error ? <Failure message={pricing.error} retry={() => { refreshSettings(); pricing.retry(); }} />
           : <Preloader label="Checking current prices and availability…" />}
         <CheckoutDiscount pricing={pricing} busy={busy} />
