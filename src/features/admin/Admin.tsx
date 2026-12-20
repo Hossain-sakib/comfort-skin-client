@@ -557,7 +557,7 @@ function ResourcePage({ resource, role }: { resource: Resource; role: Role }) {
         </>}
       </div>}
       {loading ? <Preloader label="Loading records…" /> : matching.length === 0 ? <p className="p-4">No records found.</p> :
-        <Table rows={pageRows} columns={columns} selection={canBulkEdit ? { checked, toggle: toggleRow, disabled: bulkBusy } : undefined} onOpen={open} expanded={selectedId ? { id: selectedId, content: rowDetails } : undefined} onEdit={canAdjustStock || ((inProductSection || resource === resources.variants) && editable) ? edit : undefined} />}
+        <Table rows={pageRows} columns={columns} selection={canBulkEdit ? { checked, toggle: toggleRow, disabled: bulkBusy } : undefined} onOpen={inProductSection && editable ? undefined : open} expanded={selectedId ? { id: selectedId, content: rowDetails } : undefined} onEdit={canAdjustStock || ((inProductSection || resource === resources.variants) && editable) ? edit : undefined} />}
       {pageCount > 1 && <nav aria-label="Variant pages" className="flex flex-wrap items-center justify-between gap-2 border-t border-neutral-200 p-3">
         <span className="text-sm tabular-nums">Page {currentPage} of {pageCount}</span>
         <div className="flex gap-2">

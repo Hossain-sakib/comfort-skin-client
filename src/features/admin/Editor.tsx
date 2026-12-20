@@ -96,7 +96,11 @@ export function Editor({ title, fields, initial, onSave, onClose, description, p
         images: asRows(values.images).map((image, index) => ({ ...image, alt: string(image.alt).trim() || `${string(values.name).slice(0, 140)} photo ${index + 1}` })),
       } : values;
       const data = encode(fields, submitted);
-      if (productMode && fields.some(item => item.key === 'boxSizes')) data.boxSizes = string(values.boxSizes).trim();
+      if (productMode) {
+        for (const key of ['boxSizes', 'description', 'fabric', 'care', 'sizeGuide']) {
+          if (fields.some(item => item.key === key)) data[key] = string(values[key]).trim();
+        }
+      }
       if (draft) data.active = false;
       else if (setUpVariants) {
         const setup = readVariantSetup(event.currentTarget);
@@ -128,8 +132,8 @@ export function Editor({ title, fields, initial, onSave, onClose, description, p
   const images = asRows(values.images);
   const variantColours = [...new Set(galleryVariants.map(variant => variant.colour).filter(Boolean))];
 
-  function assignPhotoColour(index: number, color: string) {
-    setValues(current => ({ ...current, images: asRows(current.images).map((image, position) => position === index ? { ...image, color, swatchBody: undefined } : image) }));
+  function assignPhotoColour(index: number, color: string, keepSwatch = false) {
+    setValues(current => ({ ...current, images: asRows(current.images).map((image, position) => position === index ? { ...image, color, swatchBody: keepSwatch ? image.swatchBody : undefined } : image) }));
   }
   function pickPhotoSwatch(index: number, swatchBody: string) {
     const name = pickedColourName(swatchBody);
@@ -209,7 +213,7 @@ export function Editor({ title, fields, initial, onSave, onClose, description, p
                       ? <option value={string(image.color)}>{string(image.color)} (saved)</option> : null}
                   </SelectControl>
                   : <input id={`${heading}-photo-colour-${index}`} className={controlClass} value={string(image.color)} maxLength={160} disabled={uploading}
-                    onChange={event => assignPhotoColour(index, event.currentTarget.value)} placeholder="Enter a colour name" />}
+                    onChange={event => assignPhotoColour(index, event.currentTarget.value, true)} placeholder="Enter a colour name" />}
 
               </div>}
               <details className="px-3 pb-3">
@@ -225,7 +229,7 @@ export function Editor({ title, fields, initial, onSave, onClose, description, p
         </section>}
         {(canSetUpVariants || productId) && <section className="grid gap-3 rounded-md border border-neutral-200 p-4" aria-label="Product variants">
           <div className="flex flex-wrap items-center justify-between gap-2">
-            <h3 className="text-base font-bold">{productId ? 'Variants, prices and stock' : 'Price and stock'}</h3>
+            <h3 className="text-base font-bold">Price and stock</h3>
             {canSetUpVariants && productId && <div className="flex flex-wrap gap-2">
               <Link className={adminActionClass('secondary', 'small')} to="/admin/inventory">Adjust stock</Link>
               <AdminButton size="small" disabled={!variants} onClick={() => setSetUpVariants(current => !current)}>

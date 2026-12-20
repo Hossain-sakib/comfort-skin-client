@@ -1,21 +1,22 @@
 import { ArrowRight, ArrowUpRight, Boxes, ChevronDown, Ruler, Truck } from 'lucide-react';
 import { Link } from 'react-router-dom';
+import { Brand } from '../../components/Brand';
 import { Failure } from '../../components/Page';
 import { inCollection } from '../catalog/collections';
 import { CatalogImage, ProductGrid } from '../catalog/ProductGrid';
-import accessoriesStudio from './artwork/accessories-studio.webp';
-import accessoriesEditorial from './artwork/accessories-editorial-680.webp';
-import fashionDetails from './artwork/fashion-details.webp';
-import fashionDetailsMobile from './artwork/fashion-details-680.webp';
-import fashionStudio from './artwork/fashion-studio.webp';
-import fashionStudioMobile from './artwork/fashion-studio-680.webp';
+import accessoriesStudio from './artwork/campaign-stone-1600.webp';
+import accessoriesEditorial from './artwork/campaign-stone-768.webp';
+import fashionDetails from './artwork/campaign-cotton-1600.webp';
+import fashionDetailsMobile from './artwork/campaign-cotton-768.webp';
+import fashionStudio from './artwork/campaign-studio-1600.webp';
+import fashionStudioMobile from './artwork/campaign-studio-768.webp';
 import fashionWeekend from './artwork/fashion-weekend.webp';
 import fashionWeekendMobile from './artwork/fashion-weekend-680.webp';
 import { BannerCarousel } from './BannerCarousel';
-import { BannerActions, BannerFrame, BannerImage, bannerArtwork } from './CampaignBanner';
+import { BannerImage, bannerArtwork } from './CampaignBanner';
 import { Preloader } from '../../components/Preloader';
-import { contentLanguage, imageAt, productPacks, useResource, type Banner, type Collection, type Product } from './model';
-import { contentWidth, underlinedLink } from './styles';
+import { bannerLink, contentLanguage, imageAt, productPacks, useResource, type Banner, type Collection, type Product } from './model';
+import { buttonWhite, contentWidth, underlinedLink } from './styles';
 
 const title = 'font-display text-[clamp(1.45rem,3vw,2.75rem)] leading-[1.12] font-[720] tracking-[-.045em] text-balance';
 const section = `${contentWidth} scroll-mt-20 py-[clamp(2.25rem,5.5vw,5rem)]`;
@@ -24,10 +25,16 @@ const lightLink = `${actionLink} border-transparent bg-[#fafafa] text-[#171717] 
 const arrow = 'shrink-0 motion-safe:transition-transform motion-safe:group-hover:translate-x-0.5';
 function HomeHero({ banner }: { banner: Banner }) {
   const source = bannerArtwork(banner) ? banner : exportBanner;
-  return <BannerFrame featured mobileOverlay artwork={<BannerImage banner={source} hero />} actions={<BannerActions banner={banner} />}>
-    <h2 lang={contentLanguage(banner.headline)} className="max-w-[16ch] font-display text-[clamp(1.75rem,4vw,3.75rem)] leading-[1.04] font-[750] tracking-[-.052em] text-balance wrap-anywhere">{banner.headline}</h2>
-    {banner.body && <p lang={contentLanguage(banner.body)} className="max-w-[40ch] text-sm leading-relaxed text-neutral-300 sm:text-base">{banner.body}</p>}
-  </BannerFrame>;
+  return <article className="relative isolate flex min-h-[clamp(18rem,69vw,25rem)] items-end overflow-hidden bg-[#262b23] text-white md:min-h-[clamp(27rem,40vw,38rem)] md:items-center">
+    <BannerImage banner={source} hero />
+    <div aria-hidden="true" className="pointer-events-none absolute inset-0 bg-linear-to-t from-black/90 via-black/35 to-transparent md:bg-linear-to-r md:from-black/90 md:via-black/45 md:to-transparent" />
+    <div data-banner-copy className={`${contentWidth} relative grid justify-items-start gap-2 pt-8 pb-7 md:gap-4 md:py-16`}>
+      <div className="mb-1 rounded-sm bg-black/55 px-2 py-1 text-white"><Brand inverse className="w-[115px] md:w-[145px]" /></div>
+      <h2 lang={contentLanguage(banner.headline)} className="max-w-[28ch] font-display text-[clamp(1.55rem,4.3vw,4rem)] leading-tight font-bold text-balance wrap-anywhere md:max-w-[18ch]">{banner.headline}</h2>
+      {banner.body && <p lang={contentLanguage(banner.body)} className="max-w-[38ch] text-sm leading-relaxed text-neutral-100 md:text-base">{banner.body}</p>}
+      <Link className={`${buttonWhite} mt-1 min-h-11 gap-2 md:mt-2`} to={bannerLink(banner.destination, '/shop')}>{banner.cta || banner.ctaLabel || banner.ctaText || 'Shop the collection'}<ArrowRight size={16} aria-hidden="true" /></Link>
+    </div>
+  </article>;
 }
 
 const exportBanner: Banner = {
@@ -35,7 +42,7 @@ const exportBanner: Banner = {
   body: 'দোকানের জন্য ট্রাঙ্কস লাগবে? দাম জানতে যোগাযোগ করুন।',
   cta: 'Request a quote', destination: '/wholesale?contact=1',
   desktopImage: fashionStudio, mobileImage: fashionStudioMobile,
-  alt: 'Folded cotton basics and a kraft box on a studio table',
+  alt: 'Folded charcoal linen and kraft boxes on dark stone',
 };
 
 const retailBanner: Banner = {
@@ -51,7 +58,7 @@ const boxBanner: Banner = {
   body: 'এক বক্সে রাখতে পারেন আপনার পছন্দের কয়েকটি রং।',
   cta: 'Browse trunks', destination: '/shop',
   desktopImage: fashionDetails, mobileImage: fashionDetailsMobile,
-  alt: 'Sunglasses, leather belt and folded denim on slate',
+  alt: 'Folded navy and olive cotton beside a kraft box',
 };
 
 const accessoriesBanner: Banner = {
@@ -59,7 +66,7 @@ const accessoriesBanner: Banner = {
   body: 'শিগগিরই পাবেন ঘড়ি, সানগ্লাস, বেল্ট আর ক্যাপ।',
   cta: 'Shop the collection', destination: '/shop',
   desktopImage: accessoriesStudio, mobileImage: accessoriesEditorial,
-  alt: 'Studio arrangement of fashion accessories',
+  alt: 'Watch, belt, cap and sunglasses on warm stone',
 };
 
 const featuredBrands = [
@@ -114,13 +121,16 @@ function ShopCategories({ products }: { products: Product[] }) {
     if (!categories.has(category.slug)) categories.set(category.slug, { category, product });
   }
   if (!categories.size) return null;
-  return <section className={section} aria-labelledby="store-categories">
+  const oneCategory = categories.size === 1;
+  return <section className={`${contentWidth} py-7 md:py-10`} aria-labelledby="store-categories">
     <h2 lang="bn" id="store-categories" className={`${title} mb-5`}>পণ্যের ধরন</h2>
-    <div className="grid grid-cols-2 gap-3 md:grid-cols-3 lg:grid-cols-4">
+    <div className={oneCategory ? 'grid' : 'grid grid-cols-2 gap-3 md:grid-cols-3 lg:grid-cols-4'}>
       {[...categories.values()].map(({ category, product }) => <Link key={category.slug}
         to={`/shop?category=${encodeURIComponent(category.slug)}`}
-        className="grid overflow-hidden rounded-md border border-neutral-200 bg-neutral-50 no-underline hover:border-neutral-950">
-        <CatalogImage image={imageAt(product, 0)} className="aspect-[4/3] w-full bg-white object-contain" sizes="(max-width: 768px) 44vw, 24vw" />
+        className={`grid overflow-hidden rounded-md border border-neutral-200 bg-neutral-50 no-underline hover:border-neutral-950 ${oneCategory ? 'grid-cols-[7rem_minmax(0,1fr)]' : ''}`}>
+        <div className="aspect-[4/3] overflow-hidden bg-white">
+          <CatalogImage image={imageAt(product, 0)} className="size-full object-contain" sizes={oneCategory ? '112px' : '(max-width: 768px) 44vw, 24vw'} />
+        </div>
         <span className="flex items-center justify-between gap-2 p-3 text-sm font-semibold sm:p-4">{category.name}<ArrowRight size={16} aria-hidden="true" /></span>
       </Link>)}
     </div>
@@ -235,15 +245,13 @@ export function HomePage({ banners }: { banners: Banner[] }) {
   };
   const extraCampaigns = configured.filter((banner) => banner !== wholesaleLead);
   const slides = [accessoriesBanner, lead ?? exportBanner, ...[...extraCampaigns, retailBanner, boxBanner].slice(0, 2)];
-  return <div className="bg-white text-[#171717]">
+  return <div className="bg-[#f8f6f0] text-[#242a22]">
     <h1 className="sr-only">Comfort Skin fashion for retail and wholesale in Bangladesh</h1>
-    <div className={`${contentWidth} pt-3 sm:pt-5`}>
-      <BannerCarousel slides={slides} label="Homepage campaigns" featured renderSlide={banner => <HomeHero banner={banner} />} />
-    </div>
+    <BannerCarousel slides={slides} label="Homepage campaigns" featured renderSlide={banner => <HomeHero banner={banner} />} />
     {catalog.error && <section className={`${contentWidth} py-6`} aria-label="Catalog status"><Failure message={catalog.error} retry={catalog.retry} /></section>}
     {!catalog.data && !catalog.error && <Preloader label="Loading the collection…" />}
-    {catalog.data && <ShoppingChoices products={products} />}
     <ShopCategories products={products} />
+    {catalog.data && <ShoppingChoices products={products} />}
     <BrandCollection collections={collections.data ?? []} products={products} />
     {products.length > 0 && <FeaturedProducts products={featured.length > 2 ? featured : products} />}
     <ShoppingGuide />

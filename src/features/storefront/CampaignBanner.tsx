@@ -23,7 +23,7 @@ export function BannerImage({ banner, hero = false }: { banner?: Banner; hero?: 
 
 function CampaignPicture({ desktop, mobile, alt, hero }: { desktop: string; mobile?: string; alt: string; hero: boolean }) {
   const [attempt, setAttempt] = useState(0);
-  const sizes = '(max-width: 767px) 100vw, 50vw';
+  const sizes = hero ? '100vw' : '(max-width: 767px) 100vw, 50vw';
   const fallback = attempt > 1;
   const retry = Boolean(mobile || responsiveMedia(desktop));
   return <picture key={attempt} className="absolute inset-0 block">
@@ -43,19 +43,17 @@ function CampaignPicture({ desktop, mobile, alt, hero }: { desktop: string; mobi
 
 export const secondaryBannerButton = 'inline-flex min-h-12 min-w-0 items-center justify-center rounded-md border border-neutral-500 bg-neutral-800 px-2 py-2 text-center text-sm font-semibold whitespace-nowrap text-white no-underline hover:bg-neutral-700 motion-safe:transition-colors';
 
-export function BannerFrame({ artwork, children, actions, featured = false, mobileOverlay = false }: {
+export function BannerFrame({ artwork, children, actions, featured = false }: {
   artwork: ReactNode;
   children: ReactNode;
   actions: ReactNode;
   featured?: boolean;
-  mobileOverlay?: boolean;
 }) {
   return <div className="@container w-full min-w-0 max-w-full"><section className={`relative grid w-full min-w-0 max-w-full overflow-hidden rounded-md bg-neutral-950 text-white md:grid-cols-2 ${featured ? 'md:min-h-[max(540px,33.334cqw)] lg:min-h-[max(620px,33.334cqw)]' : 'border border-neutral-800 md:min-h-[max(23rem,33.334cqw)]'}`}>
-    <div className={`relative aspect-[1.35] min-w-0 overflow-hidden bg-neutral-800 md:order-2 md:aspect-auto ${mobileOverlay ? 'max-md:absolute max-md:inset-0 max-md:aspect-auto max-md:[&_img]:object-[60%_center]' : ''}`}>
+    <div className={`relative aspect-[1.35] min-w-0 overflow-hidden bg-neutral-800 md:order-2 md:aspect-auto`}>
       {artwork}
-      {mobileOverlay && <div aria-hidden="true" className="pointer-events-none absolute inset-0 bg-linear-to-t from-black via-black/75 to-transparent md:hidden" />}
     </div>
-    <div data-banner-copy className={`relative flex min-w-0 flex-col justify-center gap-4 px-5 py-6 md:gap-5 sm:px-6 md:px-[clamp(1.5rem,4.5vw,5.5rem)] md:py-10 ${mobileOverlay ? 'max-md:min-h-[25rem] max-md:justify-end max-md:pt-32' : ''}`}>
+    <div data-banner-copy className={`relative flex min-w-0 flex-col justify-center gap-4 px-5 py-6 md:gap-5 sm:px-6 md:px-[clamp(1.5rem,4.5vw,5.5rem)] md:py-10`}>
       <div className="flex min-w-0 flex-col gap-3">{children}</div>
       <div className={campaignActions} aria-label="Banner actions" role="group">{actions}</div>
     </div>
