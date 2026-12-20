@@ -29,12 +29,13 @@ function HomeHero({ banner }: { banner: Banner }) {
     <BannerImage banner={source} hero />
     <div aria-hidden="true" className="pointer-events-none absolute inset-0 bg-linear-to-t from-black/90 via-black/35 to-transparent md:bg-linear-to-r md:from-black/90 md:via-black/45 md:to-transparent" />
     <div data-banner-copy className={`${contentWidth} relative grid justify-items-start gap-1 pt-2 pb-3 md:gap-4 md:py-16`}>
-      <img src="/brand/comfort-skin-logo.webp" width="24" height="24" alt="" className="size-6 rounded-sm bg-white object-contain md:hidden" />
       <div className="mb-1 hidden rounded-sm bg-black/55 px-2 py-1 text-white md:block"><Brand inverse className="w-[145px]" /></div>
       <h2 lang={contentLanguage(banner.headline)} className="max-w-[28ch] font-display text-[clamp(1.3rem,4.3vw,4rem)] leading-tight font-bold text-balance wrap-anywhere md:max-w-[18ch]">{banner.headline}</h2>
       {banner.body && <p lang={contentLanguage(banner.body)} className="max-w-[38ch] text-[.8125rem] leading-relaxed text-neutral-100 md:text-base">{banner.body}</p>}
       <Link className={`${buttonWhite} mt-1 gap-2 max-md:min-h-10 max-md:px-3 max-md:py-1.5 md:mt-2`} to={bannerLink(banner.destination, '/shop')}>{banner.cta || banner.ctaLabel || banner.ctaText || 'Shop the collection'}<ArrowRight size={16} aria-hidden="true" /></Link>
     </div>
+    <img src="/brand/comfort-skin-logo.webp" width="24" height="24" alt=""
+      className="absolute right-4 bottom-2.5 size-6 rounded-sm bg-white object-contain md:hidden" />
   </article>;
 }
 
