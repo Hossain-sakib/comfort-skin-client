@@ -79,9 +79,9 @@ function ShippingMethodForm({ initial }: { initial: ShippingMethod[] }) {
       <label className="flex items-center gap-2 text-sm font-semibold">
         <input type="checkbox" checked={freeShipping} onChange={event => setFreeShipping(event.target.checked)} disabled={busy} /> Free shipping
       </label>
-      {!freeShipping && <label className={fieldLabelClass}>Shipping charge (BDT)
-        <input className={controlClass} name="charge" type="number" min="0" max="10000" step="0.01" required defaultValue={method === undefined ? '' : method.fee / 100} disabled={busy} />
-      </label>}
+      <label className={freeShipping ? "hidden" : fieldLabelClass}>Shipping charge (BDT)
+        <input className={controlClass} name="charge" type="number" min="0" max="10000" step="0.01" required defaultValue={method === undefined ? '' : method.fee / 100} disabled={busy || freeShipping} />
+      </label>
       <label className="flex items-center gap-2 text-sm font-semibold">
         <input type="checkbox" name="active" defaultChecked={method?.active ?? false} disabled={busy} /> Enable at checkout
       </label>

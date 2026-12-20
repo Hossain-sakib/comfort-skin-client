@@ -37,7 +37,7 @@ export function CartPage() {
       </OrderSummary>
     </div> : <div className={blank}>
       <p>Your cart is empty.</p>
-      <Link className={buttonPrimary} to="/shop">Shop underwear</Link>
+      <Link className={buttonPrimary} to="/shop">Shop products</Link>
     </div>}
   </Page>;
 }

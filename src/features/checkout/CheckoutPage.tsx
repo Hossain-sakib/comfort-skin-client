@@ -109,14 +109,14 @@ function CheckoutForm({ settings, refreshSettings, initialProof, onOrderPlaced }
   const methods = profile ? [profile.kind] : Array.from(new Set([...providers, ...(proof ? [proof.kind] : [])]));
   const staff = Boolean(user && user.role !== 'customer');
   const profileMismatch = Boolean(user && !contactMatches(profile, method, destination));
-  const canOrder = hasShippingOption && hasPaymentOption && verified && Boolean(pricing.quote) && !(verificationRequired && staff);
+  const canOrder = hasShippingOption && hasPaymentOption && verified && Boolean(pricing.quote) && !staff;
   const prices = new Map(pricing.quote?.items.map(({ variantId, unitPrice }) => [String(variantId), unitPrice]));
   const quotedLines = pricing.quote && items.map((item) => {
     const unitPrice = item.components
       ? item.components.reduce((sum, part) => sum + (prices.get(String(part.variantId)) ?? 0) * part.quantity, 0)
       : prices.get(String(item.variantId)) ?? item.price;
     const count = item.quantity;
-    const pack = item.pack === 1 ? `${count} ${count === 1 ? 'single pair' : 'single pairs'}`
+    const pack = item.pack === 1 ? `${count} ${count === 1 ? 'single item' : 'single items'}`
       : `${count} × ${item.pack}-piece box`;
     return {
       id: item.variantId, name: item.name, total: unitPrice * count,
@@ -130,7 +130,6 @@ function CheckoutForm({ settings, refreshSettings, initialProof, onOrderPlaced }
   }
 
   function verificationControls() {
-    if (staff) return <p className="text-sm" role="alert">Sign out of your staff session to check out. <Link className="underline underline-offset-4" to="/account">Go to your account</Link></p>;
     if (verified) return <p className="flex items-center gap-2 text-sm font-semibold" role="status"><CheckCircle2 aria-hidden="true" size={18} />{method === 'email' ? 'Email verified' : 'Mobile number verified'}</p>;
     if (profileMismatch) return <p className="text-sm" role="status">Use your account {profile?.kind === 'phone' ? 'mobile number' : 'email address'} to verify checkout.</p>;
     if (!providers.length) return <p className="text-sm" role="status">Online order verification is temporarily unavailable. <a className="underline underline-offset-4" href="mailto:shop@comfortskinbd.com">Contact Comfort Skin</a></p>;
@@ -213,9 +212,9 @@ function CheckoutForm({ settings, refreshSettings, initialProof, onOrderPlaced }
   return <Page title="Checkout" summary="Delivery within Bangladesh. All amounts are in BDT.">
     <div className={columns}>
       <form id={orderFormId} className={stack} onSubmit={(event) => void submit(event)}>
-        <AddressFields user={user} contact={verificationRequired ? { phone, email, onPhoneChange: setPhone, onEmailChange: setEmail, showEmail: method === 'email' } : undefined}
-          verification={verificationRequired ? <>
-            {!profile && !staff && methods.length > 1 && <ContactMethodPicker methods={methods} value={method} onChange={changeMethod} />}
+        <AddressFields user={user} requireEmail={verificationRequired && method === 'email'} contact={verificationRequired ? { phone, email, onPhoneChange: setPhone, onEmailChange: setEmail, showEmail: method === 'email' } : undefined}
+          verification={staff ? <p className="text-sm" role="alert">Sign out of your staff session to check out. <Link className="underline underline-offset-4" to="/account">Go to your account</Link></p> : verificationRequired ? <>
+            {!profile && methods.length > 1 && <ContactMethodPicker methods={methods} value={method} onChange={changeMethod} />}
             {verificationControls()}
           </> : undefined} />
         {shippingMethods && <fieldset className={formSection}>

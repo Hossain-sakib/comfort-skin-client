@@ -33,7 +33,7 @@ interface CheckoutContact {
   showEmail: boolean;
 }
 
-export function AddressFields({ user, contact, verification }: { user?: User | null; contact?: CheckoutContact; verification?: ReactNode }) {
+export function AddressFields({ user, contact, verification, requireEmail = true }: { user?: User | null; contact?: CheckoutContact; verification?: ReactNode; requireEmail?: boolean }) {
   const [division, setDivision] = useState('Dhaka');
   const addressId = useId();
   const pairedField = `${field} row-span-2 grid-rows-subgrid`;
@@ -43,8 +43,8 @@ export function AddressFields({ user, contact, verification }: { user?: User | n
       <label className={pairedField}><span>Full name</span><input className={fieldControl} name="name" autoComplete="name" required minLength={2} maxLength={100} defaultValue={user?.name} /></label>
       <label className={pairedField}><span>Mobile number</span><input className={fieldControl} name="phone" type="tel" autoComplete="tel" inputMode="tel" placeholder="01XXXXXXXXX" required maxLength={30}
         {...(contact ? { value: contact.phone, onChange: event => contact.onPhoneChange(event.currentTarget.value) } : { defaultValue: user?.phone ?? undefined })} /></label>
-      {(!contact || contact.showEmail) && <label className={`${field} col-span-full`}>Email address
-        <input className={fieldControl} name="email" type="email" autoComplete="email" required maxLength={180}
+      {(!contact || contact.showEmail) && <label className={`${field} col-span-full`}>Email address{!requireEmail && <small className={optional}>Optional</small>}
+        <input className={fieldControl} name="email" type="email" autoComplete="email" required={requireEmail} maxLength={180}
           {...(contact ? { value: contact.email, onChange: event => contact.onEmailChange(event.currentTarget.value) } : { defaultValue: user?.email ?? undefined })} />
       </label>}
       {verification && <div className="col-span-full">{verification}</div>}

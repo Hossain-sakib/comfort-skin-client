@@ -73,7 +73,7 @@ export function CatalogPage({ banners }: { banners: Banner[] }) {
       : data.data ? products.length ? <ProductGrid products={products} pack={selectedPack} /> : <div className={`${blank} rounded-2xl`}>
         <h2 className="text-lg font-bold">{q || selectedPack || categoryFilter ? 'No matching products' : 'The collection is being prepared'}</h2>
         {q || selectedPack || categoryFilter ? <Link className={underlinedLink} to={collectionUrl}>Clear filters</Link>
-          : slug && catalog.length > 0 ? <Link className={underlinedLink} to="/shop">Browse all underwear</Link>
+          : slug && catalog.length > 0 ? <Link className={underlinedLink} to="/shop">Browse all products</Link>
             : <a className={underlinedLink} href="mailto:shop@comfortskinbd.com">Contact us about availability</a>}
       </div> : <Preloader label="Loading products…" />}
     </div>
