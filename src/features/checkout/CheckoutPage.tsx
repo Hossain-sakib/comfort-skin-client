@@ -244,7 +244,7 @@ function CheckoutForm({ settings, refreshSettings, initialProof, onOrderPlaced }
         <CheckoutDiscount pricing={pricing} busy={busy} />
         {problem && <Failure message={problem} />}
         <button className={submitButton} form={orderFormId} type="submit" disabled={busy || !canOrder}>{busy ? 'Placing order…' : 'Place order'}</button>
-        <Link className={`${underlinedLink} justify-center text-sm`} to="/cart">Edit bag</Link>
+        <Link className={`${underlinedLink} justify-center text-sm`} to="/cart">Edit cart</Link>
       </OrderSummary>
     </div>
   </Page>;

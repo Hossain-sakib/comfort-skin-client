@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import { Link, NavLink, useLocation } from 'react-router-dom';
-import { House, LayoutDashboard, Mail, Menu, Phone, ShoppingBag, Store, UserRound, X } from 'lucide-react';
+import { House, LayoutDashboard, Mail, Menu, Phone, ShoppingCart, Store, UserRound, X } from 'lucide-react';
 import { Brand } from '../../components/Brand';
 import { HeaderSearch } from './HeaderSearch';
 import { storeEmail, storePhone, storePhoneDisplay } from './contactLinks';
@@ -18,7 +18,7 @@ export function ShopQuickAccess() {
   const links = [
     { title: 'Home', route: '/', Icon: House },
     { title: 'Shop', route: '/shop', Icon: Store },
-    { title: 'Bag', route: '/cart', Icon: ShoppingBag },
+    { title: 'Cart', route: '/cart', Icon: ShoppingCart },
     staff ? { title: 'Dashboard', route: '/admin', Icon: LayoutDashboard } : { title: 'Account', route: '/account', Icon: UserRound },
   ];
   return <nav aria-label="Shop quick access" className="fixed inset-x-0 bottom-0 z-30 grid grid-cols-4 gap-0.5 border-t border-[#d2d2d2] bg-[#fafafa]/95 px-2 pt-1 pb-[calc(.25rem+env(safe-area-inset-bottom))] backdrop-blur-md md:hidden print:hidden">
@@ -77,8 +77,8 @@ export function StoreHeader({ announcement }: { announcement?: Banner }) {
           <HeaderSearch />
           {staff && <Link className={`${headerAction} hidden min-[881px]:inline-flex`} to="/admin"><LayoutDashboard size={18} aria-hidden="true" /><span className="max-xl:sr-only">Dashboard</span></Link>}
           <Link className={`${headerAction} hidden min-[881px]:inline-flex`} to="/account" aria-label="Account"><UserRound size={19} aria-hidden="true" /></Link>
-          <Link className="relative grid size-10 place-items-center rounded-md hover:bg-black/5 min-[881px]:size-11" to="/cart" aria-label={`Bag, ${count} ${count === 1 ? 'item' : 'items'}`}>
-            <ShoppingBag size={20} aria-hidden="true" />
+          <Link className="relative grid size-10 place-items-center rounded-md hover:bg-black/5 min-[881px]:size-11" to="/cart" aria-label={`Cart, ${count} ${count === 1 ? 'item' : 'items'}`}>
+            <ShoppingCart size={20} aria-hidden="true" />
             {count > 0 && <span className="absolute top-0.5 right-0.5 min-w-4 rounded-full bg-[#34422e] px-1 text-center text-[.65rem] tabular-nums text-white">{count}</span>}
           </Link>
         </nav>

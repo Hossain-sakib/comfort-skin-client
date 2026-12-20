@@ -84,7 +84,7 @@ export const AccountContext = createContext<AccountState | null>(null);
 
 export function useCart() {
   const cart = useContext(CartContext);
-  if (!cart) throw new Error('The shopping bag is unavailable.');
+  if (!cart) throw new Error('The shopping cart is unavailable.');
   return cart;
 }
 

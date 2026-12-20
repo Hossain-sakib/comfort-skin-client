@@ -7,7 +7,7 @@ import { OrderSummary, SummaryTotals } from './OrderSummary';
 
 export function CartPage() {
   const { items, update } = useCart();
-  return <Page title="Your bag">
+  return <Page title="Your cart">
     {items.length ? <div className={columns}>
       <div className={stack}>
         {items.map((item) => <article className={`grid items-start gap-[.6rem] border-b border-neutral-300 pb-[.8rem] min-[621px]:gap-[.9rem] ${item.image ? 'grid-cols-[62px_minmax(0,1fr)_auto] min-[621px]:grid-cols-[91px_minmax(0,1fr)_auto]' : 'grid-cols-[minmax(0,1fr)_auto]'}`} key={item.variantId}>
@@ -36,7 +36,7 @@ export function CartPage() {
         <Link className={`${buttonPrimary} w-full`} to="/checkout">Checkout</Link>
       </OrderSummary>
     </div> : <div className={blank}>
-      <p>Your bag is empty.</p>
+      <p>Your cart is empty.</p>
       <Link className={buttonPrimary} to="/shop">Shop underwear</Link>
     </div>}
   </Page>;

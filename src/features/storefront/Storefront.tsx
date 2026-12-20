@@ -24,7 +24,7 @@ export default function Storefront() {
 
   useEffect(() => {
     try { localStorage.setItem('comfort-skin-cart', JSON.stringify(items)); }
-    catch { /* The bag still works until the current page is closed. */ }
+    catch { /* The cart still works until the current page is closed. */ }
   }, [items]);
 
   useEffect(() => {

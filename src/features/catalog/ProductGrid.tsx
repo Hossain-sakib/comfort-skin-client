@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { Link } from 'react-router-dom';
 import { Images } from 'lucide-react';
 import { money } from '../../lib/api';
+import { buttonPrimary } from '../storefront/styles';
 import { imageAt, itemPrice, productPacks, responsiveMedia, type Product, type ProductImage } from '../storefront/model';
 
 type ImageProps = { image?: ProductImage; className?: string; sizes?: string; priority?: boolean };
@@ -32,22 +33,28 @@ export function ProductCard({ product, pack }: { product: Product; pack?: number
   const price = itemPrice(product, pack);
   const image = product.images?.map((_, index) => imageAt(product, index)).find(Boolean);
   const hasPriceRange = productPacks(product).some((variant) => (pack === undefined || variant.pack === pack) && variant.price !== price);
-  const soldOut = product.variants?.length && product.variants.every((variant) => variant.availability < 1);
-  return <Link className="group grid h-full min-w-0 grid-rows-[auto_1fr] gap-2.5 rounded-md text-neutral-950 no-underline outline-offset-4 focus-visible:outline-2 focus-visible:outline-neutral-950 sm:gap-3" to={`/products/${encodeURIComponent(product.slug)}${pack ? `?pack=${pack}` : ''}`}>
-    <div className="relative aspect-square overflow-hidden rounded-md bg-[#f5f3ef] ring-1 ring-neutral-950/8 ring-inset">
-      {image ? <CatalogImage className="absolute inset-0 h-full object-contain mix-blend-multiply" image={image} sizes="(max-width: 1023px) 48vw, 32vw" />
-        : <ProductArtworkPlaceholder />}
-    </div>
-    <div className="flex min-w-0 flex-col items-start gap-1.5 px-0.5">
-      <h3 className="text-[clamp(.875rem,1.3vw,1.0625rem)] leading-snug font-semibold tracking-tight wrap-anywhere underline-offset-4 group-hover:underline">{product.name}</h3>
-      <div className="mt-auto flex w-full flex-wrap items-baseline justify-between gap-x-2 gap-y-1 pt-0.5">
-        {typeof price === 'number' && <p className="text-sm font-semibold tabular-nums sm:text-base">
-          {hasPriceRange && <span className="mr-1 text-xs font-normal text-neutral-600">From</span>}{money(price)}
-        </p>}
-        {product.preview ? <p className="text-xs text-neutral-600">Preview</p> : !!soldOut && <p className="text-xs text-neutral-600">Sold out</p>}
+  const purchasable = product.variants?.some(variant => variant.pack === 1 && variant.availability > 0);
+  const soldOut = Boolean(product.variants?.length) && !purchasable;
+  const productUrl = `/products/${encodeURIComponent(product.slug)}${pack ? `?pack=${pack}` : ''}`;
+  return <article className="flex h-full min-w-0 flex-col gap-3">
+    <Link className="group grid flex-1 min-w-0 grid-rows-[auto_1fr] gap-2.5 rounded-md text-neutral-950 no-underline outline-offset-4 focus-visible:outline-2 focus-visible:outline-neutral-950 sm:gap-3" to={productUrl}>
+      <div className="relative aspect-square overflow-hidden rounded-md bg-[#f5f3ef] ring-1 ring-neutral-950/8 ring-inset">
+        {image ? <CatalogImage className="absolute inset-0 h-full object-contain mix-blend-multiply" image={image} sizes="(max-width: 1023px) 48vw, 32vw" />
+          : <ProductArtworkPlaceholder />}
       </div>
-    </div>
-  </Link>;
+      <div className="flex min-w-0 flex-col items-start gap-1.5 px-0.5">
+        <h3 className="text-[clamp(.875rem,1.3vw,1.0625rem)] leading-snug font-semibold tracking-tight wrap-anywhere underline-offset-4 group-hover:underline">{product.name}</h3>
+        <div className="mt-auto flex w-full flex-wrap items-baseline justify-between gap-x-2 gap-y-1 pt-0.5">
+          {typeof price === 'number' && <p className="text-sm font-semibold tabular-nums sm:text-base">
+            {hasPriceRange && <span className="mr-1 text-xs font-normal text-neutral-600">From</span>}{money(price)}
+          </p>}
+          {product.preview ? <p className="text-xs text-neutral-600">Preview</p> : !!soldOut && <p className="text-xs text-neutral-600">Sold out</p>}
+        </div>
+      </div>
+    </Link>
+    {!product.preview && purchasable && <Link className={`${buttonPrimary} w-full px-2`} to={productUrl + '#purchase-options'}
+      aria-label={`Buy now: ${product.name}`}>Buy now</Link>}
+  </article>;
 }
 
 export function ProductGrid({ products, pack }: { products: Product[]; pack?: number }) {

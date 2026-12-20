@@ -1,12 +1,12 @@
 import { Preloader } from '../../components/Preloader';
-import { useState, type ReactNode } from 'react';
-import { Link, NavLink, useParams, useSearchParams } from 'react-router-dom';
+import { useEffect, useRef, useState, type ReactNode } from 'react';
+import { Link, NavLink, useLocation, useNavigate, useParams, useSearchParams } from 'react-router-dom';
 import { Minus, PackageCheck, Plus } from 'lucide-react';
 import { money } from '../../lib/api';
 import { BannerCarousel, packBanner, shopBanners, wholesaleBanner } from '../storefront/BannerCarousel';
 import { Failure, Page } from '../../components/Page';
 import { contentLanguage, imageAt, itemPrice, productPacks, useCart, useResource, type Banner, type Collection, type Product } from '../storefront/model';
-import { blank, buttonPrimary, contentWidth, copy, kicker, notice, pageSection, underlinedLink } from '../storefront/styles';
+import { blank, buttonOutline, buttonPrimary, contentWidth, copy, kicker, notice, pageSection, underlinedLink } from '../storefront/styles';
 import { collectionMatches, inCollection } from './collections';
 import { CatalogControls } from './CatalogControls';
 import { CatalogImage, ProductGrid } from './ProductGrid';
@@ -118,6 +118,15 @@ function SwatchSample({ color, className, bodyColor }: { color: string; classNam
 
 function ProductContent({ product, initialColor, initialPack }: { product: Product; initialColor: string | null; initialPack: number }) {
   const { add } = useCart();
+  const navigate = useNavigate();
+  const { hash } = useLocation();
+  const purchaseOptions = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    if (hash !== '#purchase-options') return;
+    const options = purchaseOptions.current;
+    options?.focus({ preventScroll: true });
+    options?.scrollIntoView({ block: 'start' });
+  }, [hash]);
   const variants = (product.variants ?? []).filter(variant => variant.pack === 1);
   const available = variants.find((variant) => variant.availability > 0) ?? variants[0];
   const [color, setColor] = useState(() => variants.find((variant) => variant.color === (initialColor ?? imageAt(product, 0)?.color))?.color ?? available?.color ?? '');
@@ -180,7 +189,7 @@ function ProductContent({ product, initialColor, initialPack }: { product: Produ
     if (!variants.some((variant) => variant.color === next && variant.size === size)) setSize('');
   }
 
-  function addSelection() {
+  function addSelection(buyNow = false) {
     if (!size || !availability || price === undefined || (!buildingBox && !chosen)) return;
     const image = (product.images ?? []).flatMap((_, index) => imageAt(product, index) ?? []).find((entry) => entry.color === color)?.url;
     add({
@@ -189,7 +198,8 @@ function ProductContent({ product, initialColor, initialPack }: { product: Produ
       color: buildingBox ? slots.join(' / ') : color, pack, price, quantity: orderQuantity, availability,
       ...(buildingBox ? { components: components.map(({ variantId, quantity, color }) => ({ variantId, quantity, color })) } : {}),
     });
-    setMessage(`${orderQuantity} × ${product.name}, size ${size}, added to your bag.`);
+    if (buyNow) navigate('/checkout');
+    else setMessage(`${orderQuantity} × ${product.name}, size ${size}, added to your cart.`);
   }
 
   return <section className={pageSection}>
@@ -203,75 +213,78 @@ function ProductContent({ product, initialColor, initialPack }: { product: Produ
         <h1 className="font-display text-[clamp(1.65rem,3.1vw,2.9rem)] leading-[1.1] font-[710] tracking-[-.055em] text-balance wrap-anywhere">{product.name}</h1>
         {!product.preview && typeof price === 'number' && <p className="text-[1.22rem] font-[750] tabular-nums">{from ? 'From ' : ''}{money(price)}</p>}
         {description && <p lang={contentLanguage(description)} className="max-w-[58ch] text-[#444]">{description}</p>}
-        {packs.length > 1 && <ProductChoices title="Pack">
-          {packs.map((value) => <button className={option} key={value} type="button" aria-pressed={pack === value} onClick={() => {
-            if (value === pack) return;
-            const choices = variants;
-            const nextColor = choices.find((variant) => variant.color === color)?.color
-              ?? choices.find((variant) => variant.availability > 0)?.color ?? choices[0]?.color ?? '';
-            setPack(value);
-            setColor(nextColor);
-            setSlots(value > 1 ? Array.from({ length: value }, () => nextColor) : []);
-            setActiveSlot(0);
-            setQuantity(1);
-            setMessage('');
-            if (!choices.some((variant) => variant.color === nextColor && variant.size === size)) setSize('');
-          }}>{value === 1 ? 'Single item' : `Build a ${value}-piece box`}</button>)}
-        </ProductChoices>}
-        {buildingBox && <ProductChoices title={`Choose colours for ${pack} items`}>
-          {slots.map((value, index) => <button key={index} className={option} type="button" aria-pressed={index === activeSlot}
-            onClick={() => setActiveSlot(index)}>
-            <SwatchSample color={value} {...swatchFor(value)} className="size-4" />Item {index + 1}
-          </button>)}
-        </ProductChoices>}
-        {colors.length > 0 && <ProductChoices title={buildingBox ? `Colour for item ${activeSlot + 1}` : 'Colour'}>
-          {colors.map((value) => <button type="button" key={value} aria-label={value} title={value} aria-pressed={(buildingBox ? slots[activeSlot] : color) === value}
-            className="grid size-11 place-items-center rounded border border-neutral-300 bg-white hover:border-black aria-pressed:border-black aria-pressed:ring-1 aria-pressed:ring-black"
-            onClick={() => chooseColor(value)}>
-            <SwatchSample color={value} {...swatchFor(value)} className="size-6" />
-          </button>)}
-        </ProductChoices>}
-        {color && colors.length > 0 && <figure className="flex min-w-0 items-center gap-3 rounded-md border border-neutral-200 p-2 md:hidden">
-          {colorPhoto && <div className="size-28 shrink-0 overflow-hidden rounded-sm bg-neutral-50">
-            <CatalogImage image={colorPhoto} className="h-full object-contain" sizes="112px" />
-          </div>}
-          <figcaption className="min-w-0 text-sm wrap-anywhere" aria-live="polite">
-            <span className="block font-semibold">{color}</span>
-            {!colorPhoto && <span className="text-neutral-600">Photo unavailable for this colour.</span>}
-          </figcaption>
-        </figure>}
-        {sizes.length > 0 && <ProductChoices title="Size" link={<details className="relative mt-1 w-fit max-w-full">
-          <summary className={`${underlinedLink} cursor-pointer text-sm`}>Size guide</summary>
-          <div className="absolute left-0 z-20 w-72 max-w-[calc(100vw-3rem)] rounded-md border border-neutral-300 bg-white p-3 text-sm leading-relaxed shadow-lg">
-            {product.sizeGuide?.trim() ? <p className="max-h-48 overflow-y-auto whitespace-pre-wrap">{product.sizeGuide.trim()}</p> : <WaistSizeChart />}
-            <Link className="mt-2 inline-block underline underline-offset-4" to={`/size-guide?product=${encodeURIComponent(product.slug)}`}>Full size guide</Link>
-          </div>
-        </details>}>
-          {sizes.map((value) => <button className={option} key={value} type="button" aria-pressed={size === value} onClick={() => { setSize(value); setQuantity(1); setMessage(''); }}>{value}</button>)}
-        </ProductChoices>}
-        {product.preview && <div className="grid gap-2 rounded-2xl bg-[#f0f0f0] p-4">
-          <h2 className="font-semibold">Catalog preview</h2>
-          {!!product.packOptions?.length && <ul className="grid gap-1 text-sm tabular-nums">
-            {product.packOptions.map(({ pack, price }) => <li key={pack} className="flex justify-between gap-3"><span>{pack === 1 ? 'Single item' : `${pack}-piece box`}</span><strong>{money(price)}</strong></li>)}
-          </ul>}
-          <p className="text-sm text-[#505050]">Contact us for sizes and availability.</p>
-          <a className={`${underlinedLink} w-fit text-sm font-semibold`} href={`mailto:shop@comfortskinbd.com?subject=${encodeURIComponent(`Availability for ${product.name}`)}`}>Contact Comfort Skin</a>
-        </div>}
-        {!product.preview && <p className="text-[.91rem] text-[#494949] [&_svg]:inline [&_svg]:align-[-.15em]" role="status">
-          {availability !== undefined ? availability > 0 ? <><PackageCheck size={17} aria-hidden="true" /> In stock</> : 'This variant is out of stock.' : sizes.length > 0 ? 'Select a size to see availability.' : 'This style is currently unavailable.'}
-        </p>}
-        {sizes.length > 0 && <div className="grid gap-2">
-          <span className="text-sm font-semibold" id="product-quantity">Quantity</span>
-          <div className="grid grid-cols-[auto_minmax(0,1fr)] gap-3">
-            <div className="flex items-center rounded border border-neutral-400" role="group" aria-labelledby="product-quantity">
-              <button className="grid size-11 place-items-center disabled:text-neutral-400" aria-label="Decrease quantity" type="button" disabled={orderQuantity <= 1} onClick={() => setQuantity(orderQuantity - 1)}><Minus size={16} /></button>
-              <output className="min-w-8 text-center text-sm tabular-nums">{orderQuantity}</output>
-              <button className="grid size-11 place-items-center disabled:text-neutral-400" aria-label="Increase quantity" type="button" disabled={orderQuantity >= quantityLimit} onClick={() => setQuantity(orderQuantity + 1)}><Plus size={16} /></button>
+        <div ref={purchaseOptions} id="purchase-options" tabIndex={-1} className="grid scroll-mt-24 gap-4 outline-none">
+          {packs.length > 1 && <ProductChoices title="Pack">
+            {packs.map((value) => <button className={option} key={value} type="button" aria-pressed={pack === value} onClick={() => {
+              if (value === pack) return;
+              const choices = variants;
+              const nextColor = choices.find((variant) => variant.color === color)?.color
+                ?? choices.find((variant) => variant.availability > 0)?.color ?? choices[0]?.color ?? '';
+              setPack(value);
+              setColor(nextColor);
+              setSlots(value > 1 ? Array.from({ length: value }, () => nextColor) : []);
+              setActiveSlot(0);
+              setQuantity(1);
+              setMessage('');
+              if (!choices.some((variant) => variant.color === nextColor && variant.size === size)) setSize('');
+            }}>{value === 1 ? 'Single item' : `Build a ${value}-piece box`}</button>)}
+          </ProductChoices>}
+          {buildingBox && <ProductChoices title={`Choose colours for ${pack} items`}>
+            {slots.map((value, index) => <button key={index} className={option} type="button" aria-pressed={index === activeSlot}
+              onClick={() => setActiveSlot(index)}>
+              <SwatchSample color={value} {...swatchFor(value)} className="size-4" />Item {index + 1}
+            </button>)}
+          </ProductChoices>}
+          {colors.length > 0 && <ProductChoices title={buildingBox ? `Colour for item ${activeSlot + 1}` : 'Colour'}>
+            {colors.map((value) => <button type="button" key={value} aria-label={value} title={value} aria-pressed={(buildingBox ? slots[activeSlot] : color) === value}
+              className="grid size-11 place-items-center rounded border border-neutral-300 bg-white hover:border-black aria-pressed:border-black aria-pressed:ring-1 aria-pressed:ring-black"
+              onClick={() => chooseColor(value)}>
+              <SwatchSample color={value} {...swatchFor(value)} className="size-6" />
+            </button>)}
+          </ProductChoices>}
+          {color && colors.length > 0 && <figure className="flex min-w-0 items-center gap-3 rounded-md border border-neutral-200 p-2 md:hidden">
+            {colorPhoto && <div className="size-28 shrink-0 overflow-hidden rounded-sm bg-neutral-50">
+              <CatalogImage image={colorPhoto} className="h-full object-contain" sizes="112px" />
+            </div>}
+            <figcaption className="min-w-0 text-sm wrap-anywhere" aria-live="polite">
+              <span className="block font-semibold">{color}</span>
+              {!colorPhoto && <span className="text-neutral-600">Photo unavailable for this colour.</span>}
+            </figcaption>
+          </figure>}
+          {sizes.length > 0 && <ProductChoices title="Size" link={<details className="relative mt-1 w-fit max-w-full">
+            <summary className={`${underlinedLink} cursor-pointer text-sm`}>Size guide</summary>
+            <div className="absolute left-0 z-20 w-72 max-w-[calc(100vw-3rem)] rounded-md border border-neutral-300 bg-white p-3 text-sm leading-relaxed shadow-lg">
+              {product.sizeGuide?.trim() ? <p className="max-h-48 overflow-y-auto whitespace-pre-wrap">{product.sizeGuide.trim()}</p> : <WaistSizeChart />}
+              <Link className="mt-2 inline-block underline underline-offset-4" to={`/size-guide?product=${encodeURIComponent(product.slug)}`}>Full size guide</Link>
             </div>
-            <button className={`${buttonPrimary} min-w-0`} type="button" onClick={addSelection} disabled={!availability}>{availability === 0 ? 'Out of stock' : 'Add to bag'}</button>
-          </div>
-        </div>}
-        {message && <p role="status" className={notice}>{message} <Link className="underline underline-offset-[.2em]" to="/cart">View bag</Link></p>}
+          </details>}>
+            {sizes.map((value) => <button className={option} key={value} type="button" aria-pressed={size === value} onClick={() => { setSize(value); setQuantity(1); setMessage(''); }}>{value}</button>)}
+          </ProductChoices>}
+          {product.preview && <div className="grid gap-2 rounded-2xl bg-[#f0f0f0] p-4">
+            <h2 className="font-semibold">Catalog preview</h2>
+            {!!product.packOptions?.length && <ul className="grid gap-1 text-sm tabular-nums">
+              {product.packOptions.map(({ pack, price }) => <li key={pack} className="flex justify-between gap-3"><span>{pack === 1 ? 'Single item' : `${pack}-piece box`}</span><strong>{money(price)}</strong></li>)}
+            </ul>}
+            <p className="text-sm text-[#505050]">Contact us for sizes and availability.</p>
+            <a className={`${underlinedLink} w-fit text-sm font-semibold`} href={`mailto:shop@comfortskinbd.com?subject=${encodeURIComponent(`Availability for ${product.name}`)}`}>Contact Comfort Skin</a>
+          </div>}
+          {!product.preview && <p className="text-[.91rem] text-[#494949] [&_svg]:inline [&_svg]:align-[-.15em]" role="status">
+            {availability !== undefined ? availability > 0 ? <><PackageCheck size={17} aria-hidden="true" /> In stock</> : 'This variant is out of stock.' : sizes.length > 0 ? 'Select a size to see availability.' : 'This style is currently unavailable.'}
+          </p>}
+          {sizes.length > 0 && <div className="grid gap-2">
+            <span className="text-sm font-semibold" id="product-quantity">Quantity</span>
+            <div className="grid grid-cols-[auto_minmax(0,1fr)] gap-3">
+              <div className="flex items-center rounded border border-neutral-400" role="group" aria-labelledby="product-quantity">
+                <button className="grid size-11 place-items-center disabled:text-neutral-400" aria-label="Decrease quantity" type="button" disabled={orderQuantity <= 1} onClick={() => setQuantity(orderQuantity - 1)}><Minus size={16} /></button>
+                <output className="min-w-8 text-center text-sm tabular-nums">{orderQuantity}</output>
+                <button className="grid size-11 place-items-center disabled:text-neutral-400" aria-label="Increase quantity" type="button" disabled={orderQuantity >= quantityLimit} onClick={() => setQuantity(orderQuantity + 1)}><Plus size={16} /></button>
+              </div>
+              <button className={`${buttonOutline} min-w-0`} type="button" onClick={() => addSelection()} disabled={!availability}>{availability === 0 ? 'Out of stock' : 'Add to cart'}</button>
+            </div>
+            {!product.preview && <button className={buttonPrimary} type="button" disabled={!availability} onClick={() => addSelection(true)}>Buy now</button>}
+          </div>}
+        </div>
+        {message && <p role="status" className={notice}>{message} <Link className="underline underline-offset-[.2em]" to="/cart">View cart</Link></p>}
         <Link className={`${underlinedLink} w-fit text-sm font-semibold`} to="/wholesale?contact=1">Buy wholesale</Link>
         <div className="md:mt-auto">
           {product.material && <ProductDetails title="Fabric">{product.material}</ProductDetails>}
@@ -294,7 +307,7 @@ export function ProductPage({ banners }: { banners: Banner[] }) {
   const featured = banners.filter((banner) => banner.placement === 'collection' && (!banner.collectionId ||
     product.collections?.some((collection) => typeof collection !== 'string' && collection.id === banner.collectionId)));
   return <>
-    <ProductContent key={`${product.id}-${search.get('color') ?? ''}`} product={product} initialColor={search.get('color')} initialPack={Number(search.get('pack'))} />
+    <ProductContent key={`${product.id}-${search.get('color') ?? ''}-${search.get('pack') ?? ''}`} product={product} initialColor={search.get('color')} initialPack={Number(search.get('pack'))} />
     <div className={`${contentWidth} mb-12`}><BannerCarousel slides={[...featured, ...shopBanners]} label="More from Comfort Skin" /></div>
   </>;
 }
