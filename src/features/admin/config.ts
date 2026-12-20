@@ -41,19 +41,19 @@ const named = [required('name', 'Name'), required('slug', 'URL slug'), field('de
 const time = (key: string, label: string) => field(key, label, 'time', { nullable: true });
 
 export const resources: Record<string, Resource> = {
-  orders: { title: 'Orders', group: 'Operations', path: '/admin/orders', columns: ['code','channel','status','paymentStatus','total','createdAt'], roles: commerce },
-  customers: { title: 'Customers', group: 'Operations', path: '/admin/customers', columns: ['name','phone','email','orderCount','orderTotal','lastOrderAt'], roles: o },
-  inventory: { title: 'Inventory', group: 'Operations', path: '/admin/inventory', columns: ['sku','location','onHand','reserved','available'], roles: stock },
-  'low-stock': { title: 'Low stock', group: 'Operations', path: '/admin/low-stock', columns: ['sku','location','available','lowStockThreshold'], roles: stock },
-  'stock-movements': { title: 'Stock ledger', group: 'Operations', path: '/admin/stock-movements', columns: ['sku','location','reason','onHandDelta','reservedDelta','onHandAfter','reservedAfter','createdAt'], roles: i },
-  'purchase-orders': { title: 'Purchase orders', group: 'Operations', path: '/admin/purchase-orders', columns: ['id','supplier','location','status','createdAt'], roles: i, fields: [
+  orders: { title: 'Orders', group: 'Orders and customers', path: '/admin/orders', columns: ['code','channel','status','paymentStatus','total','createdAt'], roles: commerce },
+  customers: { title: 'Customers', group: 'Orders and customers', path: '/admin/customers', columns: ['name','phone','email','orderCount','orderTotal','lastOrderAt'], roles: o },
+  inventory: { title: 'Inventory', group: 'Stock and purchasing', path: '/admin/inventory', columns: ['sku','location','onHand','reserved','available'], roles: stock },
+  'low-stock': { title: 'Low stock', group: 'Stock and purchasing', path: '/admin/low-stock', columns: ['sku','location','available','lowStockThreshold'], roles: stock },
+  'stock-movements': { title: 'Stock ledger', group: 'Stock and purchasing', path: '/admin/stock-movements', columns: ['sku','location','reason','onHandDelta','reservedDelta','onHandAfter','reservedAfter','createdAt'], roles: i },
+  'purchase-orders': { title: 'Purchase orders', group: 'Stock and purchasing', path: '/admin/purchase-orders', columns: ['id','supplier','location','status','createdAt'], roles: i, fields: [
     lookup('supplierId','Supplier','suppliers'), lookup('locationId','Receiving location','locations'), field('note','Note','area'),
     rows('items','Purchase items',[lookup('variantId','Variant','variants'),required('quantity','Quantity','number'),required('unitCost','Unit cost in BDT','amount')]),
   ] },
-  suppliers: { title: 'Suppliers', group: 'Operations', path: '/admin/suppliers', columns: ['name','contactName','email','phone','active'], roles: i, fields: [
+  suppliers: { title: 'Suppliers', group: 'Stock and purchasing', path: '/admin/suppliers', columns: ['name','contactName','email','phone','active'], roles: i, fields: [
     required('name','Supplier name'),field('contactName','Contact name'),field('email','Email','email'),field('phone','Phone'),field('notes','Notes','area'),active,
   ] },
-  locations: { title: 'Locations', group: 'Operations', path: '/admin/locations', columns: ['code','name','lowStockThreshold','active'], roles: i, fields: [
+  locations: { title: 'Locations', group: 'Stock and purchasing', path: '/admin/locations', columns: ['code','name','lowStockThreshold','active'], roles: i, fields: [
     required('code','Location code'),required('name','Location name'),field('lowStockThreshold','Low-stock threshold','number'),active,
   ] },
   products: { title: 'Products', group: 'Catalog', path: '/admin/products', columns: ['name','storefrontStatus','featured'], roles: catalog, fields: [

@@ -8,7 +8,7 @@ import { PasswordChange } from '../account/PasswordChange';
 import { Preloader } from '../../components/Preloader';
 import { Fragment, useEffect, useRef, useState, type FormEvent, type ReactNode } from 'react';
 import { Link, Navigate, NavLink, Route, Routes, useLocation, useParams, useSearchParams } from 'react-router-dom';
-import { ArrowDownToLine, ArrowRight, Boxes, ChevronDown, ChartNoAxesCombined, ClipboardList, Eye, EyeOff, Layers3, LayoutDashboard, LogOut, Megaphone, Menu, Package, Pencil, Plus, Search, Settings, Store, UserRound, X } from 'lucide-react';
+import { ArrowDownToLine, ArrowRight, Boxes, ChevronDown, ChartNoAxesCombined, ClipboardList, Eye, EyeOff, Layers3, LogOut, Menu, Package, Pencil, Plus, Search, Settings, Store, Warehouse, X } from 'lucide-react';
 import { api, ApiError, type Role, type User } from '../../lib/api';
 import { useResource } from '../storefront/model';
 import { Brand } from '../../components/Brand';
@@ -24,8 +24,9 @@ import { AdminButton, AdminNotice, AdminPageHeading, AdminPanel, AdminPanelHeadi
 
 const staff = (user: User | null): user is User => Boolean(user && user.role !== 'customer');
 const groups = [
-  { name: 'Operations', Icon: ClipboardList },
   { name: 'Catalog', Icon: Package },
+  { name: 'Orders and customers', Icon: ClipboardList },
+  { name: 'Stock and purchasing', Icon: Warehouse },
   { name: 'Wholesale', Icon: Boxes },
   { name: 'Store content', Icon: Store },
   { name: 'Reports', Icon: ChartNoAxesCombined },
@@ -72,7 +73,10 @@ export default function Admin() {
   if (user === undefined) return <main className={authLayout}><Preloader label="Loading workspace…" /></main>;
   if (!staff(user)) return <SignIn notice={failure || (user ? 'Sign in with a staff account.' : '')} onSignIn={setUser} />;
 
-  const visible = Object.entries(resources).filter(([, value]) => value.roles.includes(user.role));
+  const visible: [string, { title: string; group: string }][] = Object.entries(resources)
+    .filter(([, value]) => value.roles.includes(user.role));
+  visible.push(['account', { title: 'My account', group: 'Settings' }]);
+  if (user.role === 'admin') visible.push(['marketing', { title: 'Meta marketing', group: 'Store content' }]);
   const pageQuery = pageSearch.trim().toLowerCase();
   const matchedPages = visible.filter(([key, page]) => {
     const terms = key === 'banners' ? ' CMS homepage carousel announcement campaign' : key === 'variants' ? ' price size colour color swatches pack' : key === 'inventory' ? ' stock quantity' : '';
@@ -111,8 +115,10 @@ export default function Admin() {
         </div>
         <nav aria-label="Workspace">
           <NavLink className={workspaceNav} to="/admin" end onClick={() => setMenu(false)}><Layers3 size={17} aria-hidden="true" />Overview</NavLink>
-          <NavLink className={workspaceNav} to="/admin/account" onClick={() => setMenu(false)}><UserRound size={17} className="shrink-0" aria-hidden="true" />My account</NavLink>
-          {user.role === 'admin' && <NavLink className={workspaceNav} to="/admin/marketing" onClick={() => setMenu(false)}><Megaphone size={17} className="shrink-0" aria-hidden="true" />Meta marketing</NavLink>}
+          {primaryResources.filter(({ id }) => matchedPages.some(([key]) => key === id)).map(({ id, title, Icon }) =>
+            <NavLink className={workspaceNav} key={id} to={`/admin/${id}`} onClick={() => { setMenu(false); setPageSearch(''); }}>
+              {Icon && <Icon size={17} aria-hidden="true" />}{title}
+            </NavLink>)}
           <label className="relative mt-3 block">
             <Search size={15} aria-hidden="true" className="pointer-events-none absolute top-3.5 left-3 text-neutral-400" />
             <input type="search" aria-label="Find a dashboard page" value={pageSearch} onChange={(event) => setPageSearch(event.target.value)}
@@ -120,9 +126,9 @@ export default function Admin() {
           </label>
           {pageQuery && matchedPages.length === 0 && <p className="px-2 py-3 text-sm text-neutral-600" role="status">No pages match.</p>}
           {groups.map(({ name: group, Icon }) => {
-            const entries = matchedPages.filter(([, definition]) => definition.group === group);
+            const entries = matchedPages.filter(([key, definition]) => definition.group === group && !primaryResources.some(page => page.id === key));
             const active = entries.some(([key]) => location.pathname === `/admin/${key}`);
-            return entries.length > 0 && <details className="group mt-2 rounded-md" key={group + (active ? '-active' : '')} open={Boolean(pageQuery) || active || (group === 'Catalog' || group === 'Store content') || undefined}>
+            return entries.length > 0 && <details className="group mt-2 rounded-md" key={group + (active ? '-active' : '')} open={Boolean(pageQuery) || active || undefined}>
               <summary className="flex min-h-11 cursor-pointer list-none items-center gap-2 rounded-md px-3 text-sm font-semibold hover:bg-neutral-100 [&::-webkit-details-marker]:hidden">
                 <Icon size={17} className="shrink-0" aria-hidden="true" />{group}<ChevronDown size={15} className="ml-auto shrink-0 transition-transform group-open:rotate-180" aria-hidden="true" />
               </summary>
@@ -203,11 +209,9 @@ const shortcutDetails: Record<string, string> = {
   products: 'Edit listings and photos',
   orders: 'Review and fulfil purchases',
   inventory: 'Check stock by location',
-  variants: 'Edit sizes, colours and prices',
   banners: 'Update store campaigns',
   discounts: 'Create and manage coupons',
-  audit: 'See who changed what',
-  users: 'Add staff and manage roles',
+  receivables: 'Review unpaid balances',
 };
 
 function Dashboard({ user }: { user: User }) {
@@ -223,7 +227,14 @@ function Dashboard({ user }: { user: User }) {
   const cards = Object.entries(asRow(summary?.counts ?? summary)).filter(([, value]) => typeof value === 'number');
   const settings = useResource<{ verificationRequired: boolean; verificationMethods?: string[] }>(user.role === 'admin' ? '/checkout/settings' : undefined);
   const missingVerification = settings.data?.verificationRequired && !settings.data.verificationMethods?.length;
-  const quickLinks = [...primaryResources, { id: 'variants', title: 'Variants', Icon: Layers3 }, { id: 'banners', title: 'Banners & promotions', Icon: Store }, { id: 'discounts', title: 'Discounts', Icon: Pencil }, { id: 'audit', title: 'Edit history', Icon: ClipboardList }, { id: 'users', title: 'Staff accounts', Icon: LayoutDashboard }].filter(({ id }) => resources[id].roles.includes(user.role));
+  const quickLinks = [
+    ...primaryResources,
+    ...(user.role === 'marketing' ? [
+      { id: 'banners', title: 'Banners & promotions', Icon: Store },
+      { id: 'discounts', title: 'Discounts', Icon: Pencil },
+    ] : []),
+    ...(user.role === 'finance' ? [{ id: 'receivables', title: 'Receivables', Icon: ChartNoAxesCombined }] : []),
+  ].filter(({ id }) => resources[id].roles.includes(user.role));
   return <>
     <AdminPageHeading title="Overview">
       {['admin', 'inventory', 'marketing'].includes(user.role) && <Link className={adminActionClass('primary')} to="/admin/products?add=1">
@@ -231,10 +242,10 @@ function Dashboard({ user }: { user: User }) {
       </Link>}
     </AdminPageHeading>
     {missingVerification && <div className="mb-4"><AdminNotice error>Customer sign-in and new online orders are paused. Enable an email or mobile verification provider in the hosting settings.</AdminNotice></div>}
-    {quickLinks.length > 0 && <div className="mb-5 grid gap-2 sm:grid-cols-2 sm:gap-3 2xl:grid-cols-4" aria-label="Quick actions">
+    {quickLinks.length > 0 && <div className="mb-5 grid gap-2 sm:grid-cols-2 sm:gap-3 lg:grid-cols-3" aria-label="Quick actions">
       {quickLinks.map(({ id, title, Icon }) => <Link to={`/admin/${id}`} key={id} className="group flex min-h-16 min-w-0 items-center gap-3 rounded-lg border border-[#dfdfdf] bg-white px-4 py-3 text-sm font-semibold no-underline hover:border-neutral-400 focus-visible:outline-2 motion-safe:transition-colors">
         {Icon && <span className="grid size-9 shrink-0 place-items-center rounded-xl bg-[#ededed]" aria-hidden="true"><Icon size={18} /></span>}
-        <span className="min-w-0 wrap-anywhere"><span className="block">{id === 'audit' ? 'View edit history' : `Manage ${title.toLowerCase()}`}</span><span className="mt-0.5 block text-xs font-normal text-neutral-600">{shortcutDetails[id]}</span></span><ArrowRight size={16} className="ml-auto shrink-0" aria-hidden="true" />
+        <span className="min-w-0 wrap-anywhere"><span className="block">{title}</span><span className="mt-0.5 block text-xs font-normal text-neutral-600">{shortcutDetails[id]}</span></span><ArrowRight size={16} className="ml-auto shrink-0" aria-hidden="true" />
       </Link>)}
     </div>}
     {failure && <AdminNotice error>{failure}</AdminNotice>}
