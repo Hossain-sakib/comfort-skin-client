@@ -43,7 +43,7 @@ export function BannerCarousel({ slides, label, featured = false, renderSlide }:
     setPosition((value) => (value + count + change) % count);
   }
 
-  return <section aria-label={label} aria-roledescription="carousel" className={`relative min-w-0 ${featured ? 'scroll-mt-30' : 'scroll-mt-20'} ${count > 1 ? 'max-md:[&_[data-banner-copy]]:pb-12' : ''}`}
+  return <section aria-label={label} aria-roledescription="carousel" className={`relative min-w-0 ${featured ? 'scroll-mt-30' : 'scroll-mt-20'} ${count > 1 ? (featured ? 'max-md:[&_[data-banner-copy]]:pb-10' : 'max-md:[&_[data-banner-copy]]:pb-12') : ''}`}
     onMouseEnter={() => setHovered(true)} onMouseLeave={() => setHovered(false)}
     onFocus={() => setFocused(true)} onBlur={(event) => {
       if (!event.currentTarget.contains(event.relatedTarget)) setFocused(false);

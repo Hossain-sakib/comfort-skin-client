@@ -25,14 +25,14 @@ const lightLink = `${actionLink} border-transparent bg-[#fafafa] text-[#171717] 
 const arrow = 'shrink-0 motion-safe:transition-transform motion-safe:group-hover:translate-x-0.5';
 function HomeHero({ banner }: { banner: Banner }) {
   const source = bannerArtwork(banner) ? banner : exportBanner;
-  return <article className="relative isolate flex min-h-[clamp(18rem,69vw,25rem)] items-end overflow-hidden bg-[#262b23] text-white md:min-h-[clamp(27rem,40vw,38rem)] md:items-center">
+  return <article className="relative isolate flex min-h-[clamp(11.75rem,53vw,21rem)] items-end overflow-hidden bg-[#262b23] text-white md:min-h-[clamp(27rem,40vw,38rem)] md:items-center">
     <BannerImage banner={source} hero />
     <div aria-hidden="true" className="pointer-events-none absolute inset-0 bg-linear-to-t from-black/90 via-black/35 to-transparent md:bg-linear-to-r md:from-black/90 md:via-black/45 md:to-transparent" />
-    <div data-banner-copy className={`${contentWidth} relative grid justify-items-start gap-2 pt-8 pb-7 md:gap-4 md:py-16`}>
+    <div data-banner-copy className={`${contentWidth} relative grid justify-items-start gap-1.5 pt-3 pb-3 md:gap-4 md:py-16`}>
       <div className="mb-1 rounded-sm bg-black/55 px-2 py-1 text-white"><Brand inverse className="w-[115px] md:w-[145px]" /></div>
-      <h2 lang={contentLanguage(banner.headline)} className="max-w-[28ch] font-display text-[clamp(1.55rem,4.3vw,4rem)] leading-tight font-bold text-balance wrap-anywhere md:max-w-[18ch]">{banner.headline}</h2>
-      {banner.body && <p lang={contentLanguage(banner.body)} className="max-w-[38ch] text-sm leading-relaxed text-neutral-100 md:text-base">{banner.body}</p>}
-      <Link className={`${buttonWhite} mt-1 min-h-11 gap-2 md:mt-2`} to={bannerLink(banner.destination, '/shop')}>{banner.cta || banner.ctaLabel || banner.ctaText || 'Shop the collection'}<ArrowRight size={16} aria-hidden="true" /></Link>
+      <h2 lang={contentLanguage(banner.headline)} className="max-w-[28ch] font-display text-[clamp(1.3rem,4.3vw,4rem)] leading-tight font-bold text-balance wrap-anywhere md:max-w-[18ch]">{banner.headline}</h2>
+      {banner.body && <p lang={contentLanguage(banner.body)} className="max-w-[38ch] text-[.8125rem] leading-relaxed text-neutral-100 md:text-base">{banner.body}</p>}
+      <Link className={`${buttonWhite} mt-1 gap-2 max-md:min-h-10 max-md:px-3 max-md:py-1.5 md:mt-2`} to={bannerLink(banner.destination, '/shop')}>{banner.cta || banner.ctaLabel || banner.ctaText || 'Shop the collection'}<ArrowRight size={16} aria-hidden="true" /></Link>
     </div>
   </article>;
 }
