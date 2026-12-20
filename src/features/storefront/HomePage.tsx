@@ -15,7 +15,7 @@ import fashionWeekendMobile from './artwork/fashion-weekend-680.webp';
 import { BannerCarousel } from './BannerCarousel';
 import { BannerImage, bannerArtwork } from './CampaignBanner';
 import { Preloader } from '../../components/Preloader';
-import { bannerLink, contentLanguage, imageAt, productPacks, useResource, type Banner, type Collection, type Product } from './model';
+import { bannerLink, contentLanguage, imageAt, useResource, type Banner, type Collection, type Product } from './model';
 import { buttonWhite, contentWidth, underlinedLink } from './styles';
 
 const title = 'font-display text-[clamp(1.45rem,3vw,2.75rem)] leading-[1.12] font-[720] tracking-[-.045em] text-balance';
@@ -137,46 +137,6 @@ function ShopCategories({ products }: { products: Product[] }) {
   </section>;
 }
 
-function ShoppingChoices({ products }: { products: Product[] }) {
-  const sizes = new Set(products.filter(product => !product.preview)
-    .flatMap(product => productPacks(product).map(option => option.pack)));
-  const boxSizes = [...sizes].filter(size => size > 1).sort((a, b) => a - b);
-  const choices = [
-    ...(sizes.has(1) ? [{
-      title: 'একটি দিয়ে শুরু করুন',
-      detail: 'নতুন কোনো ডিজাইন পছন্দ হলে আগে এক পিস নিয়ে দেখতে পারেন।',
-      links: [{ to: '/shop?pack=1', label: 'Shop single items' }],
-    }] : []),
-    ...(boxSizes.length ? [{
-      title: 'এক বক্সে কয়েকটি',
-      detail: 'একসঙ্গে কয়েকটি নিতে চাইলে কত পিসের বক্স চান, বেছে নিন।',
-      links: boxSizes.map(size => ({ to: `/shop?pack=${size}`, label: `${size}-piece boxes` })),
-    }] : []),
-    {
-      title: 'দোকানের জন্য লাগবে?',
-      detail: 'কোন পণ্য কত পিস লাগবে জানালে পাইকারি দাম বলে দেব।',
-      links: [{ to: '/wholesale', label: 'Shop wholesale' }],
-    },
-  ];
-
-  return <section className={section} aria-labelledby="shopping-choices-heading">
-    <h2 lang="bn" id="shopping-choices-heading" className={`${title} mb-5`}>যেভাবে কিনতে চান</h2>
-    <ul className="grid gap-3 sm:grid-cols-3 sm:gap-4">
-      {choices.map(choice => <li key={choice.title} className="flex min-w-0 flex-col items-start gap-3 rounded-md border border-neutral-200 bg-neutral-50 p-4 sm:p-5">
-        <div lang="bn" className="grid gap-1">
-          <h3 className="text-lg leading-snug font-bold">{choice.title}</h3>
-          <p className="text-sm leading-relaxed text-neutral-700">{choice.detail}</p>
-        </div>
-        <div className="mt-auto flex flex-wrap gap-2">
-          {choice.links.map(link => <Link key={link.to} className={`${actionLink} min-h-11 gap-2 border-neutral-300 bg-white px-3 py-2 hover:border-neutral-950`} to={link.to}>
-            {link.label}<ArrowRight className={arrow} size={15} aria-hidden="true" />
-          </Link>)}
-        </div>
-      </li>)}
-    </ul>
-  </section>;
-}
-
 const shoppingLinks = [
   { title: 'Delivery and returns', text: 'পার্সেল কবে পাবেন, ভুল পণ্য এলে কী করবেন—জেনে নিন।', to: '/help', Icon: Truck },
   { title: 'Wholesale orders', text: 'পাইকারি অ্যাকাউন্ট খুলুন বা দাম জানতে যোগাযোগ করুন।', to: '/wholesale', Icon: Boxes },
@@ -251,7 +211,6 @@ export function HomePage({ banners }: { banners: Banner[] }) {
     {catalog.error && <section className={`${contentWidth} py-6`} aria-label="Catalog status"><Failure message={catalog.error} retry={catalog.retry} /></section>}
     {!catalog.data && !catalog.error && <Preloader label="Loading the collection…" />}
     <ShopCategories products={products} />
-    {catalog.data && <ShoppingChoices products={products} />}
     <BrandCollection collections={collections.data ?? []} products={products} />
     {products.length > 0 && <FeaturedProducts products={featured.length > 2 ? featured : products} />}
     <ShoppingGuide />
