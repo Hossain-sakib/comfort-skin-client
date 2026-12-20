@@ -25,11 +25,12 @@ const lightLink = `${actionLink} border-transparent bg-[#fafafa] text-[#171717] 
 const arrow = 'shrink-0 motion-safe:transition-transform motion-safe:group-hover:translate-x-0.5';
 function HomeHero({ banner }: { banner: Banner }) {
   const source = bannerArtwork(banner) ? banner : exportBanner;
-  return <article className="relative isolate flex min-h-[clamp(11.75rem,53vw,21rem)] items-end overflow-hidden bg-[#262b23] text-white md:min-h-[clamp(27rem,40vw,38rem)] md:items-center">
+  return <article className="relative isolate flex min-h-[clamp(11rem,45vw,17rem)] items-end overflow-hidden bg-[#262b23] text-white md:min-h-[clamp(27rem,40vw,38rem)] md:items-center">
     <BannerImage banner={source} hero />
     <div aria-hidden="true" className="pointer-events-none absolute inset-0 bg-linear-to-t from-black/90 via-black/35 to-transparent md:bg-linear-to-r md:from-black/90 md:via-black/45 md:to-transparent" />
-    <div data-banner-copy className={`${contentWidth} relative grid justify-items-start gap-1.5 pt-3 pb-3 md:gap-4 md:py-16`}>
-      <div className="mb-1 rounded-sm bg-black/55 px-2 py-1 text-white"><Brand inverse className="w-[115px] md:w-[145px]" /></div>
+    <div data-banner-copy className={`${contentWidth} relative grid justify-items-start gap-1 pt-2 pb-3 md:gap-4 md:py-16`}>
+      <img src="/brand/comfort-skin-logo.webp" width="24" height="24" alt="" className="size-6 rounded-sm bg-white object-contain md:hidden" />
+      <div className="mb-1 hidden rounded-sm bg-black/55 px-2 py-1 text-white md:block"><Brand inverse className="w-[145px]" /></div>
       <h2 lang={contentLanguage(banner.headline)} className="max-w-[28ch] font-display text-[clamp(1.3rem,4.3vw,4rem)] leading-tight font-bold text-balance wrap-anywhere md:max-w-[18ch]">{banner.headline}</h2>
       {banner.body && <p lang={contentLanguage(banner.body)} className="max-w-[38ch] text-[.8125rem] leading-relaxed text-neutral-100 md:text-base">{banner.body}</p>}
       <Link className={`${buttonWhite} mt-1 gap-2 max-md:min-h-10 max-md:px-3 max-md:py-1.5 md:mt-2`} to={bannerLink(banner.destination, '/shop')}>{banner.cta || banner.ctaLabel || banner.ctaText || 'Shop the collection'}<ArrowRight size={16} aria-hidden="true" /></Link>
@@ -105,7 +106,7 @@ function FeaturedProducts({ products }: { products: Product[] }) {
   return <section className="scroll-mt-20 border-y border-neutral-200 bg-neutral-50" aria-labelledby="featured-title">
     <div className={section}>
       <div className="mb-6 flex flex-wrap items-end justify-between gap-3 lg:mb-9">
-        <h2 lang="bn" id="featured-title" className={title}>এক নজরে কিছু পণ্য</h2>
+        <h2 lang="bn" id="featured-title" className={title}>পছন্দের কালেকশন</h2>
         <Link className={`${underlinedLink} gap-2 text-sm font-semibold`} to="/shop">Shop all products <ArrowRight size={16} /></Link>
       </div>
       <ProductGrid products={products.slice(0, 6)} />
@@ -123,7 +124,9 @@ function ShopCategories({ products }: { products: Product[] }) {
   if (!categories.size) return null;
   const oneCategory = categories.size === 1;
   return <section className={`${contentWidth} py-7 md:py-10`} aria-labelledby="store-categories">
-    <h2 lang="bn" id="store-categories" className={`${title} mb-5`}>পণ্যের ধরন</h2>
+    <div className="mb-4 flex items-center gap-4 before:h-px before:flex-1 before:bg-[#d8d4cb] after:h-px after:flex-1 after:bg-[#d8d4cb] md:mb-6">
+      <h2 lang="bn" id="store-categories" className="text-center text-lg font-bold md:text-2xl">ক্যাটাগরি</h2>
+    </div>
     <div className={oneCategory ? 'grid' : 'grid grid-cols-2 gap-3 md:grid-cols-3 lg:grid-cols-4'}>
       {[...categories.values()].map(({ category, product }) => <Link key={category.slug}
         to={`/shop?category=${encodeURIComponent(category.slug)}`}
@@ -131,7 +134,7 @@ function ShopCategories({ products }: { products: Product[] }) {
         <div className="aspect-[4/3] overflow-hidden bg-white">
           <CatalogImage image={imageAt(product, 0)} className="size-full object-contain" sizes={oneCategory ? '112px' : '(max-width: 768px) 44vw, 24vw'} />
         </div>
-        <span className="flex items-center justify-between gap-2 p-3 text-sm font-semibold sm:p-4">{category.name}<ArrowRight size={16} aria-hidden="true" /></span>
+        <span className="flex items-center justify-between gap-2 p-3 text-sm font-semibold sm:p-4"><span lang={category.name === "Men’s Trunks" ? "bn" : contentLanguage(category.name)}>{category.name === "Men’s Trunks" ? "পুরুষদের ট্রাঙ্কস" : category.name}</span><ArrowRight size={16} aria-hidden="true" /></span>
       </Link>)}
     </div>
   </section>;
@@ -211,8 +214,8 @@ export function HomePage({ banners }: { banners: Banner[] }) {
     {catalog.error && <section className={`${contentWidth} py-6`} aria-label="Catalog status"><Failure message={catalog.error} retry={catalog.retry} /></section>}
     {!catalog.data && !catalog.error && <Preloader label="Loading the collection…" />}
     <ShopCategories products={products} />
-    <BrandCollection collections={collections.data ?? []} products={products} />
     {products.length > 0 && <FeaturedProducts products={featured.length > 2 ? featured : products} />}
+    <BrandCollection collections={collections.data ?? []} products={products} />
     <ShoppingGuide />
   </div>;
 }

@@ -65,11 +65,11 @@ export function StoreHeader({ announcement }: { announcement?: Banner }) {
       <a className="col-start-1 row-start-1 inline-flex min-h-6 items-center gap-2.5 justify-self-start hover:underline" href={`mailto:${storeEmail}`}><Mail size={13} aria-hidden="true" />shop@comfortskinbd.com</a>
       <a className="col-start-3 row-start-1 inline-flex min-h-6 items-center gap-2.5 justify-self-end hover:underline" href={`tel:${storePhone}`}><Phone size={13} aria-hidden="true" />{storePhoneDisplay}</a>
     </div>
-    <header className="sticky top-0 z-30 border-b border-[#dedbd4] bg-[#f8f6f0] text-[#242a22]">
-      <div className={`${contentWidth} grid min-h-[60px] grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)] items-center gap-1 min-[881px]:min-h-[72px] min-[881px]:gap-6`}>
-        <button ref={menuButton} type="button" className="grid size-11 place-items-center justify-self-start rounded-md hover:bg-black/5 min-[881px]:hidden"
+    <header className="sticky top-0 z-30 border-b border-[#424b3f] bg-[#20271f] text-white">
+      <div className={`${contentWidth} grid min-h-[52px] grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)] items-center gap-1 min-[881px]:min-h-[68px] min-[881px]:gap-6`}>
+        <button ref={menuButton} type="button" className="grid size-11 place-items-center justify-self-start rounded-md hover:bg-white/10 min-[881px]:hidden"
           aria-expanded={menu} aria-controls="shop-mobile-links" aria-label="Open menu" onClick={() => setMenu(true)}><Menu size={22} aria-hidden="true" /></button>
-        <Link className="inline-flex items-center no-underline" aria-label="Comfort Skin home" to="/"><Brand className="w-[118px] min-[390px]:w-[132px] min-[881px]:w-[155px]" /></Link>
+        <Link className="inline-flex items-center no-underline" aria-label="Comfort Skin home" to="/"><Brand inverse className="w-[112px] min-[390px]:w-[120px] min-[881px]:w-[155px]" /></Link>
         <nav className="hidden items-center justify-center gap-6 min-[881px]:flex" aria-label="Main navigation">
           {links.map(link => <NavLink className={`inline-flex ${headerLink} aria-[current=page]:font-bold aria-[current=page]:underline`} key={link.to} to={link.to}>{link.name}</NavLink>)}
         </nav>
@@ -77,7 +77,7 @@ export function StoreHeader({ announcement }: { announcement?: Banner }) {
           <HeaderSearch />
           {staff && <Link className={`${headerAction} hidden min-[881px]:inline-flex`} to="/admin"><LayoutDashboard size={18} aria-hidden="true" /><span className="max-xl:sr-only">Dashboard</span></Link>}
           <Link className={`${headerAction} hidden min-[881px]:inline-flex`} to="/account" aria-label="Account"><UserRound size={19} aria-hidden="true" /></Link>
-          <Link className="relative grid size-10 place-items-center rounded-md hover:bg-black/5 min-[881px]:size-11" to="/cart" aria-label={`Cart, ${count} ${count === 1 ? 'item' : 'items'}`}>
+          <Link className="relative grid size-10 place-items-center rounded-md hover:bg-white/10 min-[881px]:size-11" to="/cart" aria-label={`Cart, ${count} ${count === 1 ? 'item' : 'items'}`}>
             <ShoppingCart size={20} aria-hidden="true" />
             {count > 0 && <span className="absolute top-0.5 right-0.5 min-w-4 rounded-full bg-[#34422e] px-1 text-center text-[.65rem] tabular-nums text-white">{count}</span>}
           </Link>
