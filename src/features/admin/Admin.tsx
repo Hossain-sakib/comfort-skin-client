@@ -8,7 +8,7 @@ import { PasswordChange } from '../account/PasswordChange';
 import { Preloader } from '../../components/Preloader';
 import { Fragment, useEffect, useRef, useState, type FormEvent, type ReactNode } from 'react';
 import { Link, Navigate, NavLink, Route, Routes, useLocation, useParams, useSearchParams } from 'react-router-dom';
-import { ArrowDownToLine, ArrowRight, Boxes, ChevronDown, ChartNoAxesCombined, ClipboardList, Eye, EyeOff, Layers3, LogOut, Menu, Package, Pencil, Plus, Search, Settings, Store, Warehouse, X } from 'lucide-react';
+import { Archive, ArrowDownToLine, ArrowRight, Boxes, ChevronDown, ChartNoAxesCombined, ClipboardList, Eye, EyeOff, Layers3, LogOut, Menu, Package, Pencil, Plus, Search, Settings, Store, Tag, UsersRound, Warehouse, X } from 'lucide-react';
 import { api, ApiError, type Role, type User } from '../../lib/api';
 import { useResource } from '../storefront/model';
 import { Brand } from '../../components/Brand';
@@ -25,7 +25,7 @@ import { AdminButton, AdminNotice, AdminPageHeading, AdminPanel, AdminPanelHeadi
 const staff = (user: User | null): user is User => Boolean(user && user.role !== 'customer');
 const navigationGroups = [
   { name: 'Catalog', Icon: Package },
-  { name: 'Orders and customers', Icon: ClipboardList },
+  { name: 'Orders and customers', Icon: UsersRound },
   { name: 'Stock and purchasing', Icon: Warehouse },
   { name: 'Wholesale', Icon: Boxes },
   { name: 'Store content', Icon: Store },
@@ -52,9 +52,9 @@ const workspaceNav = ({ isActive }: { isActive: boolean }) =>
 const mobileNav = ({ isActive }: { isActive: boolean }) =>
   `grid min-h-12 min-w-0 flex-1 place-content-center justify-items-center gap-1 rounded-md px-1 text-center text-xs no-underline ${isActive ? 'bg-[#e8e8e8] font-semibold text-neutral-950' : 'text-neutral-700 hover:bg-neutral-100'}`;
 const primaryResources = [
-  { id: 'products', title: 'Products' },
+  { id: 'products', title: 'Products', Icon: Tag },
   { id: 'orders', title: 'Orders', Icon: ClipboardList },
-  { id: 'inventory', title: 'Inventory', Icon: Boxes },
+  { id: 'inventory', title: 'Inventory', Icon: Archive },
 ];
 
 export default function Admin() {
@@ -120,8 +120,8 @@ export default function Admin() {
     </header>
     <nav className="fixed inset-x-0 bottom-0 z-30 flex gap-1 border-t border-[#d6d6d6] bg-white/95 px-2 pt-1 pb-[calc(.25rem+env(safe-area-inset-bottom))] backdrop-blur-md min-[761px]:hidden print:hidden" aria-label="Quick navigation">
       <NavLink className={mobileNav} end to="/admin" onClick={() => setMenu(false)}><Layers3 size={18} aria-hidden="true" />Overview</NavLink>
-      {primaryResources.filter(({ id }) => resources[id].roles.includes(user.role)).map(({ id, title }) =>
-        <NavLink className={mobileNav} key={id} to={`/admin/${id}`} onClick={() => setMenu(false)}>{title}</NavLink>)}
+      {primaryResources.filter(({ id }) => resources[id].roles.includes(user.role)).map(({ id, title, Icon }) =>
+        <NavLink className={mobileNav} key={id} to={`/admin/${id}`} onClick={() => setMenu(false)}><Icon size={18} aria-hidden="true" />{title}</NavLink>)}
     </nav>
     {menu && <button type="button" aria-label="Close workspace navigation" onClick={() => setMenu(false)}
       className="fixed inset-0 z-20 bg-black/40 min-[761px]:hidden" />}
@@ -135,7 +135,7 @@ export default function Admin() {
           <NavLink className={workspaceNav} to="/admin" end onClick={() => setMenu(false)}><Layers3 size={17} aria-hidden="true" />Overview</NavLink>
           {primaryPages.map(({ id, title, Icon }) =>
             <NavLink className={workspaceNav} key={id} to={`/admin/${id}`} onClick={closeNavigation}>
-              {Icon && <Icon size={17} aria-hidden="true" />}{title}
+              <Icon size={17} aria-hidden="true" />{title}
             </NavLink>)}
           <label className="relative mt-3 block">
             <Search size={15} aria-hidden="true" className="pointer-events-none absolute top-3.5 left-3 text-neutral-400" />
