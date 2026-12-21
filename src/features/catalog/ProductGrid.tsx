@@ -1,9 +1,10 @@
+import { imageAt, responsiveMedia } from './images';
 import { useState } from 'react';
 import { Link } from 'react-router-dom';
 import { Images } from 'lucide-react';
 import { money } from '../../lib/api';
 import { buttonPrimary } from '../storefront/styles';
-import { imageAt, itemPrice, productPacks, responsiveMedia, type Product, type ProductImage } from '../storefront/model';
+import { itemPrice, productPacks, type Product, type ProductImage } from '../storefront/model';
 
 type ImageProps = { image?: ProductImage; className?: string; sizes?: string; priority?: boolean };
 

@@ -1,6 +1,7 @@
+import { imageAt } from './images';
 import { useLayoutEffect, useRef, useState } from 'react';
 import { ChevronLeft, ChevronRight, Maximize2, X } from 'lucide-react';
-import { imageAt, type Product, type ProductImage } from '../storefront/model';
+import { type Product, type ProductImage } from '../storefront/model';
 import { CatalogImage, ProductArtworkPlaceholder } from './ProductGrid';
 
 const galleryButton = 'grid size-11 shrink-0 place-items-center rounded border border-neutral-300 bg-white text-black hover:bg-neutral-100';

@@ -1,6 +1,7 @@
+import { responsiveMedia } from '../catalog/images';
 import { useState, type ReactNode } from 'react';
 import { Link } from 'react-router-dom';
-import { bannerLink, contentLanguage, responsiveMedia, type Banner } from './model';
+import { bannerLink, contentLanguage, type Banner } from './model';
 import fashionWeekend from './artwork/fashion-weekend.webp';
 import { buttonWhite, campaignActions } from './styles';
 

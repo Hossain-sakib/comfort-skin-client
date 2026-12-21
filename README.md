@@ -1,6 +1,6 @@
 # Comfort Skin storefront and operations workspace
 
-The React storefront and staff workspace share a TypeScript client with Tailwind utilities. The shop uses Bangladeshi taka, Bangladesh address fields, and Asia/Dhaka scheduling. Both bundled sample styles and the generated apparel imagery are demo content awaiting merchandise approval.
+The React storefront and staff workspace share a TypeScript client with Tailwind utilities. The shop uses Bangladeshi taka, Bangladesh address fields, and Asia/Dhaka scheduling. The server supplies catalog, checkout and dashboard data.
 
 ## Run locally
 
@@ -15,7 +15,7 @@ Open http://localhost:5173. The Vite proxy forwards `/api` to `http://127.0.0.1:
 
 Staff sign in at `/admin` with a demo account created by the server seed. Register a customer account in the storefront to apply for wholesale access. Order staff can approve a wholesale application and assign a price list.
 
-Production checkout verifies one email address or mobile number and signs the shopper into the account created or matched by the order. The checkout summary uses a server quote for current prices, shipping, and applied coupons. Shoppers review the new total if it changes before they place the order. The server supplies the available verification methods. See its setup instructions for SMTP and SMS.
+Guest checkout creates or matches a customer account when eligible. Contact verification is controlled by server checkout settings. The checkout summary uses a server quote for current prices, shipping, and applied coupons. Shoppers review the new total if it changes before they place the order. The server supplies the available verification methods. See its setup instructions for SMTP and SMS.
 
 ## Store owner settings
 
@@ -24,10 +24,16 @@ Production checkout verifies one email address or mobile number and signs the sh
 
 ## Folder structure
 
-- `src/components/` holds shared page layout, error feedback, and branding.
-- `src/features/` holds storefront, catalog, cart, checkout, orders, accounts, identity, wholesale, and admin screens.
-- `src/lib/` holds the shared API client and form utilities.
-- `src/styles.css` loads Tailwind and declares the font tokens. Components use utility classes.
+| Path | Responsibility |
+| --- | --- |
+| `src/components/` | Shared controls, page layout, feedback and branding |
+| `src/features/storefront/` | Public navigation, homepage, campaign artwork, footer and policy pages |
+| `src/features/catalog/` | Product listings, detail pages, image selection and responsive image sizes |
+| `src/features/cart/`, `checkout/`, `orders/` | Cart state, checkout forms and order tracking |
+| `src/features/account/`, `identity/`, `wholesale/` | Customer accounts, contact verification and wholesale |
+| `src/features/admin/` | Staff workspace, catalog editor, reports and store settings |
+| `src/lib/` | Shared API client and form helpers |
+| `src/styles.css` | Tailwind, font tokens and shared action and drawer styles |
 
 ## Checks
 
@@ -41,13 +47,13 @@ npm run build
 
 ## Assets
 
-- `public/brand/` contains the original stitched ribbon logo and its site icon. The storefront and staff workspace use Montserrat.
-- The split-screen hero uses published campaign artwork or responsive ribbon artwork. The home, shop, product, wholesale and help pages use shared banner controls. Scrolling and banner motion respect the visitor’s reduced motion setting.
-- Catalog previews use pack prices from the API and display a contact action until their variants are activated. Uploaded item photos populate the galleries.
-- `public/media/` contains legacy demo artwork for local development. The generated models are fictional adults. Use real merchandise photos for customer listings and configure campaign photography explicitly in the CMS.
-- The generated campaign assets contain no marketing copy. Edit the headline, call to action, destination, schedule, and alt text in **Campaign banners**.
-- Each included image has a 480 px WebP counterpart. Product and campaign artwork use descriptive paths and image alt text.
-- Live payment providers are disabled in the API. The storefront supports cash on delivery and manual payment recorded by finance staff.
+- `public/brand/` holds storefront identity and retail brand marks.
+- `public/catalog/` holds shipped product galleries, thumbnails and supporting artwork referenced by the server catalog manifest and storefront.
+- `public/media/` holds the images used by the local demo seed and retained legacy banner paths.
+- `src/features/storefront/artwork/` holds campaign artwork imported by Vite.
+- Product and campaign images may also come from dashboard uploads. Published image URLs and the server catalog manifest are checked before pruning bundled files.
+- Campaign copy, destinations, scheduling and alt text are edited in **Campaign banners**.
+- Checkout supports COD and configured manual payments. The gateway setup screens save credentials for future provider connections.
 
 ## Catalog media
 

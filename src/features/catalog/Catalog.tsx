@@ -1,3 +1,4 @@
+import { imageAt } from './images';
 import { Preloader } from '../../components/Preloader';
 import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { Link, NavLink, useLocation, useNavigate, useParams, useSearchParams } from 'react-router-dom';
@@ -5,7 +6,7 @@ import { Minus, PackageCheck, Plus } from 'lucide-react';
 import { money } from '../../lib/api';
 import { BannerCarousel, packBanner, shopBanners, wholesaleBanner } from '../storefront/BannerCarousel';
 import { Failure, Page } from '../../components/Page';
-import { contentLanguage, imageAt, itemPrice, productPacks, useCart, useResource, type Banner, type Collection, type Product } from '../storefront/model';
+import { contentLanguage, itemPrice, productPacks, useCart, useResource, type Banner, type Collection, type Product } from '../storefront/model';
 import { blank, buttonOutline, buttonPrimary, contentWidth, copy, kicker, notice, pageSection, underlinedLink } from '../storefront/styles';
 import { collectionMatches, inCollection } from './collections';
 import { CatalogControls } from './CatalogControls';

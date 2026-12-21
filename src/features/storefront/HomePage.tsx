@@ -1,3 +1,4 @@
+import { imageAt } from '../catalog/images';
 import { Boxes, ChevronDown, Ruler, Truck } from 'lucide-react';
 import { Link } from 'react-router-dom';
 import { Brand } from '../../components/Brand';
@@ -15,7 +16,7 @@ import fashionWeekendMobile from './artwork/fashion-weekend-680.webp';
 import { BannerCarousel } from './BannerCarousel';
 import { BannerImage, bannerArtwork } from './CampaignBanner';
 import { Preloader } from '../../components/Preloader';
-import { bannerLink, contentLanguage, imageAt, useResource, type Banner, type Collection, type Product } from './model';
+import { bannerLink, contentLanguage, useResource, type Banner, type Collection, type Product } from './model';
 import { buttonWhite, contentWidth, underlinedLink } from './styles';
 
 const title = 'font-display text-[clamp(1.45rem,3vw,2.75rem)] leading-[1.12] font-[720] tracking-[-.045em] text-balance';

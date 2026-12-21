@@ -1,8 +1,9 @@
+import { imageAt } from '../catalog/images';
 import { useEffect, useId, useRef, useState } from 'react';
 import { Search } from 'lucide-react';
 import { Link, useNavigate } from 'react-router-dom';
 import { CatalogImage } from '../catalog/ProductGrid';
-import { imageAt, useResource, type Product } from './model';
+import { useResource, type Product } from './model';
 
 export function HeaderSearch() {
   const [value, setValue] = useState('');
