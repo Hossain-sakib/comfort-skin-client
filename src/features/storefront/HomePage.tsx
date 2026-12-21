@@ -25,7 +25,7 @@ const lightLink = `${actionLink} border-transparent bg-[#fafafa] text-[#171717] 
 const arrow = 'shrink-0 motion-safe:transition-transform motion-safe:group-hover:translate-x-0.5';
 function HomeHero({ banner }: { banner: Banner }) {
   const source = bannerArtwork(banner) ? banner : exportBanner;
-  return <article className="relative isolate flex min-h-[clamp(11rem,45vw,17rem)] items-end overflow-hidden bg-black text-white md:min-h-[clamp(27rem,40vw,38rem)] md:items-center">
+  return <article className="relative isolate flex min-h-[clamp(10rem,45vw,17rem)] items-end overflow-hidden bg-black text-white md:min-h-[clamp(27rem,40vw,38rem)] md:items-center">
     <BannerImage banner={source} hero />
     <div aria-hidden="true" className="pointer-events-none absolute inset-0 bg-linear-to-t from-black/90 via-black/35 to-transparent md:bg-linear-to-r md:from-black/90 md:via-black/45 md:to-transparent" />
     <div data-banner-copy className={`${contentWidth} relative grid justify-items-start gap-1 pt-2 pb-3 md:gap-4 md:py-16`}>
@@ -34,8 +34,8 @@ function HomeHero({ banner }: { banner: Banner }) {
       {banner.body && <p lang={contentLanguage(banner.body)} className="max-w-[38ch] text-[.8125rem] leading-relaxed text-neutral-100 md:text-base">{banner.body}</p>}
       <Link className={`${buttonWhite} mt-1 gap-2 max-md:min-h-10 max-md:px-3 max-md:py-1.5 md:mt-2`} to={bannerLink(banner.destination, '/shop')}>{banner.cta || banner.ctaLabel || banner.ctaText || 'Shop the collection'}<ArrowRight size={16} aria-hidden="true" /></Link>
     </div>
-    <img src="/brand/comfort-skin-logo.webp" width="24" height="24" alt=""
-      className="absolute right-4 bottom-2.5 size-6 rounded-sm bg-white object-contain md:hidden" />
+    <img src="/brand/comfort-skin-logo.webp" width="22" height="22" alt=""
+      className="absolute right-3 bottom-2 size-[22px] rounded-sm bg-white object-contain md:hidden" />
   </article>;
 }
 
