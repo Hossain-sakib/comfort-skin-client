@@ -63,6 +63,7 @@ export default function Admin() {
   const [menu, setMenu] = useState(false);
   const [pageSearch, setPageSearch] = useState('');
   const location = useLocation();
+  const dashboard = useResource<Row>(user && staff(user) ? '/admin/dashboard' : undefined);
   useEffect(() => {
     api<{ user: User | null }>('/auth/me').then(result => setUser(result.user)).catch(error => {
       setUser(null);
@@ -111,7 +112,7 @@ export default function Admin() {
       <Link to="/admin" aria-label="Comfort Skin workspace" className="w-[88px] shrink-0 min-[360px]:w-[116px] min-[761px]:w-[179px]"><Brand className="w-full" /></Link>
       <div className={`${actionGroup} ml-auto flex-nowrap`}>
         <Link to="/" className={`${adminActionClass()} ${headerActionClass}`}><Store size={16} aria-hidden="true" /><span className="max-[760px]:sr-only">Storefront</span></Link>
-        <WorkspaceNotifications />
+        <WorkspaceNotifications counts={dashboard} />
         <AdminButton className={headerActionClass} onClick={async () => {
           try { await api('/auth/logout', { method: 'POST' }); setUser(null); }
           catch (error) { setFailure(error instanceof Error ? error.message : 'Unable to sign out.'); }
@@ -166,7 +167,7 @@ export default function Admin() {
       <main className="w-full min-w-0 p-[clamp(1rem,3.4vw,3.375rem)] print:p-0" id="admin-content" tabIndex={-1}>
         {failure && <AdminNotice error>{failure}</AdminNotice>}
         <Routes>
-          <Route index element={<Dashboard user={user} />} />
+          <Route index element={<Dashboard user={user} summary={dashboard.data} failure={dashboard.error} />} />
           <Route path="account" element={<><AdminPageHeading title="My account" /><div className="grid max-w-xl gap-4"><ProfileSettings user={user} onSave={setUser} /><PasswordChange /></div></>} />
           {user.role === 'admin' && <Route path="marketing" element={<MetaSettings />} />}
           {user.role === 'admin' && <Route path="shipping-methods" element={<ShippingSettings />} />}
@@ -233,16 +234,7 @@ const shortcutDetails: Record<string, string> = {
   receivables: 'Review unpaid balances',
 };
 
-function Dashboard({ user }: { user: User }) {
-  const [summary, setSummary] = useState<Row>();
-  const [failure, setFailure] = useState('');
-  useEffect(() => {
-    const abort = new AbortController();
-    api<Row>('/admin/dashboard', { signal: abort.signal }).then(setSummary).catch(error => {
-      if (!abort.signal.aborted) setFailure(error.message);
-    });
-    return () => abort.abort();
-  }, []);
+function Dashboard({ user, summary, failure }: { user: User; summary?: Row; failure?: string }) {
   const cards = Object.entries(asRow(summary?.counts ?? summary)).filter(([, value]) => typeof value === 'number');
   const settings = useResource<{ verificationRequired: boolean; verificationMethods?: string[] }>(user.role === 'admin' ? '/checkout/settings' : undefined);
   const missingVerification = settings.data?.verificationRequired && !settings.data.verificationMethods?.length;

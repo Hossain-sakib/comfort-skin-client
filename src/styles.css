@@ -2,6 +2,10 @@
 
 @theme {
   --font-sans: "Montserrat Variable", Arial, sans-serif;
+  --text-xs: 0.8125rem;
+  --text-xs--line-height: 1.45;
+  --text-sm: 0.9375rem;
+  --text-sm--line-height: 1.45;
   --font-display: "Montserrat Variable", Arial, sans-serif;
 }
 

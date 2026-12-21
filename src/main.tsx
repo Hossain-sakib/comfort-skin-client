@@ -3,10 +3,10 @@ import { createRoot } from 'react-dom/client';
 import { BrowserRouter, Route, Routes } from 'react-router-dom';
 import '@fontsource-variable/montserrat';
 import { Preloader } from './components/Preloader';
-import Storefront from './features/storefront/Storefront';
 import './styles.css';
 
 const Admin = lazy(() => import('./features/admin/Admin'));
+const Storefront = lazy(() => import('./features/storefront/Storefront'));
 
 const element = document.getElementById('root');
 if (!element) throw new Error('Missing root element.');
@@ -19,7 +19,11 @@ createRoot(element).render(
           <Admin />
         </Suspense>
       } />
-      <Route path="/*" element={<Storefront />} />
+      <Route path="/*" element={
+        <Suspense fallback={<main><Preloader label="Loading storefront…" /></main>}>
+          <Storefront />
+        </Suspense>
+      } />
     </Routes>
   </BrowserRouter>,
 );

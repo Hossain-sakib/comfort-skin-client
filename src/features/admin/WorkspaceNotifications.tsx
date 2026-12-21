@@ -1,7 +1,7 @@
 import { useRef } from 'react';
 import { Bell, X } from 'lucide-react';
 import { Link } from 'react-router-dom';
-import { useResource } from '../storefront/model';
+import type { useResource } from '../storefront/model';
 import { AdminButton } from './ui';
 
 type AttentionCounts = {
@@ -9,9 +9,8 @@ type AttentionCounts = {
   openPurchaseOrders?: number;
 };
 
-export function WorkspaceNotifications() {
+export function WorkspaceNotifications({ counts }: { counts: ReturnType<typeof useResource<AttentionCounts>> }) {
   const dialog = useRef<HTMLDialogElement>(null);
-  const counts = useResource<AttentionCounts>('/admin/dashboard');
   const entries = [
     { count: counts.data?.openOrders ?? 0, label: 'open customer orders', to: '/admin/orders' },
     { count: counts.data?.openPurchaseOrders ?? 0, label: 'open purchase orders', to: '/admin/purchase-orders' },

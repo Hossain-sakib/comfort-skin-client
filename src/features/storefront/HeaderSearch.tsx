@@ -1,6 +1,7 @@
 import { useEffect, useId, useRef, useState } from 'react';
 import { Search } from 'lucide-react';
 import { Link, useNavigate } from 'react-router-dom';
+import { CatalogImage } from '../catalog/ProductGrid';
 import { imageAt, useResource, type Product } from './model';
 
 export function HeaderSearch() {
@@ -46,7 +47,7 @@ export function HeaderSearch() {
             {results.slice(0, 5).map((product) => {
               const image = imageAt(product, 0);
               return <li key={product.id}><Link className="flex min-h-12 items-center gap-3 rounded px-2 py-1 hover:bg-neutral-100" to={'/products/' + encodeURIComponent(product.slug)} onClick={() => setOpen(false)}>
-                {image && <img src={image.url} alt="" className="size-10 shrink-0 object-contain" />}
+                {image && <CatalogImage image={{ ...image, alt: '' }} sizes="40px" className="size-10 shrink-0 object-contain" />}
                 <span>{product.name}</span>
               </Link></li>;
             })}

@@ -23,8 +23,8 @@ export function ShopQuickAccess() {
   ];
   return <nav aria-label="Shop quick access" className="fixed inset-x-0 bottom-0 z-30 grid grid-cols-4 gap-0.5 border-t border-[#d2d2d2] bg-[#fafafa]/95 px-2 pt-1 pb-[calc(.25rem+env(safe-area-inset-bottom))] backdrop-blur-md md:hidden print:hidden">
     {links.map(({ title, route, Icon }) => <NavLink key={route} to={route} end={route === '/'}
-      className="relative grid min-h-13 min-w-0 place-content-center justify-items-center gap-1 rounded-md text-[.69rem] leading-none text-[#4b4b4b] no-underline motion-safe:transition-colors aria-[current=page]:bg-[#e8e8e8] aria-[current=page]:font-bold aria-[current=page]:text-[#171717]">
-      <span className="relative"><Icon size={19} strokeWidth={1.65} aria-hidden="true" />{route === '/cart' && count > 0 && <span className="absolute -top-1 -right-2.5 min-w-4 rounded-sm bg-[#1e1e1e] px-0.5 py-[2px] text-center text-[.59rem] text-white">{count}</span>}</span>
+      className="relative grid min-h-13 min-w-0 place-content-center justify-items-center gap-1 rounded-md text-xs leading-none text-[#4b4b4b] no-underline motion-safe:transition-colors aria-[current=page]:bg-[#e8e8e8] aria-[current=page]:font-bold aria-[current=page]:text-[#171717]">
+      <span className="relative"><Icon size={19} strokeWidth={1.65} aria-hidden="true" />{route === '/cart' && count > 0 && <span className="absolute -top-1 -right-2.5 min-w-4 rounded-sm bg-[#1e1e1e] px-0.5 py-[2px] text-center text-xs text-white">{count}</span>}</span>
       {title}
     </NavLink>)}
   </nav>;
@@ -62,7 +62,7 @@ export function StoreHeader({ announcement }: { announcement?: Banner }) {
     { name: 'Size guide', to: '/size-guide' },
   ];
   return <>
-    <div className={`${contentWidth} hidden min-h-7 grid-cols-[minmax(0,1fr)_minmax(0,2fr)_minmax(0,1fr)] items-center gap-3 bg-black py-2 text-[.72rem] text-white md:grid`}>
+    <div className={`${contentWidth} hidden min-h-7 grid-cols-[minmax(0,1fr)_minmax(0,2fr)_minmax(0,1fr)] items-center gap-3 bg-black py-2 text-xs text-white md:grid`}>
       {announcement?.headline
         ? <a className="col-start-2 row-start-1 justify-self-center text-center underline underline-offset-3" href={bannerLink(announcement.destination, '/shop')}>{announcement.headline}</a>
         : <span className="col-start-2 row-start-1 justify-self-center text-center" lang="bn">সারা বাংলাদেশে ডেলিভারি</span>}
@@ -83,7 +83,7 @@ export function StoreHeader({ announcement }: { announcement?: Banner }) {
           <Link className={`${headerAction} hidden min-[881px]:inline-flex`} to="/account" aria-label="Account"><UserRound size={19} aria-hidden="true" /></Link>
           <Link className="relative grid size-10 place-items-center rounded-md hover:bg-white/10 min-[881px]:size-11" to="/cart" aria-label={`Cart, ${count} ${count === 1 ? 'item' : 'items'}`}>
             <ShoppingCart size={20} aria-hidden="true" />
-            {count > 0 && <span className="absolute top-0.5 right-0.5 min-w-4 rounded-full bg-white px-1 text-center text-[.65rem] tabular-nums text-black">{count}</span>}
+            {count > 0 && <span className="absolute top-0.5 right-0.5 min-w-4 rounded-full bg-white px-1 text-center text-xs tabular-nums text-black">{count}</span>}
           </Link>
         </nav>
       </div>
