@@ -88,12 +88,12 @@ export function StoreHeader({ announcement }: { announcement?: Banner }) {
         </nav>
       </div>
     </header>
-    <dialog ref={dialog} id="shop-mobile-links" className="fixed inset-y-0 left-0 m-0 h-dvh max-h-none w-[min(80vw,22rem)] max-w-none border-r border-neutral-200 bg-white p-0 text-black shadow-xl backdrop:bg-black/45"
+    <dialog ref={dialog} id="shop-mobile-links" className="interface-drawer interface-drawer--side"
       onClose={() => { setMenu(false); if (menuButton.current?.offsetWidth) menuButton.current.focus(); }}
       onClick={event => { if (event.target === event.currentTarget) setMenu(false); }}
       aria-label="Mobile navigation">
       <div className="min-h-full pb-5">
-        <div className="sticky top-0 z-10 flex items-center justify-between gap-2 border-b border-neutral-200 bg-white py-1 pr-2 pl-4">
+        <div className="interface-drawer-heading sticky top-0 z-10 bg-white px-4">
           <h2 className="text-base font-bold">Menu</h2>
           <button type="button" autoFocus className="grid size-11 place-items-center rounded-md hover:bg-neutral-100" aria-label="Close menu" onClick={closeMenu}><X size={20} aria-hidden="true" /></button>
         </div>

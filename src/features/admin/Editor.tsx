@@ -332,7 +332,7 @@ export function Editor({ title, fields, initial, onSave, onClose, description, p
   </>;
 
   return <dialog ref={popup} aria-labelledby={heading}
-    className="m-auto max-h-[90dvh] w-[min(94vw,56rem)] overflow-auto rounded-lg border border-neutral-200 bg-white p-4 shadow-xl backdrop:bg-black/50 sm:p-6 print:hidden"
+    className="interface-drawer interface-drawer--modal max-w-4xl"
     onCancel={(event) => {
       if (event.target !== event.currentTarget) return;
       event.preventDefault();

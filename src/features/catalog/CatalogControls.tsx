@@ -67,14 +67,14 @@ export function CatalogControls({ search, apply, count, packSizes }: {
       {count !== undefined && <p className="text-sm text-neutral-600" role="status">{count} {count === 1 ? 'style' : 'styles'}</p>}
     </div>
     {createPortal(<button type="button" aria-label="Open filters" aria-haspopup="dialog" aria-controls={drawerId}
-        className={`${buttonPrimary} fixed right-4 bottom-[calc(4.25rem+env(safe-area-inset-bottom))] z-40 size-12 p-0! shadow-md md:hidden`}
+        className={`mobile-filter-trigger fixed right-4 bottom-[calc(4.25rem+env(safe-area-inset-bottom))] z-40 grid size-12 place-items-center rounded-md border border-black bg-black p-0 text-white hover:bg-neutral-800 shadow-md md:hidden`}
         onClick={() => drawer.current?.showModal()}>
         <SlidersHorizontal size={19} aria-hidden="true" />
       </button>, document.body)}
     <dialog ref={drawer} id={drawerId} aria-labelledby={drawerTitle}
-      className="fixed inset-x-0 top-auto bottom-0 m-0 max-h-[85dvh] w-full max-w-none overflow-y-auto rounded-t-md border border-neutral-200 bg-white px-4 pt-4 pb-[calc(1rem+env(safe-area-inset-bottom))] text-neutral-950 backdrop:bg-black/45">
+      className="interface-drawer interface-drawer--bottom">
       <div className="grid gap-4">
-        <div className="flex items-center justify-between gap-2">
+        <div className="interface-drawer-heading">
           <h2 id={drawerTitle} className="text-xl font-bold">Filter and sort</h2>
           <button type="button" className="grid size-11 place-items-center rounded-md border border-neutral-300" aria-label="Close filters" onClick={() => drawer.current?.close()}>
             <X size={18} aria-hidden="true" />

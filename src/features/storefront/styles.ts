@@ -1,7 +1,7 @@
 export const contentWidth = 'w-full px-[clamp(1rem,3.8vw,6rem)]';
 export const pageSection = `${contentWidth} min-h-[48vh] min-w-0 scroll-mt-20 py-[clamp(1.5rem,4vw,3.5rem)]`;
 
-const buttonBase = 'inline-flex min-h-12 min-w-0 max-w-full items-center justify-center rounded-md border px-5 py-2.5 text-center text-sm leading-snug font-[670] whitespace-nowrap no-underline motion-safe:transition-colors';
+const buttonBase = 'interface-action inline-flex items-center justify-center border text-center text-sm font-[670] no-underline motion-safe:transition-colors';
 
 export const buttonPrimary = `${buttonBase} border-black bg-black text-white hover:bg-neutral-800 disabled:hover:bg-black`;
 export const buttonOutline = `${buttonBase} border-[#111] text-[#111] hover:bg-[#ebebeb] disabled:hover:bg-transparent`;
@@ -25,4 +25,4 @@ export const fieldLegend = 'px-[.35rem] text-[1.05rem] font-[760]';
 export const optionalLabel = 'font-normal leading-[1.45] text-neutral-600';
 export const primarySubmit = `${buttonPrimary} disabled:cursor-not-allowed disabled:opacity-50`;
 
-export const campaignActions = 'flex min-w-0 flex-wrap items-center gap-2 [&>*]:h-12 [&>*]:w-full sm:[&>*]:w-48 [&>*]:max-w-full [&>*]:rounded-md [&>*]:px-3 [&>*]:whitespace-nowrap';
+export const campaignActions = 'flex min-w-0 flex-wrap items-center gap-2';

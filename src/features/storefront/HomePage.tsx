@@ -1,4 +1,4 @@
-import { ArrowRight, ArrowUpRight, Boxes, ChevronDown, Ruler, Truck } from 'lucide-react';
+import { Boxes, ChevronDown, Ruler, Truck } from 'lucide-react';
 import { Link } from 'react-router-dom';
 import { Brand } from '../../components/Brand';
 import { Failure } from '../../components/Page';
@@ -20,9 +20,7 @@ import { buttonWhite, contentWidth, underlinedLink } from './styles';
 
 const title = 'font-display text-[clamp(1.45rem,3vw,2.75rem)] leading-[1.12] font-[720] tracking-[-.045em] text-balance';
 const section = `${contentWidth} scroll-mt-20 py-[clamp(2.25rem,5.5vw,5rem)]`;
-const actionLink = 'group inline-flex min-h-12 w-fit items-center justify-center gap-3 rounded-md border px-5 py-3 text-sm font-semibold no-underline motion-safe:transition-colors';
-const lightLink = `${actionLink} border-transparent bg-[#fafafa] text-[#171717] hover:bg-white`;
-const arrow = 'shrink-0 motion-safe:transition-transform motion-safe:group-hover:translate-x-0.5';
+const lightLink = buttonWhite;
 function HomeHero({ banner }: { banner: Banner }) {
   const source = bannerArtwork(banner) ? banner : exportBanner;
   return <article className="relative isolate flex min-h-[clamp(13rem,60vw,23rem)] items-end overflow-hidden bg-black text-white md:min-h-[clamp(27rem,40vw,38rem)] md:items-center">
@@ -32,7 +30,7 @@ function HomeHero({ banner }: { banner: Banner }) {
       <div className="mb-1 hidden rounded-sm bg-black/55 px-2 py-1 text-white md:block"><Brand inverse className="w-[145px]" /></div>
       <h2 lang={contentLanguage(banner.headline)} className="max-w-[28ch] font-display text-[clamp(1.625rem,4.3vw,4rem)] leading-tight font-bold text-balance wrap-anywhere md:max-w-[18ch]">{banner.headline}</h2>
       {banner.body && <p lang={contentLanguage(banner.body)} className="max-w-[38ch] text-sm leading-relaxed text-neutral-100 md:text-base">{banner.body}</p>}
-      <Link className={`${buttonWhite} mt-1 gap-2 max-md:min-h-10 max-md:px-3 max-md:py-1.5 md:mt-2`} to={bannerLink(banner.destination, '/shop')}>{banner.cta || banner.ctaLabel || banner.ctaText || 'Shop the collection'}<ArrowRight size={16} aria-hidden="true" /></Link>
+      <Link className={`${buttonWhite} mt-1 md:mt-2`} to={bannerLink(banner.destination, '/shop')}><span className="min-w-0 truncate">{banner.cta || banner.ctaLabel || banner.ctaText || 'Shop the collection'}</span></Link>
     </div>
     <img src="/brand/comfort-skin-logo.webp" width="22" height="22" alt=""
       className="absolute right-3 bottom-2 size-[22px] rounded-sm bg-white object-contain md:hidden" />
@@ -84,7 +82,7 @@ function BrandCollection({ collections, products }: { collections: Collection[];
         <div>
           <h2 lang="bn" className={title}>ব্র্যান্ডগুলো দেখুন</h2>
         </div>
-        <Link className={`${underlinedLink} gap-2 text-sm font-semibold`} to="/shop">View all products <ArrowRight size={16} aria-hidden="true" /></Link>
+        <Link className={`${underlinedLink} gap-2 text-sm font-semibold`} to="/shop">View all products</Link>
       </div>
       <div className="grid gap-3 sm:grid-cols-3 lg:gap-4">
         {featuredBrands.map(({ name, key, logo }) => {
@@ -93,7 +91,7 @@ function BrandCollection({ collections, products }: { collections: Collection[];
             className="group grid min-w-0 overflow-hidden rounded-md border border-neutral-200 bg-neutral-50 no-underline hover:border-neutral-950 motion-safe:transition-colors">
             <div className="flex min-h-20 items-center justify-between gap-3 p-4 sm:p-5">
               <img className="h-7 w-32 max-w-full object-contain object-left sm:h-10 sm:w-40" src={`/brand/retail/${logo}`} alt="" loading="lazy" />
-              <ArrowUpRight className={`${arrow}`} size={19} aria-hidden="true" />
+
             </div>
           </Link>;
         })}
@@ -107,7 +105,7 @@ function FeaturedProducts({ products }: { products: Product[] }) {
     <div className={section}>
       <div className="mb-6 flex flex-wrap items-end justify-between gap-3 lg:mb-9">
         <h2 lang="bn" id="featured-title" className={title}>পছন্দের কালেকশন</h2>
-        <Link className={`${underlinedLink} gap-2 text-sm font-semibold`} to="/shop">Shop all products <ArrowRight size={16} /></Link>
+        <Link className={`${underlinedLink} gap-2 text-sm font-semibold`} to="/shop">Shop all products</Link>
       </div>
       <ProductGrid products={products.slice(0, 6)} />
     </div>
@@ -123,8 +121,8 @@ function ShopCategories({ products }: { products: Product[] }) {
   }
   if (!categories.size) return null;
   return <section className={`${contentWidth} py-7 md:py-10`} aria-labelledby="store-categories">
-    <div className="mb-4 flex items-center gap-4 before:h-px before:flex-1 before:bg-neutral-200 after:h-px after:flex-1 after:bg-neutral-200 md:mb-6">
-      <h2 lang="bn" id="store-categories" className="text-center text-lg font-bold md:text-2xl">ক্যাটাগরি</h2>
+    <div className="mb-4 flex items-center gap-4 after:h-px after:flex-1 after:bg-neutral-200 md:mb-6">
+      <h2 lang="bn" id="store-categories" className={title}>ক্যাটাগরি</h2>
     </div>
     <div className="grid auto-cols-[calc(50%-0.375rem)] grid-flow-col snap-x snap-mandatory gap-3 overflow-x-auto pb-2 md:grid-flow-row md:grid-cols-3 lg:grid-cols-4">
       {[...categories.values()].map(({ category, product }) => {
@@ -134,7 +132,7 @@ function ShopCategories({ products }: { products: Product[] }) {
           className="group relative isolate aspect-square min-w-0 snap-start overflow-hidden rounded-md border border-neutral-200 bg-neutral-100 no-underline outline-offset-[-4px]">
           <CatalogImage image={imageAt(product, 0)} className="size-full object-contain mix-blend-multiply" sizes="(max-width: 767px) 48vw, (max-width: 1023px) 32vw, 24vw" />
           <div className="absolute inset-x-0 bottom-0 flex items-center justify-between gap-2 bg-black px-2.5 py-2 text-xs font-semibold text-white sm:px-4 sm:py-3 sm:text-sm">
-            <span lang={contentLanguage(label)} className="min-w-0 wrap-anywhere">{label}</span><ArrowRight size={15} className="shrink-0" aria-hidden="true" />
+            <span lang={contentLanguage(label)} className="min-w-0 wrap-anywhere">{label}</span>
           </div>
         </Link>;
       })}
@@ -164,7 +162,7 @@ function ShoppingGuide() {
           <Ruler size={28} strokeWidth={1.5} className="mb-5" aria-hidden="true" />
           <h2 lang="bn" id="fit-title" className={title}>সঠিক সাইজ বেছে নিন</h2>
           <p lang="bn" className="mt-4 max-w-[38ch] leading-relaxed text-[#dbdbdb]">কোমরের মাপ নিন, তারপর সাইজ চার্টে মিলিয়ে দেখুন।</p>
-          <Link className={`${lightLink} mt-6`} to="/size-guide">View the size guide <ArrowUpRight size={16} aria-hidden="true" /></Link>
+          <Link className={`${lightLink} mt-6`} to="/size-guide">View the size guide</Link>
         </div>
       </div>
     </section>
@@ -173,10 +171,9 @@ function ShoppingGuide() {
         <h2 lang="bn" id="help-heading" className={`${title} lg:col-span-2`}>কেনাকাটার আগে জেনে নিন</h2>
         <ul className="min-w-0 divide-y divide-[#d3d3d3] border-y border-[#d3d3d3]">
           {shoppingLinks.map(({ title, text, to, Icon }) => <li key={to}>
-            <Link to={to} className="group grid min-h-14 grid-cols-[auto_minmax(0,1fr)_auto] items-start gap-3 rounded-md px-0 py-3 no-underline motion-safe:transition-colors hover:bg-[#f0f0f0] sm:px-2">
+            <Link to={to} className="group grid min-h-14 grid-cols-[auto_minmax(0,1fr)] items-start gap-3 rounded-md px-0 py-3 no-underline motion-safe:transition-colors hover:bg-[#f0f0f0] sm:px-2">
               <Icon size={21} strokeWidth={1.75} className="mt-0.5" aria-hidden="true" />
               <span><strong className="block font-semibold">{title}</strong><span lang="bn" className="block text-sm text-[#505050]">{text}</span></span>
-              <ArrowRight size={16} className={`${arrow} mt-1`} aria-hidden="true" />
             </Link>
           </li>)}
         </ul>
@@ -184,7 +181,7 @@ function ShoppingGuide() {
           {questions.map(({ question, answer, path, link }) => <details key={question} className="group border-b border-[#d3d3d3] last:border-b-0">
             <summary lang="bn" className="flex min-h-14 cursor-pointer list-none items-center justify-between gap-3 py-3 font-semibold [&::-webkit-details-marker]:hidden">{question}<ChevronDown className="shrink-0 motion-safe:transition-transform group-open:rotate-180" size={18} aria-hidden="true" /></summary>
             <p lang="bn" className="max-w-[59ch] text-[#505050]">{answer}</p>
-            <Link className={`${underlinedLink} mb-2 gap-1.5 text-sm font-semibold`} to={path}>{link}<ArrowRight size={14} aria-hidden="true" /></Link>
+            <Link className={`${underlinedLink} mb-2 gap-1.5 text-sm font-semibold`} to={path}>{link}</Link>
           </details>)}
         </div>
       </div>

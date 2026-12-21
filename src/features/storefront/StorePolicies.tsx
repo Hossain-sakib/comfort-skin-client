@@ -57,7 +57,7 @@ export function CookieNotice() {
 
   return <>
     <button type="button" className="min-h-10 text-sm underline underline-offset-4" onClick={() => setShowPreferences(true)}>Cookie preferences</button>
-    {(showPreferences || choice === null) && <section aria-label="Cookie notice" className="fixed inset-x-3 bottom-17 z-40 ml-auto grid max-w-md gap-3 rounded-lg border border-neutral-300 bg-white p-4 text-sm text-neutral-950 shadow-xl md:right-5 md:bottom-5 md:left-auto">
+    {(showPreferences || choice === null) && <section aria-label="Cookie notice" className="store-cookie-notice fixed inset-x-3 bottom-17 z-40 ml-auto grid max-w-md gap-3 rounded-lg border border-neutral-300 bg-white p-4 text-sm text-neutral-950 shadow-xl md:right-5 md:bottom-5 md:left-auto">
       <p>Essential cookies support sign-in and checkout. {pixelId && 'Optional marketing cookies help measure our Meta ads. '}<Link className="underline" to="/privacy">Privacy policy</Link></p>
       <div className="flex flex-wrap gap-2">
         <button type="button" className={pixelId ? buttonOutline : buttonPrimary} onClick={() => save('accepted')}>Accept essential cookies</button>

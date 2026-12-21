@@ -47,7 +47,7 @@ export function ProviderConnections({ category, extraChoices }: { category: Cate
       </li>)}
     </ul>}
     {selected && <CredentialForm key={selected.id} provider={selected} storageReady={Boolean(settings.data?.storageReady)} refresh={settings.retry} />}
-    <dialog ref={picker} aria-label={category === 'payment' ? 'Add payment method' : 'Add courier'} className="m-auto w-[calc(100%-2rem)] max-w-md rounded-md border border-neutral-200 bg-white p-4 backdrop:bg-black/40">
+    <dialog ref={picker} aria-label={category === 'payment' ? 'Add payment method' : 'Add courier'} className="interface-drawer interface-drawer--modal max-w-md">
       <div className="grid gap-3">
         <h3 className="font-semibold">{category === 'payment' ? 'Choose a payment method' : 'Choose a courier'}</h3>
         {extraChoices?.(close)}

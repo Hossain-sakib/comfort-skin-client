@@ -8,7 +8,7 @@ import { PasswordChange } from '../account/PasswordChange';
 import { Preloader } from '../../components/Preloader';
 import { Fragment, useEffect, useRef, useState, type FormEvent, type ReactNode } from 'react';
 import { Link, Navigate, NavLink, Route, Routes, useLocation, useParams, useSearchParams } from 'react-router-dom';
-import { Archive, ArrowDownToLine, ArrowRight, Boxes, ChevronDown, ChartNoAxesCombined, ClipboardList, Eye, EyeOff, Layers3, LogOut, Menu, Package, Pencil, Plus, Search, Settings, Store, Tag, UsersRound, Warehouse, X } from 'lucide-react';
+import { Archive, ArrowDownToLine, Boxes, ChevronDown, ChartNoAxesCombined, ClipboardList, Eye, EyeOff, Layers3, LogOut, Menu, Package, Pencil, Plus, Search, Settings, Store, Tag, UsersRound, Warehouse, X } from 'lucide-react';
 import { api, ApiError, type Role, type User } from '../../lib/api';
 import { useResource } from '../storefront/model';
 import { Brand } from '../../components/Brand';
@@ -108,7 +108,7 @@ export default function Admin() {
     setMenu(false);
     setPageSearch('');
   }
-  const headerActionClass = 'max-[760px]:size-11 max-[760px]:px-0';
+  const headerActionClass = 'interface-action--icon max-[760px]:size-11 max-[760px]:px-0';
 
   return <div className="min-h-screen bg-[#f2f2f2] pb-[calc(3.6rem+env(safe-area-inset-bottom))] text-neutral-950 [--font-display:var(--font-sans)] min-[761px]:pb-0 print:bg-white">
     <a className="sr-only z-10 bg-white p-2 focus:not-sr-only focus:absolute focus:top-2 focus:left-2" href="#admin-content">Skip to workspace</a>
@@ -116,7 +116,7 @@ export default function Admin() {
       <AdminButton size="icon" className="min-[761px]:hidden" aria-label="Toggle workspace navigation" aria-expanded={menu} aria-controls="admin-navigation" onClick={() => setMenu(open => !open)}>
         {menu ? <X size={19} aria-hidden="true" /> : <Menu size={19} aria-hidden="true" />}
       </AdminButton>
-      <Link to="/admin" aria-label="Comfort Skin workspace" className="w-[88px] shrink-0 min-[360px]:w-[116px] min-[761px]:w-[179px]"><Brand className="w-full" /></Link>
+      <Link to="/admin" aria-label="Comfort Skin workspace" className="w-[44px] shrink-0 max-[359px]:[&_img]:w-8 max-[359px]:[&_span>span]:hidden min-[360px]:w-[116px] min-[761px]:w-[179px]"><Brand className="w-full" /></Link>
       <div className={`${actionGroup} ml-auto flex-nowrap`}>
         <Link to="/" className={`${adminActionClass()} ${headerActionClass}`}><Store size={16} aria-hidden="true" /><span className="max-[760px]:sr-only">Storefront</span></Link>
         <WorkspaceNotifications counts={dashboard} />
@@ -263,7 +263,7 @@ function Dashboard({ user, summary, failure }: { user: User; summary?: Row; fail
     {quickLinks.length > 0 && <div className="mb-5 grid gap-2 sm:grid-cols-2 sm:gap-3 lg:grid-cols-3" aria-label="Quick actions">
       {quickLinks.map(({ id, title, Icon }) => <Link to={`/admin/${id}`} key={id} className="group flex min-h-16 min-w-0 items-center gap-3 rounded-lg border border-[#dfdfdf] bg-white px-4 py-3 text-sm font-semibold no-underline hover:border-neutral-400 focus-visible:outline-2 motion-safe:transition-colors">
         {Icon && <span className="grid size-9 shrink-0 place-items-center rounded-xl bg-[#ededed]" aria-hidden="true"><Icon size={18} /></span>}
-        <span className="min-w-0 wrap-anywhere"><span className="block">{title}</span><span className="mt-0.5 block text-xs font-normal text-neutral-600">{shortcutDetails[id]}</span></span><ArrowRight size={16} className="ml-auto shrink-0" aria-hidden="true" />
+        <span className="min-w-0 wrap-anywhere"><span className="block">{title}</span><span className="mt-0.5 block text-xs font-normal text-neutral-600">{shortcutDetails[id]}</span></span>
       </Link>)}
     </div>}
     {failure && <AdminNotice error>{failure}</AdminNotice>}
@@ -456,7 +456,7 @@ function ResourcePage({ resource, role }: { resource: Resource; role: Role }) {
       <RecordDetails row={selected} />
       <div className={`${actionGroup} mt-4 print:hidden`}>
         {editable && !['/admin/purchase-orders', '/admin/users'].includes(resource.path) && <AdminButton onClick={() => edit(selected)}>Edit</AdminButton>}
-        {inProductSection && <Link className={adminActionClass()} to={`/admin/variants?product=${encodeURIComponent(rowId(selected))}`}>Manage colours and sizes <ArrowRight size={16} aria-hidden="true" /></Link>}
+        {inProductSection && <Link className={adminActionClass()} to={`/admin/variants?product=${encodeURIComponent(rowId(selected))}`}>Manage colours and sizes</Link>}
         {resource.path === '/admin/banners' && <AdminButton onClick={() => void showPreview(selected)}>Preview banner</AdminButton>}
         {resource.path === '/admin/orders' && (selected.invoiceNumber
           ? <AdminButton onClick={() => window.print()}>Print invoice</AdminButton>
@@ -503,8 +503,8 @@ function ResourcePage({ resource, role }: { resource: Resource; role: Role }) {
           <h2 className="font-display text-lg font-bold tracking-tight">Manage the shop catalog</h2>
           <p className="mt-1 text-sm text-neutral-700">Upload photos and set prices and stock in Add product.</p>
         </div>
-        {savedProductId && <Link className={adminActionClass('primary')} to={`/admin/variants?product=${encodeURIComponent(savedProductId)}`}>Manage variants <ArrowRight size={16} /></Link>}
-        <Link className={adminActionClass()} to="/shop">View storefront <ArrowRight size={16} /></Link>
+        {savedProductId && <Link className={adminActionClass('primary')} to={`/admin/variants?product=${encodeURIComponent(savedProductId)}`}>Manage variants</Link>}
+        <Link className={adminActionClass()} to="/shop">View storefront</Link>
       </div>
     </AdminPanel>}
     {(status || failure) && <div className="fixed right-3 bottom-17 z-40 w-[min(calc(100vw-1.5rem),25rem)] rounded-md border border-neutral-300 bg-white p-2 shadow-xl motion-safe:transition-[opacity,translate] motion-safe:starting:translate-y-2 motion-safe:starting:opacity-0 md:right-5 md:bottom-5 print:hidden">

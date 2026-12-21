@@ -215,23 +215,23 @@ function CheckoutForm({ settings, refreshSettings, initialProof, onOrderPlaced }
       <div className="overflow-hidden rounded-md border border-neutral-200 bg-white md:hidden">
         <table className="w-full table-fixed text-xs" aria-label="Cart items">
           <thead className="bg-black text-white">
-            <tr><th scope="col" className="px-2 py-2.5 text-left">Product</th><th scope="col" className="w-16">Price</th><th scope="col" className="w-[5.25rem]">Qty</th><th scope="col" className="w-10"><span className="sr-only">Remove</span></th></tr>
+            <tr><th scope="col" colSpan={4} className="px-3 py-2.5 text-left">Products in your cart</th></tr>
           </thead>
           <tbody className="divide-y divide-neutral-200">
-            {items.map((item, index) => <tr key={item.variantId}>
-              <td className="p-2"><Link to={`/products/${encodeURIComponent(item.slug)}?pack=${item.pack}`} className="flex min-w-0 items-center gap-1.5 no-underline hover:underline">
+            {items.map((item, index) => <tr key={item.variantId} className="grid grid-cols-[minmax(0,1fr)_auto_auto] items-center gap-x-2 gap-y-1 px-3 py-2">
+              <td className="col-span-3 py-1"><Link to={`/products/${encodeURIComponent(item.slug)}?pack=${item.pack}`} className="flex min-w-0 items-center gap-1.5 no-underline hover:underline">
                 {item.image && <img src={item.image} className="size-8 shrink-0 rounded-sm bg-neutral-50 object-contain" alt="" />}
                 <span className="min-w-0 wrap-anywhere">{item.name}<small className="block text-neutral-600">{item.size}{item.pack > 1 && ` · ${item.pack}-piece box`}</small></span>
               </Link></td>
-              <td className="text-center tabular-nums">{money(quotedLines?.[index]?.total ?? item.price * item.quantity)}</td>
+              <td className="text-left font-semibold tabular-nums"><span className="sr-only">Price: </span>{money(quotedLines?.[index]?.total ?? item.price * item.quantity)}</td>
               <td><div className="flex items-center justify-center gap-1">
-                <button className="grid size-6 place-items-center rounded border border-neutral-300" type="button"
+                <button className="grid size-11 place-items-center rounded-md border border-neutral-300" type="button"
                   disabled={busy || item.quantity <= 1} aria-label={`Decrease quantity of ${item.name}`} onClick={() => update(item.variantId, item.quantity - 1)}><Minus size={12} aria-hidden="true" /></button>
                 <span className="min-w-3 text-center tabular-nums">{item.quantity}</span>
-                <button className="grid size-6 place-items-center rounded border border-neutral-300" type="button"
+                <button className="grid size-11 place-items-center rounded-md border border-neutral-300" type="button"
                   disabled={busy || item.quantity >= Math.min(99, item.availability ?? 99)} aria-label={`Increase quantity of ${item.name}`} onClick={() => update(item.variantId, item.quantity + 1)}><Plus size={12} aria-hidden="true" /></button>
               </div></td>
-              <td className="text-center"><button className="inline-grid size-8 place-items-center rounded hover:bg-neutral-100" type="button"
+              <td className="text-center"><button className="inline-grid size-11 place-items-center rounded-md hover:bg-neutral-100" type="button"
                 disabled={busy} aria-label={`Remove ${item.name}`} onClick={() => update(item.variantId, 0)}><Trash2 size={15} aria-hidden="true" /></button></td>
             </tr>)}
           </tbody>

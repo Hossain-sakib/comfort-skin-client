@@ -41,7 +41,7 @@ function CampaignPicture({ desktop, mobile, alt, hero }: { desktop: string; mobi
   </picture>;
 }
 
-export const secondaryBannerButton = 'inline-flex min-h-12 min-w-0 items-center justify-center rounded-md border border-neutral-500 bg-neutral-800 px-2 py-2 text-center text-sm font-semibold whitespace-nowrap text-white no-underline hover:bg-neutral-700 motion-safe:transition-colors';
+export const secondaryBannerButton = 'interface-action inline-flex items-center justify-center border border-neutral-500 bg-neutral-800 text-center text-sm font-semibold text-white no-underline hover:bg-neutral-700 motion-safe:transition-colors';
 
 export function BannerFrame({ artwork, children, actions, featured = false }: {
   artwork: ReactNode;

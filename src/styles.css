@@ -36,3 +36,106 @@
     font-size: max(1rem, 16px);
   }
 }
+
+/* Shared dimensions for text actions. Icon and segmented controls keep their own hit areas. */
+.interface-action {
+  box-sizing: border-box;
+  width: min(100%, 14rem);
+  min-width: 0;
+  height: 3rem;
+  flex-shrink: 0;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+  border-radius: .375rem;
+  padding-inline: .75rem;
+  text-align: center;
+  white-space: nowrap;
+}
+
+.interface-action.w-full {
+  width: 100%;
+}
+
+.interface-action--icon {
+  width: auto;
+}
+
+.interface-drawer {
+  position: fixed;
+  margin: 0;
+  max-width: none;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  border: 1px solid #e5e5e5;
+  background: #fff;
+  color: #171717;
+  box-shadow: 0 16px 48px rgb(0 0 0 / 22%);
+}
+
+.interface-drawer::backdrop {
+  background: rgb(0 0 0 / 50%);
+}
+
+.interface-drawer--bottom {
+  inset: auto 0 0;
+  width: 100%;
+  max-height: 85dvh;
+  border-radius: .75rem .75rem 0 0;
+  padding: 1rem 1rem calc(1rem + env(safe-area-inset-bottom));
+}
+
+.interface-drawer--side {
+  inset: 0 auto 0 0;
+  width: min(88vw, 22rem);
+  height: 100dvh;
+  max-height: none;
+  border-radius: 0 .75rem .75rem 0;
+}
+
+.interface-drawer-heading {
+  display: flex;
+  min-height: 3.5rem;
+  align-items: center;
+  justify-content: space-between;
+  gap: .75rem;
+  border-bottom: 1px solid #e5e5e5;
+  padding-bottom: .25rem;
+  text-align: left;
+}
+
+@media (max-width: 767px) {
+  .interface-action:not(.interface-action--icon) {
+    width: 100%;
+  }
+
+  body:has(.store-cookie-notice) .mobile-filter-trigger {
+    visibility: hidden;
+  }
+}
+
+.interface-drawer--modal {
+  inset: 0;
+  width: calc(100% - 2rem);
+  max-height: 90dvh;
+  margin: auto;
+  border-radius: .75rem;
+  padding: 1rem;
+}
+
+@media (max-width: 760px) {
+  .interface-action--icon {
+    width: 2.75rem;
+    height: 2.75rem;
+    padding-inline: 0;
+  }
+
+  .interface-drawer--modal {
+    inset: auto 0 0;
+    width: 100%;
+    max-width: none;
+    margin: 0;
+    border-radius: .75rem .75rem 0 0;
+    padding-bottom: calc(1rem + env(safe-area-inset-bottom));
+  }
+}

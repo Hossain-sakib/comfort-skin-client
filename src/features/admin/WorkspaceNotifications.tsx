@@ -24,8 +24,8 @@ export function WorkspaceNotifications({ counts }: { counts: ReturnType<typeof u
       <Bell size={17} aria-hidden="true" />
       {entries.length > 0 && <span className="size-1.5 rounded-full bg-current" aria-hidden="true" />}
     </AdminButton>
-    <dialog ref={dialog} aria-labelledby="workspace-notifications" className="m-auto w-[min(92vw,24rem)] rounded-lg border border-neutral-200 bg-white p-4 shadow-xl backdrop:bg-black/50">
-      <div className="flex items-center justify-between gap-3">
+    <dialog ref={dialog} aria-labelledby="workspace-notifications" className="interface-drawer interface-drawer--modal max-w-md">
+      <div className="interface-drawer-heading">
         <h2 id="workspace-notifications" className="text-lg font-bold">Notifications</h2>
         <AdminButton size="icon" aria-label="Close notifications" onClick={() => dialog.current?.close()}><X size={17} /></AdminButton>
       </div>

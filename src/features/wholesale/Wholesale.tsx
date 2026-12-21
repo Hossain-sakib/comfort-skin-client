@@ -88,7 +88,7 @@ function WholesaleLanding({ banners }: { banners: Banner[] }) {
         <p lang="bn" className="max-w-[40ch] text-neutral-300">কোন ব্র্যান্ড, কী সাইজ আর কত পিস লাগবে বলুন। কী আছে আর কত দাম, আমরা জানাব।</p>
       </BannerFrame>
     </section>
-    <dialog ref={dialog} onClose={() => { if (search.has('contact')) setSearch({}, { replace: true }); }} aria-labelledby="wholesale-contact-title" className="m-auto w-[min(94vw,28rem)] rounded-lg border border-neutral-200 bg-white p-5 shadow-xl backdrop:bg-black/60">
+    <dialog ref={dialog} onClose={() => { if (search.has('contact')) setSearch({}, { replace: true }); }} aria-labelledby="wholesale-contact-title" className="interface-drawer interface-drawer--modal max-w-md">
       <div className="flex items-start justify-between gap-3">
         <h2 id="wholesale-contact-title" className="text-xl font-bold">Contact us for wholesale</h2>
         <button type="button" className="grid size-10 shrink-0 place-items-center rounded border border-neutral-200" aria-label="Close contact options" onClick={() => dialog.current?.close()}><X size={18} /></button>

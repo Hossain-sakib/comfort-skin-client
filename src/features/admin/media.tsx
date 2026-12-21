@@ -57,7 +57,7 @@ export function MediaPicker({ id, options, value, onValue }: { id: string; optio
       setQuery('');
       dialog.current?.showModal();
     }}><ImagePlus size={16} aria-hidden="true" /> Choose from Media Library</AdminButton>
-    <dialog ref={dialog} aria-labelledby={id + '-media-title'} className="m-auto max-h-[85dvh] w-[min(94vw,48rem)] overflow-auto rounded-lg border border-neutral-200 bg-white p-4 shadow-xl backdrop:bg-black/50 sm:p-5">
+    <dialog ref={dialog} aria-labelledby={id + '-media-title'} className="interface-drawer interface-drawer--modal max-w-4xl">
       <AdminPanelHeading id={id + '-media-title'} close={() => dialog.current?.close()}>Media Library</AdminPanelHeading>
       <input type="search" className={controlClass} aria-label="Search images" placeholder="Search images" value={query}
         onChange={event => setQuery(event.target.value)} onKeyDown={event => { if (event.key === 'Enter') event.preventDefault(); }} />

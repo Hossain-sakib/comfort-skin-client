@@ -7,13 +7,13 @@ export const fieldLabelClass = 'grid min-w-0 gap-y-1 text-sm font-semibold';
 export const formGridClass = 'grid grid-cols-[repeat(auto-fit,minmax(min(100%,13.75rem),1fr))] items-stretch gap-x-3 gap-y-3';
 
 export function adminActionClass(tone: 'primary' | 'secondary' = 'secondary', size: 'normal' | 'small' | 'icon' = 'normal') {
-  const base = `inline-flex max-w-full cursor-pointer items-center justify-center gap-2 rounded-md border text-center text-sm leading-snug font-semibold wrap-anywhere no-underline motion-safe:transition-colors disabled:cursor-wait disabled:opacity-70 [&>svg]:shrink-0 ${focusRing}`;
+  const base = `inline-flex max-w-full cursor-pointer items-center justify-center gap-2 rounded-md border text-center text-sm leading-snug font-semibold whitespace-nowrap no-underline motion-safe:transition-colors disabled:cursor-wait disabled:opacity-70 [&>svg]:shrink-0 ${focusRing}`;
   const color = tone === 'primary'
     ? 'border-neutral-950 bg-neutral-950 text-white hover:bg-neutral-800'
     : 'border-neutral-300 bg-white text-neutral-950 hover:bg-neutral-100';
   const dimensions = size === 'icon' ? 'size-11 shrink-0'
-    : size === 'small' ? 'min-h-11 px-2.5 py-1 min-[761px]:min-h-9'
-      : 'min-h-11 px-3 py-2';
+    : size === 'small' ? 'h-12 px-3'
+      : 'interface-action';
   return `${base} ${color} ${dimensions}`;
 }
 
@@ -41,7 +41,7 @@ export function AdminPanelHeading({ children, close, id, as: Heading = 'h2' }: {
 }
 
 export function AdminPageHeading({ group, title, children }: { group?: string; title: string; children?: ReactNode }) {
-  return <div className="mb-6 flex flex-wrap items-end justify-between gap-3 print:hidden">
+  return <div className="mb-6 flex flex-wrap items-end justify-between gap-3 text-left print:hidden">
     <div className="min-w-0">
       {group && <p className="mb-1 text-sm font-semibold text-neutral-600">{group}</p>}
       <h1 className="m-0 font-display text-[clamp(1.55rem,3vw,2.65rem)] leading-[1.03] font-bold tracking-[-0.05em] wrap-anywhere">{title}</h1>
