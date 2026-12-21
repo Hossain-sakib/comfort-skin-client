@@ -56,25 +56,25 @@ const retailBanner: Banner = {
 };
 
 const boxBanner: Banner = {
-  id: 'home-three-piece', placement: 'hero', headline: 'পছন্দের রঙে এক বক্স',
-  body: 'এক বক্সে রাখতে পারেন আপনার পছন্দের কয়েকটি রং।',
+  id: 'home-three-piece', placement: 'hero', headline: 'নিজের পছন্দের বক্স',
+  body: 'এক বক্সে পছন্দের রংগুলো নিন।',
   cta: 'Browse trunks', destination: '/shop',
   desktopImage: fashionDetails, mobileImage: fashionDetailsMobile,
   alt: 'Folded navy and olive cotton beside a kraft box',
 };
 
 const accessoriesBanner: Banner = {
-  id: 'accessories-preview', placement: 'hero', headline: 'নতুন কিছু আসছে',
-  body: 'শিগগিরই পাবেন ঘড়ি, সানগ্লাস, বেল্ট আর ক্যাপ।',
+  id: 'accessories-preview', placement: 'hero', headline: 'নতুন কালেকশন আসছে',
+  body: 'আসছে ঘড়ি, সানগ্লাস, বেল্ট আর ক্যাপ।',
   cta: 'Shop the collection', destination: '/shop',
   desktopImage: accessoriesStudio, mobileImage: accessoriesEditorial,
   alt: 'Watch, belt, cap and sunglasses on warm stone',
 };
 
 const featuredBrands = [
-  { key: 'jockey', name: 'Jockey', logo: 'jockey.png', caption: 'ভিন্ন রঙের কোমরব্যান্ড।' },
-  { key: 'tommy-hilfiger', name: 'Tommy Hilfiger', logo: 'tommy-hilfiger.svg', caption: 'কোমরব্যান্ডে ব্র্যান্ডের চেনা পতাকার নকশা।' },
-  { key: 'calvin-klein', name: 'Calvin Klein', logo: 'calvin-klein.svg', caption: 'হালকা রং, চেক আর প্রিন্ট।' },
+  { key: 'jockey', name: 'Jockey', logo: 'jockey.png' },
+  { key: 'tommy-hilfiger', name: 'Tommy Hilfiger', logo: 'tommy-hilfiger.svg' },
+  { key: 'calvin-klein', name: 'Calvin Klein', logo: 'calvin-klein.svg' },
 ];
 
 function BrandCollection({ collections, products }: { collections: Collection[]; products: Product[] }) {
@@ -87,14 +87,13 @@ function BrandCollection({ collections, products }: { collections: Collection[];
         <Link className={`${underlinedLink} gap-2 text-sm font-semibold`} to="/shop">View all products <ArrowRight size={16} aria-hidden="true" /></Link>
       </div>
       <div className="grid gap-3 sm:grid-cols-3 lg:gap-4">
-        {featuredBrands.map(({ name, key, logo, caption }) => {
+        {featuredBrands.map(({ name, key, logo }) => {
           const collection = collections.find((entry) => (entry.slug === key || entry.slug === `brand-${key}`) && products.some((product) => inCollection(product, entry)));
           return <Link key={key} aria-label={`Shop ${name}`} to={collection ? `/collections/${encodeURIComponent(collection.slug)}` : `/shop?q=${encodeURIComponent(name)}`}
             className="group grid min-w-0 overflow-hidden rounded-md border border-neutral-200 bg-neutral-50 no-underline hover:border-neutral-950 motion-safe:transition-colors">
-            <div className="grid grid-cols-[minmax(0,1fr)_auto] content-center items-center gap-x-3 gap-y-1.5 p-3 sm:gap-y-3 sm:p-5">
+            <div className="flex min-h-20 items-center justify-between gap-3 p-4 sm:p-5">
               <img className="h-7 w-32 max-w-full object-contain object-left sm:h-10 sm:w-40" src={`/brand/retail/${logo}`} alt="" loading="lazy" />
-              <ArrowUpRight className={`${arrow} col-start-2 row-span-2 row-start-1`} size={19} aria-hidden="true" />
-              <p lang="bn" className="row-start-2 text-xs text-neutral-700 sm:text-sm">{caption}</p>
+              <ArrowUpRight className={`${arrow}`} size={19} aria-hidden="true" />
             </div>
           </Link>;
         })}

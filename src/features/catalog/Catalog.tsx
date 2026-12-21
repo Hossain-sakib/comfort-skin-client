@@ -325,7 +325,7 @@ export function SizeGuide() {
         : <Preloader label="Loading size guidance…" />)}
       {!slug && <>
         <h2 className="font-display text-2xl font-bold tracking-[-.035em]">Measure your waist</h2>
-        <p lang="bn">কোমরব্যান্ড যেখানে থাকবে, সেখানে ফিতা দিয়ে মাপ নিন। ফিতা সোজা রাখুন, বেশি টানবেন না।</p>
+        <p lang="bn">কোমরের মাপ নিতে ফিতা সোজা রাখুন। বেশি টানবেন না।</p>
         <p lang="bn">পণ্যের পাতায় সাইজ চার্ট দেখে মাপ মিলিয়ে নিন। সব ব্র্যান্ড বা ডিজাইনের মাপ এক রকম হয় না।</p>
       </>}
       {guidance && <p className="whitespace-pre-wrap">{guidance}</p>}

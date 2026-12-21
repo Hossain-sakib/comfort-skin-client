@@ -23,7 +23,7 @@ import { asRow, dataRows, display, rowId, string, type Row } from './model';
 import { AdminButton, AdminNotice, AdminPageHeading, AdminPanel, AdminPanelHeading, adminActionClass, controlClass, fieldLabelClass } from './ui';
 
 const staff = (user: User | null): user is User => Boolean(user && user.role !== 'customer');
-const groups = [
+const navigationGroups = [
   { name: 'Catalog', Icon: Package },
   { name: 'Orders and customers', Icon: ClipboardList },
   { name: 'Stock and purchasing', Icon: Warehouse },
@@ -32,6 +32,13 @@ const groups = [
   { name: 'Reports', Icon: ChartNoAxesCombined },
   { name: 'Settings', Icon: Settings },
 ];
+const pageSearchTerms: Record<string, string> = {
+  banners: 'CMS homepage carousel announcement campaign',
+  variants: 'price size colour color swatches pack',
+  inventory: 'stock quantity',
+  'shipping-methods': 'delivery courier free shipping',
+  'payment-methods': 'checkout COD payment gateway',
+};
 const label = (value: string) => ({
   sku: 'SKU', id: 'ID', storefrontStatus: 'Storefront', onHand: 'On hand', createdAt: 'Created in Dhaka', startsAt: 'Starts at', endsAt: 'Ends at',
 }[value] ?? titleCase(value));
@@ -78,10 +85,21 @@ export default function Admin() {
   visible.push(['account', { title: 'My account', group: 'Settings' }]);
   if (user.role === 'admin') visible.push(['marketing', { title: 'Meta marketing', group: 'Store content' }]);
   const pageQuery = pageSearch.trim().toLowerCase();
-  const matchedPages = visible.filter(([key, page]) => {
-    const terms = key === 'banners' ? ' CMS homepage carousel announcement campaign' : key === 'variants' ? ' price size colour color swatches pack' : key === 'inventory' ? ' stock quantity' : '';
-    return `${page.title} ${page.group}${terms}`.toLowerCase().includes(pageQuery);
-  });
+  const matchedPages = new Map(visible.filter(([key, page]) =>
+    `${page.title} ${page.group} ${pageSearchTerms[key] ?? ''}`.toLowerCase().includes(pageQuery)));
+  const primaryPages = primaryResources.filter(({ id }) => matchedPages.has(id));
+  const groupedPages = new Map<string, [string, { title: string; group: string }][]>();
+  for (const entry of matchedPages) {
+    if (primaryPages.some(page => page.id === entry[0])) continue;
+    const group = entry[1].group;
+    const entries = groupedPages.get(group);
+    if (entries) entries.push(entry);
+    else groupedPages.set(group, [entry]);
+  }
+  function closeNavigation() {
+    setMenu(false);
+    setPageSearch('');
+  }
   const headerActionClass = 'max-[760px]:size-11 max-[760px]:px-0';
 
   return <div className="min-h-screen bg-[#f2f2f2] pb-[calc(3.6rem+env(safe-area-inset-bottom))] text-neutral-950 [--font-display:var(--font-sans)] min-[761px]:pb-0 print:bg-white">
@@ -115,8 +133,8 @@ export default function Admin() {
         </div>
         <nav aria-label="Workspace">
           <NavLink className={workspaceNav} to="/admin" end onClick={() => setMenu(false)}><Layers3 size={17} aria-hidden="true" />Overview</NavLink>
-          {primaryResources.filter(({ id }) => matchedPages.some(([key]) => key === id)).map(({ id, title, Icon }) =>
-            <NavLink className={workspaceNav} key={id} to={`/admin/${id}`} onClick={() => { setMenu(false); setPageSearch(''); }}>
+          {primaryPages.map(({ id, title, Icon }) =>
+            <NavLink className={workspaceNav} key={id} to={`/admin/${id}`} onClick={closeNavigation}>
               {Icon && <Icon size={17} aria-hidden="true" />}{title}
             </NavLink>)}
           <label className="relative mt-3 block">
@@ -124,17 +142,18 @@ export default function Admin() {
             <input type="search" aria-label="Find a dashboard page" value={pageSearch} onChange={(event) => setPageSearch(event.target.value)}
               placeholder="Find a page" className="min-h-11 w-full rounded border border-neutral-300 bg-neutral-50 py-2 pr-2 pl-9 text-sm text-neutral-950 placeholder:text-neutral-600" />
           </label>
-          {pageQuery && matchedPages.length === 0 && <p className="px-2 py-3 text-sm text-neutral-600" role="status">No pages match.</p>}
-          {groups.map(({ name: group, Icon }) => {
-            const entries = matchedPages.filter(([key, definition]) => definition.group === group && !primaryResources.some(page => page.id === key));
+          {pageQuery && matchedPages.size === 0 && <p className="px-2 py-3 text-sm text-neutral-600" role="status">No pages match.</p>}
+          {navigationGroups.map(({ name: group, Icon }) => {
+            const entries = groupedPages.get(group);
+            if (!entries?.length) return null;
             const active = entries.some(([key]) => location.pathname === `/admin/${key}`);
-            return entries.length > 0 && <details className="group mt-2 rounded-md" key={group + (active ? '-active' : '')} open={Boolean(pageQuery) || active || undefined}>
+            return <details className="group mt-2 rounded-md" key={group + (active ? '-active' : '')} open={Boolean(pageQuery) || active || undefined}>
               <summary className="flex min-h-11 cursor-pointer list-none items-center gap-2 rounded-md px-3 text-sm font-semibold hover:bg-neutral-100 [&::-webkit-details-marker]:hidden">
                 <Icon size={17} className="shrink-0" aria-hidden="true" />{group}<ChevronDown size={15} className="ml-auto shrink-0 transition-transform group-open:rotate-180" aria-hidden="true" />
               </summary>
               <div className="grid gap-1 p-1">
                 {entries.map(([key, definition]) => (
-                  <NavLink className={workspaceNav} key={key} to={`/admin/${key}`} onClick={() => { setMenu(false); setPageSearch(''); }}>
+                  <NavLink className={workspaceNav} key={key} to={`/admin/${key}`} onClick={closeNavigation}>
                     {definition.title}
                   </NavLink>
                 ))}
