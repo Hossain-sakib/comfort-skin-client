@@ -19,3 +19,16 @@
     white-space: nowrap;
   }
 }
+
+/* Mobile Safari zooms focused fields whose computed text is smaller than 16 px. */
+@media (max-width: 880px), (pointer: coarse) {
+  :where(
+    input:not([type="button"], [type="checkbox"], [type="color"], [type="file"], [type="hidden"], [type="image"], [type="radio"], [type="range"], [type="reset"], [type="submit"]),
+    select,
+    textarea,
+    [contenteditable="true"],
+    [contenteditable="plaintext-only"]
+  ) {
+    font-size: max(1rem, 16px);
+  }
+}
