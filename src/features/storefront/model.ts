@@ -1,5 +1,5 @@
 import catalogImageWidths from './catalog-image-widths.json';
-import { createContext, useContext, useEffect, useState } from 'react';
+import { createContext, useCallback, useContext, useEffect, useState } from 'react';
 import { api, type User } from '../../lib/api';
 
 export type EntityId = string | number;
@@ -125,7 +125,8 @@ export function useResource<T>(path: string | undefined) {
     return () => controller.abort();
   }, [path, revision]);
   const current = result.path === path ? result : undefined;
-  return { data: current?.data, error: current?.error, retry: () => setRevision((value) => value + 1) };
+  const retry = useCallback(() => setRevision(value => value + 1), []);
+  return { data: current?.data, error: current?.error, retry };
 }
 
 export function errorMessage(error: unknown) {

@@ -64,6 +64,13 @@ export default function Admin() {
   const [pageSearch, setPageSearch] = useState('');
   const location = useLocation();
   const dashboard = useResource<Row>(user && staff(user) ? '/admin/dashboard' : undefined);
+  const onOverview = /^\/admin\/?$/.test(location.pathname);
+  const wasOnOverview = useRef(onOverview);
+  const { retry: refreshDashboard } = dashboard;
+  useEffect(() => {
+    if (onOverview && !wasOnOverview.current) refreshDashboard();
+    wasOnOverview.current = onOverview;
+  }, [onOverview, refreshDashboard]);
   useEffect(() => {
     api<{ user: User | null }>('/auth/me').then(result => setUser(result.user)).catch(error => {
       setUser(null);
