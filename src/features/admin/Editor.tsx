@@ -63,8 +63,9 @@ export function Editor({ title, fields, initial, onSave, onClose, description, p
     });
     return () => abort.abort();
   }, [productId, variantVersion]);
-  const singleVariants = variants?.filter(variant => Number(variant.packSize) === 1);
-  const galleryVariants = (singleVariants ?? []).map(variant => ({ colour: string(variant.color), sku: string(variant.sku) }));
+  const isBoxer = initial?.slug === 'boxer';
+  const sellableOptions = variants?.filter(variant => Number(variant.packSize) === (isBoxer ? 3 : 1));
+  const galleryVariants = (sellableOptions ?? []).map(variant => ({ colour: string(variant.color), sku: string(variant.sku) }));
 
   const [pending, setPending] = useState(false);
   const [failure, setFailure] = useState('');
@@ -87,7 +88,7 @@ export function Editor({ title, fields, initial, onSave, onClose, description, p
 
   const render = (item: Field) => <FieldInput key={item.key} item={item} value={values[item.key]} variants={galleryVariants} onValue={value => update(item, value)} />;
   const basics = ['name', 'categoryId', 'description', 'productType'];
-  const extras = fields.filter(item => !basics.includes(item.key) && !['images', 'active', 'boxSizes', 'featured', 'collectionIds'].includes(item.key));
+  const extras = fields.filter(item => !basics.includes(item.key) && !['images', 'active', 'featured', 'collectionIds'].includes(item.key));
 
   async function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -107,7 +108,7 @@ export function Editor({ title, fields, initial, onSave, onClose, description, p
       } : values;
       const data = encode(fields, submitted);
       if (productMode) {
-        for (const key of ['boxSizes', 'description', 'fabric', 'care', 'sizeGuide']) {
+        for (const key of ['description', 'fabric', 'care', 'sizeGuide']) {
           if (fields.some(item => item.key === key)) data[key] = string(values[key]).trim();
         }
       }
@@ -268,7 +269,7 @@ export function Editor({ title, fields, initial, onSave, onClose, description, p
               <details key={photoIndex}>
                 <summary className="cursor-pointer text-sm font-semibold">Photo details</summary>
                 <div className="mt-3 grid gap-3">
-                  {gallery.fields?.filter(field => ['alt', 'kind'].includes(field.key)).map(field =>
+                  {gallery.fields?.filter(field => ['alt', 'kind', ...(isBoxer ? ['brand'] : [])].includes(field.key)).map(field =>
                     <FieldInput key={field.key} item={field} value={selectedPhoto[field.key]} onValue={value => updatePhotos(photos =>
                       photos.map((photo, position) => position === photoIndex ? { ...photo, [field.key]: value } : photo))} />)}
                 </div>
@@ -281,19 +282,15 @@ export function Editor({ title, fields, initial, onSave, onClose, description, p
             <h3 className="text-base font-bold">Price and stock</h3>
             {canSetUpVariants && productId && <div className="flex flex-wrap gap-2">
               <Link className={adminActionClass('secondary', 'small')} to="/admin/inventory">Adjust stock</Link>
-              <AdminButton size="small" disabled={!variants} onClick={() => setSetUpVariants(current => !current)}>
+              {isBoxer ? <AdminButton size="small" onClick={() => setEditingVariant({ productId: Number(productId), price: 49900, active: true })}>Add brand option</AdminButton> : <AdminButton size="small" disabled={!variants} onClick={() => setSetUpVariants(current => !current)}>
                 {!setUpVariants && <Plus size={16} aria-hidden="true" />}
                 {setUpVariants ? 'Cancel new variants' : 'Add variants'}
-              </AdminButton>
+              </AdminButton>}
             </div>}
           </div>
-          {productId && <ExistingVariants productId={productId} variants={singleVariants} error={variantError} onEdit={canSetUpVariants ? setEditingVariant : undefined} />}
-          {setUpVariants && <VariantFields images={values.images} variants={singleVariants} />}
-          {fields.some(item => item.key === 'boxSizes') && <details className="rounded-md border border-neutral-200 p-3">
-            <summary className="cursor-pointer text-sm font-semibold">Box packs</summary>
-            <div className={`mt-3 ${formGridClass}`}>{fields.filter(item => item.key === 'boxSizes').map(render)}</div>
-            <p className="mt-2 text-sm text-neutral-600">Leave box sizes blank to sell individual items only.</p>
-          </details>}
+          {productId && <ExistingVariants productId={productId} variants={sellableOptions} error={variantError} onEdit={canSetUpVariants ? setEditingVariant : undefined} />}
+          {setUpVariants && <VariantFields images={values.images} variants={sellableOptions} />}
+          {isBoxer && <p className="text-sm text-neutral-600">Three pieces per box · ৳499. Inventory quantities count boxes.</p>}
         </section>
         <section id={heading + '-Storefront'} data-product-section="Storefront" hidden={section !== 'Storefront'} className="rounded-md border border-neutral-200 p-4" aria-label="Storefront settings">
           <h3 className="mb-3 text-base font-bold">Storefront settings</h3>
@@ -318,11 +315,13 @@ export function Editor({ title, fields, initial, onSave, onClose, description, p
       className="scroll-mt-23 rounded-lg border border-neutral-200 bg-white p-4 outline-none sm:p-6 print:hidden">
       {contents}
     </section>
-    {editingVariant && <Editor title={`Edit ${string(editingVariant.sku)}`} initial={editingVariant}
-      fields={resources.variants.fields ?? []} onClose={() => setEditingVariant(undefined)}
+    {editingVariant && <Editor title={editingVariant.id ? `Edit ${string(editingVariant.sku)}` : 'Add brand option'} initial={editingVariant}
+      fields={(resources.variants.fields ?? []).filter(field => !isBoxer || !['productId', 'price'].includes(field.key))} onClose={() => setEditingVariant(undefined)}
       onSave={async (data, key) => {
-        const result = await api<Row>(`/admin/variants/${encodeURIComponent(rowId(editingVariant))}`, {
-          method: 'PATCH', body: JSON.stringify(data), headers: { 'Idempotency-Key': key },
+        const id = editingVariant.id ? rowId(editingVariant) : '';
+        const path = id ? `/admin/variants/${encodeURIComponent(id)}` : '/admin/variants';
+        const result = await api<Row>(path, {
+          method: id ? 'PATCH' : 'POST', body: JSON.stringify(isBoxer ? { ...data, productId: Number(productId), price: 49900 } : data), headers: { 'Idempotency-Key': key },
         });
         setVariants(previous => previous?.map(variant => rowId(variant) === rowId(result) ? result : variant));
         setEditingVariant(undefined);

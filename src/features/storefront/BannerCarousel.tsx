@@ -84,7 +84,7 @@ export function BannerCarousel({ slides, label, featured = false, renderSlide }:
 export const packBanner: Banner = {
   id: 'three-piece-boxes', placement: 'collection', headline: 'তিন পিসের বক্স',
   body: 'তিন পিস একসঙ্গে নিতে চাইলে এই বক্সগুলো দেখুন।', cta: 'Browse boxes of three',
-  destination: '/shop?pack=3', desktopImage: fashionStudio,
+  destination: '/products/boxer', desktopImage: fashionStudio,
   alt: 'Folded cotton basics and a kraft box on a studio table',
 };
 

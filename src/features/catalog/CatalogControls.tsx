@@ -4,8 +4,8 @@ import { Search, SlidersHorizontal, X } from 'lucide-react';
 import { SelectControl } from '../../components/SelectControl';
 import { buttonPrimary, fieldControl } from '../storefront/styles';
 
-export function CatalogControls({ search, apply, count, packSizes }: {
-  search: URLSearchParams; apply: (next: URLSearchParams) => void; count?: number; packSizes: number[];
+export function CatalogControls({ search, apply, count }: {
+  search: URLSearchParams; apply: (next: URLSearchParams) => void; count?: number;
 }) {
   const drawer = useRef<HTMLDialogElement>(null);
   const drawerTitle = useId();
@@ -20,9 +20,7 @@ export function CatalogControls({ search, apply, count, packSizes }: {
     return () => desktop.removeEventListener('change', closeOnDesktop);
   }, []);
 
-  const packs = [{ value: '', label: 'All packs' }, ...packSizes.map(size => ({ value: String(size), label: size === 1 ? 'Single items' : `${size}-piece boxes` }))];
   const term = search.get('q') ?? '';
-  const pack = search.get('pack') ?? '';
   const sort = search.get('sort') ?? 'featured';
 
   function update(key: string, value: string) {
@@ -51,11 +49,6 @@ export function CatalogControls({ search, apply, count, packSizes }: {
       </SelectControl>
     </div>
     <div className="flex flex-wrap items-center justify-between gap-2">
-      {packSizes.some(size => size > 1) && <div className="flex flex-wrap gap-2" role="group" aria-label="Pack size">
-        {packs.map(({ value, label }) => <button key={value} type="button" aria-pressed={pack === value}
-          className="min-h-10 rounded-sm border border-neutral-300 bg-white px-3 text-xs font-semibold motion-safe:transition-colors hover:border-black aria-pressed:border-black aria-pressed:bg-black aria-pressed:text-white sm:text-sm"
-          onClick={() => update('pack', value)}>{label}</button>)}
-      </div>}
       {count !== undefined && <p className="text-sm text-neutral-600" role="status">{count} {count === 1 ? 'style' : 'styles'}</p>}
     </div>
     </>;

@@ -4,7 +4,7 @@ import { Link } from 'react-router-dom';
 import { Images } from 'lucide-react';
 import { money } from '../../lib/api';
 import { buttonPrimary } from '../storefront/styles';
-import { itemPrice, productPacks, type Product, type ProductImage } from '../storefront/model';
+import { itemPrice, sellableVariants, type Product, type ProductImage } from '../storefront/model';
 
 type ImageProps = { image?: ProductImage; className?: string; sizes?: string; priority?: boolean };
 
@@ -30,13 +30,13 @@ export function ProductArtworkPlaceholder({ label = 'Photo pending' }: { label?:
   </div>;
 }
 
-export function ProductCard({ product, pack }: { product: Product; pack?: number }) {
-  const price = itemPrice(product, pack);
+export function ProductCard({ product }: { product: Product }) {
+  const price = itemPrice(product);
   const image = product.images?.map((_, index) => imageAt(product, index)).find(Boolean);
-  const hasPriceRange = productPacks(product).some((variant) => (pack === undefined || variant.pack === pack) && variant.price !== price);
-  const purchasable = product.variants?.some(variant => variant.pack === 1 && variant.availability > 0);
+  const hasPriceRange = sellableVariants(product).some(variant => variant.price !== price);
+  const purchasable = sellableVariants(product).some(variant => variant.availability > 0);
   const soldOut = Boolean(product.variants?.length) && !purchasable;
-  const productUrl = `/products/${encodeURIComponent(product.slug)}${pack ? `?pack=${pack}` : ''}`;
+  const productUrl = `/products/${encodeURIComponent(product.slug)}`;
   return <article className="flex h-full min-w-0 flex-col overflow-hidden rounded-md border border-neutral-200 bg-white">
     <Link className="group grid flex-1 min-w-0 grid-rows-[auto_1fr] text-neutral-950 no-underline outline-offset-[-3px] focus-visible:outline-2 focus-visible:outline-neutral-950" to={productUrl}>
       <div className="relative aspect-square overflow-hidden bg-neutral-100">
@@ -58,8 +58,8 @@ export function ProductCard({ product, pack }: { product: Product; pack?: number
   </article>;
 }
 
-export function ProductGrid({ products, pack }: { products: Product[]; pack?: number }) {
+export function ProductGrid({ products }: { products: Product[] }) {
   return <div className="grid grid-cols-2 gap-x-[clamp(.75rem,1.8vw,1.75rem)] gap-y-[clamp(1.5rem,3vw,2.5rem)] lg:grid-cols-3">
-    {products.map((product) => <ProductCard key={product.id} product={product} pack={pack} />)}
+    {products.map((product) => <ProductCard key={product.id} product={product} />)}
   </div>;
 }

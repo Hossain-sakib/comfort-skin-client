@@ -6,6 +6,7 @@ export type EntityId = string | number;
 export interface Variant {
   id: EntityId;
   sku: string;
+  brand?: string;
   size: string;
   color: string;
   pack: number;
@@ -22,6 +23,7 @@ export interface ProductImage {
   kind?: 'product' | 'packaging';
   color?: string;
   colors?: string[];
+  brand?: string;
 }
 
 export interface Product {
@@ -132,17 +134,16 @@ export function errorMessage(error: unknown) {
   return error instanceof Error ? error.message : 'Something went wrong. Try again.';
 }
 
-export function productPacks(product: Product) {
-  if (product.preview) return product.packOptions ?? [];
-  return (product.variants ?? []).filter(variant => variant.pack === 1)
-    .flatMap(({ price }) => [1, ...(product.boxSizes ?? [3])].map(pack => ({ pack, price: price * pack })));
+export function sellableVariants(product: Product) {
+  const box = product.slug === 'boxer';
+  return (product.variants ?? []).filter(variant => variant.pack === (box ? 3 : 1));
 }
 
-export function itemPrice(product: Product, pack?: number): number | undefined {
-  if (pack === undefined && typeof product.price === 'number') return product.price;
-  const values = productPacks(product).filter((option) => pack === undefined || option.pack === pack)
-    .map((variant) => variant.price).filter(Number.isFinite);
-  return values.length ? Math.min(...values) : undefined;
+export function itemPrice(product: Product): number | undefined {
+  if (typeof product.price === 'number') return product.price;
+  const prices = (product.preview ? product.packOptions ?? [] : sellableVariants(product))
+    .map(option => option.price).filter(Number.isFinite);
+  return prices.length ? Math.min(...prices) : undefined;
 }
 
 export const bangladeshDate = new Intl.DateTimeFormat('en-BD', { dateStyle: 'medium', timeZone: 'Asia/Dhaka' });

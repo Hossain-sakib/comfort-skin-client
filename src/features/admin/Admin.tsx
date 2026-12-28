@@ -350,7 +350,7 @@ function ResourcePage({ resource, role }: { resource: Resource; role: Role }) {
   const colourFilter = resource === resources.variants ? params.get('colour') : null;
   const sizeFilter = resource === resources.variants ? params.get('size') : null;
   const selectedProduct = catalogProducts.find(product => rowId(product) === productFilter);
-  const productRows = (rows ?? []).filter((row) => (resource !== resources.variants || Number(row.packSize) === 1) && (!productFilter || string(row.productId) === productFilter));
+  const productRows = (rows ?? []).filter((row) => (resource !== resources.variants || Number(row.packSize) === 1 || Boolean(row.brand)) && (!productFilter || string(row.productId) === productFilter));
   const variantFilters = [
     { key: 'colour', label: 'Colour', value: colourFilter, choices: [...new Set(productRows.map((row) => string(row.color)).filter(Boolean))].sort() },
     { key: 'size', label: 'Size', value: sizeFilter, choices: [...new Set(productRows.map((row) => string(row.size)).filter(Boolean))] },
