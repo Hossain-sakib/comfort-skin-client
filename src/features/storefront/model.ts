@@ -43,7 +43,6 @@ export interface Product {
   demo?: boolean;
   featured?: boolean;
   preview?: boolean;
-  boxSizes?: number[];
   packOptions?: { pack: number; price: number }[];
   price?: number;
   variants?: Variant[];

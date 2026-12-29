@@ -5,7 +5,7 @@ import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { Link, NavLink, useLocation, useNavigate, useParams, useSearchParams } from 'react-router-dom';
 import { Minus, PackageCheck, Plus } from 'lucide-react';
 import { money } from '../../lib/api';
-import { BannerCarousel, packBanner, shopBanners, wholesaleBanner } from '../storefront/BannerCarousel';
+import { BannerCarousel } from '../storefront/BannerCarousel';
 import { Failure, Page } from '../../components/Page';
 import { contentLanguage, itemPrice, sellableVariants, useCart, useResource, type Banner, type Collection, type Product } from '../storefront/model';
 import { blank, buttonOutline, buttonPrimary, contentWidth, copy, kicker, notice, pageSection, underlinedLink } from '../storefront/styles';
@@ -56,7 +56,6 @@ export function CatalogPage({ banners }: { banners: Banner[] }) {
           const next = new URLSearchParams(search);
           if (category.slug) next.set('category', category.slug);
           else next.delete('category');
-          next.delete('pack');
           setSearch(next);
         }}>{category.name}</button>)}
     </nav>}
@@ -74,7 +73,7 @@ export function CatalogPage({ banners }: { banners: Banner[] }) {
       </div> : <Preloader label="Loading products…" />}
     </div>
     </div>
-    <div className="mt-12 sm:mt-18"><BannerCarousel slides={[...collectionBanners, ...shopBanners]} label="Shop more" /></div>
+    {collectionBanners.length > 0 && <div className="mt-12 sm:mt-18"><BannerCarousel slides={collectionBanners} label="Collection campaigns" /></div>}
   </Page>;
 }
 
@@ -305,7 +304,7 @@ export function ProductPage({ banners }: { banners: Banner[] }) {
     product.collections?.some((collection) => typeof collection !== 'string' && collection.id === banner.collectionId)));
   return <>
     <ProductContent key={`${product.id}-${search.get('color') ?? ''}`} product={product} initialColor={search.get('color')} />
-    <div className={`${contentWidth} mb-12`}><BannerCarousel slides={[...featured, ...shopBanners]} label="More from Comfort Skin" /></div>
+    {featured.length > 0 && <div className={`${contentWidth} mb-12`}><BannerCarousel slides={featured} label="Collection campaigns" /></div>}
   </>;
 }
 
@@ -331,7 +330,6 @@ export function SizeGuide() {
         {product ? 'Back to product' : 'Shop underwear'}
       </Link></div>
     </div>
-    <div className="mt-12"><BannerCarousel slides={[packBanner, wholesaleBanner]} label="More ways to shop" /></div>
   </Page>;
 }
 
@@ -345,6 +343,5 @@ export function StoreInfo() {
       <p lang="bn">ফেরত পাঠানোর আগে নিয়ম দেখে নিন। স্বাস্থ্যবিধির কারণে খোলা বা পরা অন্তর্বাস ফেরত নেওয়ার ক্ষেত্রে কিছু সীমাবদ্ধতা আছে। ভুল বা নষ্ট পণ্য পেলে প্যাকেট আর অর্ডার নম্বর রেখে দিন।</p>
       <p lang="bn">ডেলিভারি বা ফেরত নিয়ে সহায়তার জন্য ইমেইল করুন <a className="underline" href="mailto:shop@comfortskinbd.com">shop@comfortskinbd.com</a>.</p>
     </section>
-    <div className="mt-12"><BannerCarousel slides={shopBanners} label="Shopping guides" /></div>
   </Page>;
 }

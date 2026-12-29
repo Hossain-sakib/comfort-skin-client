@@ -1,5 +1,4 @@
 import { CloseButton } from '../../components/CloseButton';
-import { VariantGenerator } from './VariantGenerator';
 import { ShippingSettings } from './ShippingSettings';
 import { PaymentSettings } from './PaymentSettings';
 import { WholesaleContactSettings } from './WholesaleContactSettings';
@@ -351,7 +350,6 @@ function ResourcePage({ resource, role }: { resource: Resource; role: Role }) {
   const productFilter = resource === resources.variants ? params.get('product') : null;
   const colourFilter = resource === resources.variants ? params.get('colour') : null;
   const sizeFilter = resource === resources.variants ? params.get('size') : null;
-  const selectedProduct = catalogProducts.find(product => rowId(product) === productFilter);
   const productRows = (rows ?? []).filter((row) => (resource !== resources.variants || Number(row.packSize) === 1 || Boolean(row.brand)) && (!productFilter || string(row.productId) === productFilter));
   const variantFilters = [
     { key: 'colour', label: 'Colour', value: colourFilter, choices: [...new Set(productRows.map((row) => string(row.color)).filter(Boolean))].sort() },
@@ -534,22 +532,6 @@ function ResourcePage({ resource, role }: { resource: Resource; role: Role }) {
     </AdminPanel>}
 
     </div>
-    {resource === resources.variants && catalogProducts.length > 0 && <AdminPanel className="mb-4 print:hidden">
-      <h2 className="mb-2 text-base font-bold">Variants by product</h2>
-      <div className="grid gap-2 sm:grid-cols-2 xl:grid-cols-4">
-        {[{ id: '', name: 'All products' }, ...catalogProducts].map(product => {
-          const id = rowId(product);
-          const count = id ? rows?.filter(row => string(row.productId) === id).length : rows?.length;
-          return <button key={id} type="button" aria-pressed={(productFilter ?? '') === id}
-            onClick={() => filterVariants('product', id)}
-            className="flex min-h-12 items-center justify-between gap-2 rounded-md border border-neutral-200 px-3 text-left text-sm font-semibold hover:border-neutral-500 aria-pressed:border-black aria-pressed:bg-black aria-pressed:text-white">
-            <span>{string(product.name)}</span><span className="shrink-0 text-xs tabular-nums">{count ?? '–'}</span>
-          </button>;
-        })}
-      </div>
-    </AdminPanel>}
-    {editable && selectedProduct && <VariantGenerator key={rowId(selectedProduct)} product={selectedProduct} variants={productRows}
-      onCreated={(created, skipped) => refresh(`${created} added · ${skipped} already existed.`)} />}
     <AdminPanel flush className="print:hidden" aria-label={resource.title}>
       <div className="flex min-w-0 flex-wrap items-center justify-between gap-3 px-4 py-3 text-sm text-neutral-700">
         <label className="flex min-w-[min(100%,13rem)] flex-1 items-center gap-2 sm:max-w-[21rem]">

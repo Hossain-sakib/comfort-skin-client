@@ -55,9 +55,9 @@ const retailBanner: Banner = {
 };
 
 const boxBanner: Banner = {
-  id: 'home-three-piece', placement: 'hero', headline: 'নিজের পছন্দের বক্স',
-  body: 'এক বক্সে পছন্দের রংগুলো নিন।',
-  cta: 'Browse trunks', destination: '/shop',
+  id: 'home-three-piece', placement: 'hero', headline: 'তিন পিসের বক্স',
+  body: 'এক বক্সে তিনটি বক্সার। ব্র্যান্ড, রং আর সাইজ বেছে নিন।',
+  cta: 'Shop Boxer', destination: '/shop',
   desktopImage: fashionDetails, mobileImage: fashionDetailsMobile,
   alt: 'Folded navy and olive cotton beside a kraft box',
 };

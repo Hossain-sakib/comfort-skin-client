@@ -6,7 +6,7 @@ import { useEffect, useRef, useState, type FormEvent, type ReactNode } from 'rea
 import { Link, Route, Routes, useNavigate, useSearchParams } from 'react-router-dom';
 import { api, money, type User } from '../../lib/api';
 import { BannerCarousel } from '../storefront/BannerCarousel';
-import fashionStudio from '../storefront/artwork/fashion-studio.webp';
+import fashionStudio from '../storefront/artwork/campaign-studio-1600.webp';
 import { BannerFrame, secondaryBannerButton } from '../storefront/CampaignBanner';
 import { Failure, Page } from '../../components/Page';
 import type { VerificationSettings } from '../identity/contact';
@@ -79,7 +79,7 @@ function WholesaleLanding({ banners }: { banners: Banner[] }) {
   return <>
     <section className={`${contentWidth} grid min-w-0 gap-5 bg-white py-6 md:py-10`}>
       <BannerFrame featured artwork={
-        <img src={fashionStudio} alt="Folded cotton basics and a kraft box on a studio table"
+        <img src={fashionStudio} alt="Folded charcoal linen and kraft boxes on dark stone"
           className="absolute inset-0 size-full object-cover" />
       } actions={<>
         <button className={buttonWhite} type="button" onClick={() => dialog.current?.showModal()}>Buy wholesale</button>

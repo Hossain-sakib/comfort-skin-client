@@ -1,13 +1,13 @@
 import { ChevronDown, Plus, Trash2 } from 'lucide-react';
-import { useRef, useState, type FormEvent } from 'react';
+import { useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
-import { api, money } from '../../lib/api';
+import { money } from '../../lib/api';
 import { pickedColourName } from './galleryColours';
 import { SwatchPicker } from './SwatchPicker';
 import { SelectControl } from '../../components/SelectControl';
-import { errorMessage, jsonBody, useResource } from '../storefront/model';
+import { useResource } from '../storefront/model';
 import { asRows, dataRows, rowId, string, type Row } from './model';
-import { AdminButton, AdminNotice, AdminPanel, adminActionClass, controlClass, fieldLabelClass } from './ui';
+import { AdminButton, adminActionClass, controlClass, fieldLabelClass } from './ui';
 
 const clothingSizes = ['S', 'M', 'L', 'XL', 'XXL'];
 const checkInput = 'size-4 shrink-0 accent-neutral-950';
@@ -48,7 +48,7 @@ export function readVariantSetup(form: HTMLFormElement) {
   return { colours, sizes, swatches, openingStock, packs: [{ packSize: 1, price, quantity }], locationId: locationId || undefined, skuPrefix: skuPrefix || undefined };
 }
 
-export function VariantFields({ images, variants = [], defaultAllSizes = false }: { images: unknown; variants?: Row[]; defaultAllSizes?: boolean }) {
+export function VariantFields({ images, variants = [] }: { images: unknown; variants?: Row[] }) {
   const gallery = asRows(images).filter(photo => photo.kind !== 'packaging');
   const photoColours = gallery.flatMap(photo => [string(photo.color), ...(Array.isArray(photo.colors) ? photo.colors.map(string) : [])]).filter(Boolean);
   const existingSwatches = new Map(variants.filter(variant => variant.color)
@@ -59,7 +59,7 @@ export function VariantFields({ images, variants = [], defaultAllSizes = false }
   const [drafts, setDrafts] = useState<{ id: number; name: string; body: string; band: string }[]>([]);
   const [excluded, setExcluded] = useState<string[]>([]);
   const [selectedExisting, setSelectedExisting] = useState<string[]>([]);
-  const [clothingSelection, setClothingSelection] = useState<string[]>(defaultAllSizes ? clothingSizes : []);
+  const [clothingSelection, setClothingSelection] = useState<string[]>([]);
   const [customSizes, setCustomSizes] = useState('');
   const [singleOption, setSingleOption] = useState(false);
   const [singleColour, setSingleColour] = useState('');
@@ -145,7 +145,7 @@ export function VariantFields({ images, variants = [], defaultAllSizes = false }
         </label> : <input type="hidden" name="variant-colour" value={chosenSingleColour} />}
       </>}
     </fieldset>
-    {!singleOption && <details className="rounded-md border border-neutral-200 p-3" open={!defaultAllSizes || options.length === 0 || undefined}>
+    {!singleOption && <details className="rounded-md border border-neutral-200 p-3" open>
       <summary className="cursor-pointer text-sm font-semibold">Colours and sizes
         <span className="ml-2 font-normal text-neutral-600">{colourCount} colours · {selectedSizes.length} sizes</span>
       </summary>
@@ -295,40 +295,4 @@ export function ExistingVariants({ productId, variants, error, onEdit }: { produ
       </li>)}
     </ul>}
   </div>;
-}
-
-export function VariantGenerator({ product, variants, onCreated }: {
-  product: Row; variants: Row[]; onCreated: (created: number, skipped: number) => void;
-}) {
-  const [pending, setPending] = useState(false);
-  const [error, setError] = useState('');
-
-  async function generate(event: FormEvent<HTMLFormElement>) {
-    event.preventDefault();
-    if (pending) return;
-    setError('');
-    try {
-      const setup = readVariantSetup(event.currentTarget);
-      setPending(true);
-      const result = await api<{ created: number; skipped: number }>(`/admin/products/${rowId(product)}/variants/generate`, jsonBody('POST', setup));
-      onCreated(result.created, result.skipped);
-    } catch (problem) {
-      setError(errorMessage(problem));
-    } finally {
-      setPending(false);
-    }
-  }
-
-  return <AdminPanel className="mb-4">
-    <details open={variants.length === 0 || undefined}>
-      <summary className="cursor-pointer text-base font-bold">Generate variants</summary>
-      <form className="mt-4 grid gap-4" onSubmit={generate}>
-        <VariantFields images={product.images} variants={variants} />
-        {error && <AdminNotice error>{error}</AdminNotice>}
-        <AdminButton type="submit" tone="primary" className="justify-self-start" disabled={pending}>
-          {pending ? 'Generating…' : 'Generate variants'}
-        </AdminButton>
-      </form>
-    </details>
-  </AdminPanel>;
 }

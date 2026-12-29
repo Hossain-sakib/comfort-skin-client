@@ -219,7 +219,7 @@ function CheckoutForm({ settings, refreshSettings, initialProof, onOrderPlaced }
           </thead>
           <tbody className="divide-y divide-neutral-200">
             {items.map((item, index) => <tr key={item.variantId} className="grid grid-cols-[minmax(0,1fr)_auto_auto] items-center gap-x-2 gap-y-1 px-3 py-2">
-              <td className="col-span-3 py-1"><Link to={`/products/${encodeURIComponent(item.slug)}?pack=${item.pack}`} className="flex min-w-0 items-center gap-1.5 no-underline hover:underline">
+              <td className="col-span-3 py-1"><Link to={`/products/${encodeURIComponent(item.slug)}`} className="flex min-w-0 items-center gap-1.5 no-underline hover:underline">
                 {item.image && <img src={item.image} className="size-8 shrink-0 rounded-sm bg-neutral-50 object-contain" alt="" />}
                 <span className="min-w-0 wrap-anywhere">{item.name}<small className="block text-neutral-600">{item.size}{item.pack > 1 && ` · ${item.pack}-piece box`}</small></span>
               </Link></td>
