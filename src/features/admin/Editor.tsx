@@ -87,8 +87,9 @@ export function Editor({ title, fields, initial, onSave, onClose, description, p
   }
 
   const render = (item: Field) => <FieldInput key={item.key} item={item} value={values[item.key]} variants={galleryVariants} onValue={value => update(item, value)} />;
-  const basics = ['name', 'categoryId', 'description', 'productType'];
-  const extras = fields.filter(item => !basics.includes(item.key) && !['images', 'active', 'featured', 'collectionIds'].includes(item.key));
+  const basics = ['name', 'categoryId', 'productType'];
+  const contentFields = ['description', 'highlights', 'fabric', 'fitNotes', 'care', 'sizeGuide'];
+  const extras = fields.filter(item => !basics.includes(item.key) && !contentFields.includes(item.key) && !['images', 'active', 'featured', 'collectionIds'].includes(item.key));
 
   async function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -108,7 +109,7 @@ export function Editor({ title, fields, initial, onSave, onClose, description, p
       } : values;
       const data = encode(fields, submitted);
       if (productMode) {
-        for (const key of ['description', 'fabric', 'care', 'sizeGuide']) {
+        for (const key of contentFields) {
           if (fields.some(item => item.key === key)) data[key] = string(values[key]).trim();
         }
       }
@@ -213,6 +214,10 @@ export function Editor({ title, fields, initial, onSave, onClose, description, p
         <section id={heading + '-Details'} data-product-section="Details" hidden={section !== 'Details'} className="rounded-md border border-neutral-200 p-4" aria-label="Product details">
           <h3 className="mb-3 text-base font-bold">Product details</h3>
           <div className={formGridClass}>{fields.filter(item => basics.includes(item.key)).map(render)}</div>
+          <div className="mt-5 grid gap-3 border-t border-neutral-200 pt-4">
+            <h3 className="text-base font-bold">Product page content</h3>
+            {fields.filter(item => contentFields.includes(item.key)).map(render)}
+          </div>
         </section>
         {gallery && <section id={heading + '-Photos'} data-product-section="Photos" hidden={section !== 'Photos'} className={`${section === 'Photos' ? 'grid' : 'hidden'} gap-3 rounded-md border border-neutral-200 p-4`} aria-label="Product photos">
           <div>

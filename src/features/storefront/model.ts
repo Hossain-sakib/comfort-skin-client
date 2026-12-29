@@ -35,6 +35,8 @@ export interface Product {
   category?: string | Collection;
   collections?: (string | Collection)[];
   images: (string | ProductImage)[];
+  highlights?: string;
+  fitNotes?: string;
   material?: string;
   care?: string;
   sizeGuide?: string;

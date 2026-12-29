@@ -39,8 +39,8 @@ export function ProductCard({ product }: { product: Product }) {
   const productUrl = `/products/${encodeURIComponent(product.slug)}`;
   return <article className="flex h-full min-w-0 flex-col overflow-hidden rounded-md border border-neutral-200 bg-white">
     <Link className="group grid flex-1 min-w-0 grid-rows-[auto_1fr] text-neutral-950 no-underline outline-offset-[-3px] focus-visible:outline-2 focus-visible:outline-neutral-950" to={productUrl}>
-      <div className="relative aspect-square overflow-hidden bg-neutral-100">
-        {image ? <CatalogImage className="absolute inset-0 h-full object-contain mix-blend-multiply" image={image} sizes="(max-width: 1023px) 48vw, 32vw" />
+      <div className="relative aspect-[5/4] overflow-hidden bg-neutral-100">
+        {image ? <CatalogImage className="absolute inset-0 h-full object-contain mix-blend-multiply" image={image} sizes="(max-width: 639px) 46vw, 288px" />
           : <ProductArtworkPlaceholder />}
       </div>
       <div className="flex min-w-0 flex-col items-start gap-1.5 p-2.5 sm:p-3">
@@ -59,7 +59,7 @@ export function ProductCard({ product }: { product: Product }) {
 }
 
 export function ProductGrid({ products }: { products: Product[] }) {
-  return <div className="grid grid-cols-2 gap-x-[clamp(.75rem,1.8vw,1.75rem)] gap-y-[clamp(1.5rem,3vw,2.5rem)] lg:grid-cols-3">
+  return <div className="grid grid-cols-[repeat(2,minmax(0,18rem))] gap-x-[clamp(.75rem,1.8vw,1.75rem)] gap-y-[clamp(1.5rem,3vw,2.5rem)] lg:grid-cols-[repeat(3,minmax(0,18rem))]">
     {products.map((product) => <ProductCard key={product.id} product={product} />)}
   </div>;
 }

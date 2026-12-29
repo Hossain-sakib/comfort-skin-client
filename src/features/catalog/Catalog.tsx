@@ -88,7 +88,7 @@ function ProductChoices({ title, children, link }: { title: string; children: Re
 function ProductDetails({ title, children }: { title: string; children: ReactNode }) {
   return <details className="border-t border-[#d9d9d9] py-[.65rem] leading-[1.55] last:border-b">
     <summary className="min-h-[35px] cursor-pointer py-[.35rem] font-[680]">{title}</summary>
-    <p className="pt-1 pb-[.6rem] text-[#555]">{children}</p>
+    <div className="pt-1 pb-[.6rem] whitespace-pre-line text-[#555]">{children}</div>
   </details>;
 }
 
@@ -154,6 +154,7 @@ function ProductContent({ product, initialColor }: { product: Product; initialCo
     const variant = variants.find((item) => item.color === value);
     return { bodyColor: variant?.swatchBody };
   };
+  const highlights = product.highlights?.split(/\r?\n/).map(line => line.trim()).filter(Boolean) ?? [];
   const category = typeof product.category === 'string' ? product.category : product.category?.name;
 
   function chooseColor(next: string) {
@@ -185,7 +186,7 @@ function ProductContent({ product, initialColor }: { product: Product; initialCo
         <h1 className="font-display text-[clamp(1.65rem,3.1vw,2.9rem)] leading-[1.1] font-[710] tracking-[-.055em] text-balance wrap-anywhere">{product.name}</h1>
         {!product.preview && typeof price === 'number' && <p className="text-[1.22rem] font-[750] tabular-nums">{from ? 'From ' : ''}{money(price)}</p>}
         {product.slug === 'boxer' && <p className="text-sm font-semibold">3 pieces per box</p>}
-        {product.description && <p lang={contentLanguage(product.description)} className="max-w-[58ch] text-[#444]">{product.description}</p>}
+        <a className={underlinedLink} href="#product-details">View product details</a>
         <div ref={purchaseOptions} id="purchase-options" tabIndex={-1} className="grid scroll-mt-24 gap-4 outline-none">
           {brands.length > 0 && <ProductChoices title="Brand">
             {brands.map(value => <button className={option} key={value} type="button" aria-pressed={brand === value}
@@ -247,13 +248,38 @@ function ProductContent({ product, initialColor }: { product: Product; initialCo
         </div>
         {message && <p role="status" className={notice}>{message} <Link className="underline underline-offset-[.2em]" to="/cart">View cart</Link></p>}
         <Link className={`${underlinedLink} w-fit text-sm font-semibold`} to="/wholesale?contact=1">Buy wholesale</Link>
-        <div className="md:mt-auto">
-          {product.material && <ProductDetails title="Fabric">{product.material}</ProductDetails>}
-          {product.care && <ProductDetails title="Care">{product.care}</ProductDetails>}
-          <ProductDetails title="Delivery and exchanges">Orders ship within Bangladesh. <Link className="underline" to="/help">Check delivery and exchange information.</Link></ProductDetails>
-        </div>
       </div>
     </div>
+    <section id="product-details" aria-labelledby="product-details-title" className="mt-6 scroll-mt-28 rounded-md border border-neutral-200 bg-white p-4 md:mt-8 md:p-6">
+      <h2 id="product-details-title" className="text-xl font-bold tracking-tight md:text-2xl">Product details</h2>
+      <div className="mt-4 grid gap-5 md:grid-cols-2 md:gap-8">
+        <div className="min-w-0 space-y-4 text-[#444]">
+          {product.description && <p lang={contentLanguage(product.description)} className="leading-relaxed whitespace-pre-line wrap-anywhere">{product.description}</p>}
+          {product.slug === 'boxer' && <div>
+            <h3 className="font-semibold text-black">What’s in the box</h3>
+            <p className="mt-1">Three boxers in your selected brand, colour, and size.</p>
+          </div>}
+          {highlights.length > 0 && <div>
+            <h3 className="font-semibold text-black">Highlights</h3>
+            <ul className="mt-2 list-disc space-y-1 pl-5">
+              {highlights.map((line, index) => <li key={index} lang={contentLanguage(line)} className="wrap-anywhere">{line}</li>)}
+            </ul>
+          </div>}
+        </div>
+        <div className="min-w-0">
+          {product.material && <ProductDetails title="Fabric"><span lang={contentLanguage(product.material)}>{product.material}</span></ProductDetails>}
+          {product.fitNotes && <ProductDetails title="Fit and sizing">
+            <p lang={contentLanguage(product.fitNotes)}>{product.fitNotes}</p>
+            <Link className="mt-2 inline-block underline" to={`/size-guide?product=${encodeURIComponent(product.slug)}`}>View size guide</Link>
+          </ProductDetails>}
+          {product.care && <ProductDetails title="Care instructions"><span lang={contentLanguage(product.care)}>{product.care}</span></ProductDetails>}
+          <ProductDetails title="Delivery and exchanges">
+            <p>Orders ship within Bangladesh. Your delivery charge is shown at checkout.</p>
+            <Link className="mt-2 inline-block underline" to="/help">Delivery and exchange information</Link>
+          </ProductDetails>
+        </div>
+      </div>
+    </section>
   </section>;
 }
 
