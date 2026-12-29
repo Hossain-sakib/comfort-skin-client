@@ -1,4 +1,4 @@
-import { Plus, Trash2 } from 'lucide-react';
+import { ChevronDown, Plus, Trash2 } from 'lucide-react';
 import { useRef, useState, type FormEvent } from 'react';
 import { Link } from 'react-router-dom';
 import { api, money } from '../../lib/api';
@@ -267,17 +267,30 @@ export function ExistingVariants({ productId, variants, error, onEdit }: { produ
     </div>
     {byColour.size > 0 && <ul className="divide-y divide-neutral-200 rounded-md border border-neutral-200">
       {[...byColour].sort(([a], [b]) => a.localeCompare(b)).map(([colour, rows]) => <li key={colour}>
-        <details className="px-3 py-2">
-          <summary className="cursor-pointer text-sm font-semibold wrap-anywhere">
-            {colour} <span className="ml-1 font-normal text-neutral-600">{[...new Set(rows.map(row => string(row.size)))].join(', ')}</span>
+        <details className="@container group px-3 py-2 sm:px-4">
+          <summary className="flex min-h-11 cursor-pointer list-none items-center gap-3 text-sm [&::-webkit-details-marker]:hidden">
+            <div className="flex min-w-0 flex-1 flex-wrap items-baseline gap-x-3 gap-y-1">
+              <strong className="wrap-anywhere">{colour}</strong>
+              <span className="text-xs text-neutral-600">{[...new Set(rows.map(row => string(row.size)))].join(', ')}</span>
+            </div>
+            <ChevronDown className="shrink-0 group-open:rotate-180" size={16} aria-hidden="true" />
           </summary>
-          <ul className="mt-2 grid gap-1.5 text-sm">
-            {rows.map(row => <li className="flex flex-wrap items-center gap-x-3 gap-y-1 wrap-anywhere" key={rowId(row)}>
-              <strong>{string(row.size)}</strong><span>{string(row.sku)}</span><span>{money(Number(row.price))}</span>
-              {!row.active && <span className="text-neutral-600">Inactive</span>}
-              {onEdit && <AdminButton size="small" aria-label={`Edit ${string(row.sku)}`} onClick={() => onEdit(row)}>Edit</AdminButton>}
-            </li>)}
-          </ul>
+          <div className="mt-1 rounded-md border border-neutral-200">
+            <div aria-hidden="true" className="hidden grid-cols-[3rem_minmax(0,1fr)_7rem_4.5rem] gap-3 bg-neutral-50 px-3 py-2 text-xs font-semibold text-neutral-600 @min-[31rem]:grid">
+              <span>Size</span><span>SKU</span><span className="text-right">Price</span>{onEdit && <span className="text-right">Action</span>}
+            </div>
+            <ul className="divide-y divide-neutral-200 text-sm">
+              {rows.map(row => <li className="grid grid-cols-[2.25rem_minmax(0,1fr)_auto] items-center gap-x-2 gap-y-1 border-t border-neutral-100 px-2 py-2 first:border-t-0 @min-[31rem]:grid-cols-[3rem_minmax(0,1fr)_7rem_4.5rem] @min-[31rem]:gap-x-3 @min-[31rem]:px-3" key={rowId(row)}>
+                <strong className="col-start-1 row-start-1 self-start @min-[31rem]:self-center">{string(row.size)}</strong>
+                <div className="col-start-2 row-start-1 min-w-0 wrap-anywhere">
+                  <span>{string(row.sku)}</span>
+                  {!row.active && <span className="block text-xs text-neutral-600">Inactive</span>}
+                </div>
+                <span className="col-start-2 row-start-2 tabular-nums @min-[31rem]:col-start-3 @min-[31rem]:row-start-1 @min-[31rem]:text-right">{money(Number(row.price))}</span>
+                {onEdit && <AdminButton size="small" className="col-start-3 row-start-1 row-span-2 justify-self-end @min-[31rem]:col-start-4 @min-[31rem]:row-span-1" aria-label={`Edit ${string(row.sku)}`} onClick={() => onEdit(row)}>Edit</AdminButton>}
+              </li>)}
+            </ul>
+          </div>
         </details>
       </li>)}
     </ul>}

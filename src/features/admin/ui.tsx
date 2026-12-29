@@ -1,3 +1,4 @@
+import { CloseButton } from '../../components/CloseButton';
 import type { ComponentPropsWithoutRef, ReactNode } from 'react';
 
 const focusRing = 'focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-neutral-950';
@@ -34,9 +35,9 @@ export function AdminPanel({ flush = false, className = '', ...props }: PanelPro
 }
 
 export function AdminPanelHeading({ children, close, id, as: Heading = 'h2' }: { children: ReactNode; close: () => void; id?: string; as?: 'h1' | 'h2' }) {
-  return <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
+  return <div className="mb-4 flex items-center justify-between gap-3">
     <Heading id={id} className="min-w-0 font-display text-xl font-bold tracking-tight wrap-anywhere">{children}</Heading>
-    <AdminButton className="print:hidden" onClick={close}>Close</AdminButton>
+    <CloseButton label="Close panel" onClose={close} className="print:hidden" />
   </div>;
 }
 

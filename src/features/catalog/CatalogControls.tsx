@@ -1,6 +1,7 @@
+import { CloseButton } from '../../components/CloseButton';
 import { createPortal } from 'react-dom';
 import { useEffect, useId, useRef, type FormEvent } from 'react';
-import { Search, SlidersHorizontal, X } from 'lucide-react';
+import { Search, SlidersHorizontal } from 'lucide-react';
 import { SelectControl } from '../../components/SelectControl';
 import { buttonPrimary, fieldControl } from '../storefront/styles';
 
@@ -69,9 +70,7 @@ export function CatalogControls({ search, apply, count }: {
       <div className="grid gap-4">
         <div className="interface-drawer-heading">
           <h2 id={drawerTitle} className="text-xl font-bold">Filter and sort</h2>
-          <button type="button" className="grid size-11 place-items-center rounded-md border border-neutral-300" aria-label="Close filters" onClick={() => drawer.current?.close()}>
-            <X size={18} aria-hidden="true" />
-          </button>
+          <CloseButton label="Close filters" onClose={() => drawer.current?.close()} />
         </div>
         {controls(true)}
         <button type="button" className={buttonPrimary} onClick={() => drawer.current?.close()}>Show results</button>

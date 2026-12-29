@@ -1,6 +1,7 @@
+import { CloseButton } from '../../components/CloseButton';
 import { storeEmail, storeFacebook, storePhone, storeWhatsApp } from '../storefront/contactLinks';
 import { Preloader } from '../../components/Preloader';
-import { Facebook, Mail, MessageCircle, Phone, X } from 'lucide-react';
+import { Facebook, Mail, MessageCircle, Phone } from 'lucide-react';
 import { useEffect, useRef, useState, type FormEvent, type ReactNode } from 'react';
 import { Link, Route, Routes, useNavigate, useSearchParams } from 'react-router-dom';
 import { api, money, type User } from '../../lib/api';
@@ -91,7 +92,7 @@ function WholesaleLanding({ banners }: { banners: Banner[] }) {
     <dialog ref={dialog} onClose={() => { if (search.has('contact')) setSearch({}, { replace: true }); }} aria-labelledby="wholesale-contact-title" className="interface-drawer interface-drawer--modal max-w-md">
       <div className="flex items-start justify-between gap-3">
         <h2 id="wholesale-contact-title" className="text-xl font-bold">Contact us for wholesale</h2>
-        <button type="button" className="grid size-10 shrink-0 place-items-center rounded border border-neutral-200" aria-label="Close contact options" onClick={() => dialog.current?.close()}><X size={18} /></button>
+        <CloseButton label="Close contact options" onClose={() => dialog.current?.close()} />
       </div>
       <div className="mt-4 grid grid-cols-2 gap-2">
         {channels.map(({ label, href, Icon }) =>

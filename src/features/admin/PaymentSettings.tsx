@@ -69,7 +69,7 @@ function ManualPaymentForm({ initial }: { initial: ManualPaymentOption[] }) {
   return <>
     <ProviderConnections category="payment" extraChoices={close => Object.entries(manualPaymentLabels)
       .filter(([provider]) => !options.some(option => option.provider === provider))
-      .map(([value, label]) => <AdminButton key={value} type="button" onClick={() => {
+      .map(([value, label]) => <AdminButton key={value} type="button" className="w-full" onClick={() => {
         chooseProvider(value as ManualPaymentProvider);
         close();
       }}>{label}</AdminButton>)} />

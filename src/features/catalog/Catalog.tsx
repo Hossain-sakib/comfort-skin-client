@@ -1,3 +1,4 @@
+import { CloseButton } from '../../components/CloseButton';
 import { imageAt } from './images';
 import { Preloader } from '../../components/Preloader';
 import { useEffect, useRef, useState, type ReactNode } from 'react';
@@ -116,6 +117,7 @@ function ProductContent({ product, initialColor }: { product: Product; initialCo
   const navigate = useNavigate();
   const { hash } = useLocation();
   const purchaseOptions = useRef<HTMLDivElement>(null);
+  const sizeGuide = useRef<HTMLDetailsElement>(null);
   useEffect(() => {
     if (hash !== '#purchase-options') return;
     const options = purchaseOptions.current;
@@ -216,9 +218,17 @@ function ProductContent({ product, initialColor }: { product: Product; initialCo
               {!colorPhoto && <span className="text-neutral-600">Photo unavailable for this colour.</span>}
             </figcaption>
           </figure>}
-          {sizes.length > 0 && <ProductChoices title="Size" link={<details className="relative mt-1 w-fit max-w-full">
+          {sizes.length > 0 && <ProductChoices title="Size" link={<details ref={sizeGuide} className="relative mt-1 w-fit max-w-full">
             <summary className={`${underlinedLink} cursor-pointer text-sm`}>Size guide</summary>
             <div className="absolute left-0 z-20 w-72 max-w-[calc(100vw-3rem)] rounded-md border border-neutral-300 bg-white p-3 text-sm leading-relaxed shadow-lg">
+              <div className="mb-2 flex items-center justify-between gap-2">
+                <strong>Size guide</strong>
+                <CloseButton label="Close size guide" onClose={() => {
+                  if (!sizeGuide.current) return;
+                  sizeGuide.current.open = false;
+                  sizeGuide.current.querySelector('summary')?.focus();
+                }} />
+              </div>
               {product.sizeGuide?.trim() ? <p className="max-h-48 overflow-y-auto whitespace-pre-wrap">{product.sizeGuide.trim()}</p> : <WaistSizeChart />}
               <Link className="mt-2 inline-block underline underline-offset-4" to={`/size-guide?product=${encodeURIComponent(product.slug)}`}>Full size guide</Link>
             </div>
@@ -235,15 +245,15 @@ function ProductContent({ product, initialColor }: { product: Product; initialCo
           </p>}
           {sizes.length > 0 && <div className="grid gap-2">
             <span className="text-sm font-semibold" id="product-quantity">{product.slug === 'boxer' ? 'Boxes' : 'Quantity'}</span>
-            <div className="grid grid-cols-[auto_minmax(0,1fr)] gap-3">
-              <div className="flex items-center rounded border border-neutral-400" role="group" aria-labelledby="product-quantity">
-                <button className="grid size-11 place-items-center disabled:text-neutral-400" aria-label="Decrease quantity" type="button" disabled={orderQuantity <= 1} onClick={() => setQuantity(orderQuantity - 1)}><Minus size={16} /></button>
-                <output className="min-w-8 text-center text-sm tabular-nums">{orderQuantity}</output>
-                <button className="grid size-11 place-items-center disabled:text-neutral-400" aria-label="Increase quantity" type="button" disabled={orderQuantity >= quantityLimit} onClick={() => setQuantity(orderQuantity + 1)}><Plus size={16} /></button>
-              </div>
-              <button className={`${buttonOutline} min-w-0`} type="button" onClick={() => addSelection()} disabled={!availability}>{availability === 0 ? 'Out of stock' : 'Add to cart'}</button>
+            <div className="flex w-fit items-center rounded border border-neutral-400" role="group" aria-labelledby="product-quantity">
+              <button className="grid size-11 place-items-center disabled:text-neutral-400" aria-label="Decrease quantity" type="button" disabled={orderQuantity <= 1} onClick={() => setQuantity(orderQuantity - 1)}><Minus size={16} /></button>
+              <output className="min-w-8 text-center text-sm tabular-nums">{orderQuantity}</output>
+              <button className="grid size-11 place-items-center disabled:text-neutral-400" aria-label="Increase quantity" type="button" disabled={orderQuantity >= quantityLimit} onClick={() => setQuantity(orderQuantity + 1)}><Plus size={16} /></button>
             </div>
-            {!product.preview && <button className={buttonPrimary} type="button" disabled={!availability} onClick={() => addSelection(true)}>Buy now</button>}
+            <div className="grid gap-2 sm:grid-cols-2">
+              <button className={`${buttonOutline} w-full`} type="button" onClick={() => addSelection()} disabled={!availability}>{availability === 0 ? 'Out of stock' : 'Add to cart'}</button>
+              {!product.preview && <button className={`${buttonPrimary} w-full`} type="button" disabled={!availability} onClick={() => addSelection(true)}>Buy now</button>}
+            </div>
           </div>}
         </div>
         {message && <p role="status" className={notice}>{message} <Link className="underline underline-offset-[.2em]" to="/cart">View cart</Link></p>}

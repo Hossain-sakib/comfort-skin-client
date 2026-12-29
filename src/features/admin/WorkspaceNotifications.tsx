@@ -1,5 +1,6 @@
+import { CloseButton } from '../../components/CloseButton';
 import { useRef } from 'react';
-import { Bell, X } from 'lucide-react';
+import { Bell } from 'lucide-react';
 import { Link } from 'react-router-dom';
 import type { useResource } from '../storefront/model';
 import { AdminButton } from './ui';
@@ -27,7 +28,7 @@ export function WorkspaceNotifications({ counts }: { counts: ReturnType<typeof u
     <dialog ref={dialog} aria-labelledby="workspace-notifications" className="interface-drawer interface-drawer--modal max-w-md">
       <div className="interface-drawer-heading">
         <h2 id="workspace-notifications" className="text-lg font-bold">Notifications</h2>
-        <AdminButton size="icon" aria-label="Close notifications" onClick={() => dialog.current?.close()}><X size={17} /></AdminButton>
+        <CloseButton label="Close notifications" onClose={() => dialog.current?.close()} />
       </div>
       <div className="mt-3 grid gap-2 text-sm">
         {counts.error ? <p role="alert">Unable to load notifications. Close and reopen to retry.</p>

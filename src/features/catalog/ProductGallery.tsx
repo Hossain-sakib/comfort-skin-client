@@ -1,6 +1,7 @@
+import { CloseButton } from '../../components/CloseButton';
 import { imageAt } from './images';
 import { useLayoutEffect, useRef, useState } from 'react';
-import { ChevronLeft, ChevronRight, Maximize2, X } from 'lucide-react';
+import { ChevronLeft, ChevronRight, Maximize2 } from 'lucide-react';
 import { type Product, type ProductImage } from '../storefront/model';
 import { CatalogImage, ProductArtworkPlaceholder } from './ProductGrid';
 
@@ -98,7 +99,7 @@ export function ProductGallery({ product, color }: { product: Product; color: st
       </button>)}
     </div>}
     <dialog ref={dialog} aria-label={photo.alt} className="m-auto w-full max-h-[92dvh] max-w-[min(96vw,900px)] bg-white p-1 backdrop:bg-black/75">
-      <button type="button" className={`absolute top-2 right-2 ${galleryButton}`} aria-label="Close enlarged photo" onClick={() => dialog.current?.close()}><X size={19} /></button>
+      <CloseButton label="Close enlarged photo" onClose={() => dialog.current?.close()} className="absolute top-2 right-2" />
       {<CatalogImage image={photo} className="max-h-[89dvh] object-contain" sizes="min(96vw, 900px)" />}
     </dialog>
   </div>;

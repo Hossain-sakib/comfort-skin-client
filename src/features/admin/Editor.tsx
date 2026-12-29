@@ -191,9 +191,9 @@ export function Editor({ title, fields, initial, onSave, onClose, description, p
   const contents = <>
     <AdminPanelHeading id={heading} close={close} as={fullPage && productMode ? 'h1' : 'h2'}>{title}</AdminPanelHeading>
     {description && <p className="mb-3 text-sm text-neutral-700">{description}</p>}
-    {productMode && <div ref={sectionTabs} className="mb-4 grid scroll-mt-24 grid-cols-2 gap-2 rounded-md bg-neutral-100 p-2 sm:grid-cols-4" role="group" aria-label="Product editor sections">
+    {productMode && <div ref={sectionTabs} className="mb-4 grid scroll-mt-24 grid-cols-2 gap-2 rounded-md bg-neutral-100 p-2 @min-[36rem]:grid-cols-4" role="group" aria-label="Product editor sections">
       {sections.map(item => <AdminButton key={item} aria-pressed={section === item} aria-controls={heading + '-' + item.replaceAll(' ', '-')}
-        tone={section === item ? 'primary' : 'secondary'} className="px-2 text-xs sm:text-sm" onClick={() => showSection(item)}>{item}</AdminButton>)}
+        tone={section === item ? 'primary' : 'secondary'} className="w-full px-2 text-xs sm:text-sm" onClick={() => showSection(item)}>{item}</AdminButton>)}
     </div>}
     <form onSubmit={submit} onInvalidCapture={event => {
       const target = event.target;
@@ -317,7 +317,7 @@ export function Editor({ title, fields, initial, onSave, onClose, description, p
 
   if (fullPage) return <>
     <section ref={workspace} tabIndex={-1} aria-labelledby={heading}
-      className="scroll-mt-23 rounded-lg border border-neutral-200 bg-white p-4 outline-none sm:p-6 print:hidden">
+      className="@container scroll-mt-23 rounded-lg border border-neutral-200 bg-white p-4 outline-none sm:p-6 print:hidden">
       {contents}
     </section>
     {editingVariant && <Editor title={editingVariant.id ? `Edit ${string(editingVariant.sku)}` : 'Add brand option'} initial={editingVariant}

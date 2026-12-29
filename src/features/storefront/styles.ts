@@ -1,4 +1,4 @@
-export const contentWidth = 'w-full px-[clamp(1rem,3.8vw,6rem)]';
+export const contentWidth = 'mx-auto w-full max-w-[90rem] px-[clamp(1rem,3.8vw,4rem)]';
 export const pageSection = `${contentWidth} min-h-[48vh] min-w-0 scroll-mt-20 py-[clamp(1.5rem,4vw,3.5rem)]`;
 
 const buttonBase = 'interface-action inline-flex items-center justify-center border text-center text-sm font-[670] no-underline motion-safe:transition-colors';

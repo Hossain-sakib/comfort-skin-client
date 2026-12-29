@@ -104,7 +104,7 @@ function BrandCollection({ collections, products }: { collections: Collection[];
 function FeaturedProducts({ products }: { products: Product[] }) {
   return <section className="scroll-mt-20 border-y border-neutral-200 bg-neutral-50" aria-labelledby="featured-title">
     <div className={section}>
-      <div className="mb-6 flex flex-wrap items-end justify-between gap-3 lg:mb-9">
+      <div className="mb-6 grid items-end gap-3 sm:grid-cols-[minmax(0,1fr)_auto] lg:mb-9">
         <h2 lang="bn" id="featured-title" className={title}>পছন্দের কালেকশন</h2>
         <Link className={`${underlinedLink} gap-2 text-sm font-semibold`} to="/shop">Shop all products</Link>
       </div>
@@ -148,7 +148,7 @@ const shoppingLinks = [
 
 const questions = [
   { question: 'সঠিক সাইজ কীভাবে বেছে নেব?', answer: 'কোমরের মাপ নিন। তারপর পণ্যের পাতায় সাইজ চার্ট দেখে মিলিয়ে নিন।', path: '/size-guide', link: 'Open the size guide' },
-  { question: 'এক প্যাকে কয়টা থাকে?', answer: 'কোন প্যাকে কয়টা আছে, পণ্যের পাতায় দেখবেন। বক্স নেওয়ার সময় প্রতিটির রং আলাদা করে বেছে নিতে পারেন।', path: '/shop', link: 'Browse products' },
+  { question: 'এক প্যাকে কয়টা থাকে?', answer: 'বক্সারের এক বক্সে তিনটি পিস থাকে। ব্র্যান্ড, রং আর সাইজ পণ্যের পাতা থেকে বেছে নিন।', path: '/shop', link: 'Browse products' },
   { question: 'আমার অর্ডার এখন কোথায়?', answer: 'অর্ডার নম্বর আর যে মোবাইল নম্বর দিয়ে অর্ডার করেছেন, সেটি দিন। আগের অর্ডার দেখতে অ্যাকাউন্টে ঢুকুন।', path: '/track', link: 'Track an order' },
 ];
 
@@ -159,7 +159,7 @@ function ShoppingGuide() {
         <div className="relative order-2 min-h-[15rem] overflow-hidden bg-[#272727] md:order-1 md:min-h-[25rem]">
           <img className="absolute inset-0 size-full object-cover" src="/catalog/comfort-skin-waist-guide.webp" alt="A man holding a measuring tape level around his waist" loading="lazy" />
         </div>
-        <div className="order-1 grid content-center justify-items-start px-[clamp(1.25rem,6vw,6rem)] py-[clamp(3rem,6vw,6rem)] md:order-2">
+        <div className="order-1 grid content-center justify-items-start px-[clamp(1rem,3.8vw,6rem)] py-[clamp(3rem,6vw,6rem)] md:px-[clamp(1.25rem,6vw,6rem)] md:order-2">
           <Ruler size={28} strokeWidth={1.5} className="mb-5" aria-hidden="true" />
           <h2 lang="bn" id="fit-title" className={title}>সঠিক সাইজ বেছে নিন</h2>
           <p lang="bn" className="mt-4 max-w-[38ch] leading-relaxed text-[#dbdbdb]">কোমরের মাপ নিন, তারপর সাইজ চার্টে মিলিয়ে দেখুন।</p>

@@ -64,7 +64,6 @@
 .interface-drawer {
   position: fixed;
   margin: 0;
-  max-width: none;
   overflow-y: auto;
   overscroll-behavior: contain;
   border: 1px solid #e5e5e5;
@@ -80,6 +79,7 @@
 .interface-drawer--bottom {
   inset: auto 0 0;
   width: 100%;
+  max-width: none;
   max-height: 85dvh;
   border-radius: .75rem .75rem 0 0;
   padding: 1rem 1rem calc(1rem + env(safe-area-inset-bottom));

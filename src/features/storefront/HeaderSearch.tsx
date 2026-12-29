@@ -1,3 +1,4 @@
+import { CloseButton } from '../../components/CloseButton';
 import { imageAt } from '../catalog/images';
 import { useEffect, useId, useRef, useState } from 'react';
 import { Search } from 'lucide-react';
@@ -21,6 +22,10 @@ export function HeaderSearch() {
   const ready = open && term.length > 1 && query === term;
   const result = useResource<Product[]>(ready ? '/products?q=' + encodeURIComponent(query) : undefined);
   const results = ready ? result.data : undefined;
+  function closeSearch() {
+    (trigger.current?.offsetWidth ? trigger.current : field.current)?.focus();
+    setOpen(false);
+  }
   function shop() {
     setOpen(false);
     navigate('/shop' + (term ? '?q=' + encodeURIComponent(term) : ''));
@@ -30,19 +35,22 @@ export function HeaderSearch() {
   }} onKeyDown={(event) => {
     if (event.key !== 'Escape' || !open) return;
     event.stopPropagation();
-    setOpen(false);
-    (trigger.current?.offsetWidth ? trigger.current : field.current)?.focus();
+    closeSearch();
   }}>
     <button ref={trigger} type="button" aria-label="Open product search" aria-expanded={open} className="grid size-10 place-items-center min-[881px]:hidden" onClick={() => {
       setOpen(true);
       requestAnimationFrame(() => field.current?.focus());
     }}><Search size={19} /></button>
     <div className={open ? 'max-[880px]:absolute max-[880px]:inset-x-3 max-[880px]:top-full max-[880px]:mt-2 max-[880px]:rounded max-[880px]:border max-[880px]:border-neutral-300 max-[880px]:bg-white max-[880px]:p-2 max-[880px]:shadow-lg' : 'max-[880px]:hidden'}>
-      <form role="search" className="relative" onSubmit={(event) => { event.preventDefault(); shop(); }}>
-        <Search className="pointer-events-none absolute top-3 left-2.5 text-neutral-600" size={15} aria-hidden="true" />
-        <input ref={field} aria-label="Search products" aria-controls={open ? id : undefined} type="search" maxLength={100} autoComplete="off" placeholder="Search products" className="h-10 w-full rounded border border-neutral-300 bg-white pr-2 pl-8 text-sm text-neutral-950 min-[881px]:w-36 xl:w-44" value={value} onFocus={() => setOpen(true)} onChange={(event) => { setValue(event.target.value); setOpen(true); }} />
-      </form>
+      <div className="flex items-center gap-2">
+        <form role="search" className="relative min-w-0 flex-1" onSubmit={(event) => { event.preventDefault(); shop(); }}>
+          <Search className="pointer-events-none absolute top-3 left-2.5 text-neutral-600" size={15} aria-hidden="true" />
+          <input ref={field} aria-label="Search products" aria-controls={open ? id : undefined} type="search" maxLength={100} autoComplete="off" placeholder="Search products" className="h-10 w-full rounded border border-neutral-300 bg-white pr-2 pl-8 text-sm text-neutral-950 min-[881px]:w-36 xl:w-44" value={value} onFocus={() => setOpen(true)} onChange={(event) => { setValue(event.target.value); setOpen(true); }} />
+        </form>
+        {open && <CloseButton label="Close search" onClose={closeSearch} className="min-[881px]:hidden" />}
+      </div>
       {open && term.length > 1 && <div id={id} className="mt-2 max-h-[60vh] overflow-auto rounded border border-neutral-200 bg-white p-2 text-sm text-neutral-950 shadow-lg min-[881px]:absolute min-[881px]:right-0 min-[881px]:w-80">
+        <div className="hidden justify-end min-[881px]:flex"><CloseButton label="Close search results" onClose={closeSearch} /></div>
         {results?.length ? <>
           <ul>
             {results.slice(0, 5).map((product) => {

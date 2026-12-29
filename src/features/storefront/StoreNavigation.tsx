@@ -1,6 +1,7 @@
+import { CloseButton } from '../../components/CloseButton';
 import { useEffect, useRef, useState } from 'react';
 import { Link, NavLink, useLocation } from 'react-router-dom';
-import { ChevronDown, House, LayoutDashboard, Mail, Menu, Phone, ShoppingCart, Store, UserRound, X } from 'lucide-react';
+import { ChevronDown, House, LayoutDashboard, Mail, Menu, Phone, ShoppingCart, Store, UserRound } from 'lucide-react';
 import { Brand } from '../../components/Brand';
 import { HeaderSearch } from './HeaderSearch';
 import { storeEmail, storePhone, storePhoneDisplay } from './contactLinks';
@@ -62,12 +63,14 @@ export function StoreHeader({ announcement }: { announcement?: Banner }) {
     { name: 'Size guide', to: '/size-guide' },
   ];
   return <>
-    <div className={`${contentWidth} hidden min-h-7 grid-cols-[minmax(0,1fr)_minmax(0,2fr)_minmax(0,1fr)] items-center gap-3 bg-black py-2 text-xs text-white md:grid`}>
-      {announcement?.headline
-        ? <a className="col-start-2 row-start-1 justify-self-center text-center underline underline-offset-3" href={bannerLink(announcement.destination, '/shop')}>{announcement.headline}</a>
-        : <span className="col-start-2 row-start-1 justify-self-center text-center" lang="bn">সারা বাংলাদেশে ডেলিভারি</span>}
-      <a className="col-start-1 row-start-1 inline-flex min-h-6 items-center gap-2.5 justify-self-start hover:underline" href={`mailto:${storeEmail}`}><Mail size={13} aria-hidden="true" />shop@comfortskinbd.com</a>
-      <a className="col-start-3 row-start-1 inline-flex min-h-6 items-center gap-2.5 justify-self-end hover:underline" href={`tel:${storePhone}`}><Phone size={13} aria-hidden="true" />{storePhoneDisplay}</a>
+    <div className="hidden bg-black text-white md:block">
+      <div className={`${contentWidth} grid min-h-7 grid-cols-[minmax(0,1fr)_minmax(0,2fr)_minmax(0,1fr)] items-center gap-3 py-2 text-xs`}>
+        {announcement?.headline
+          ? <a className="col-start-2 row-start-1 justify-self-center text-center underline underline-offset-3" href={bannerLink(announcement.destination, '/shop')}>{announcement.headline}</a>
+          : <span className="col-start-2 row-start-1 justify-self-center text-center" lang="bn">সারা বাংলাদেশে ডেলিভারি</span>}
+        <a className="col-start-1 row-start-1 inline-flex min-h-6 items-center gap-2.5 justify-self-start hover:underline" href={`mailto:${storeEmail}`}><Mail size={13} aria-hidden="true" />shop@comfortskinbd.com</a>
+        <a className="col-start-3 row-start-1 inline-flex min-h-6 items-center gap-2.5 justify-self-end hover:underline" href={`tel:${storePhone}`}><Phone size={13} aria-hidden="true" />{storePhoneDisplay}</a>
+      </div>
     </div>
     <header className="sticky top-0 z-30 border-b border-neutral-700 bg-black text-white">
       <div className={`${contentWidth} grid min-h-[52px] grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)] items-center gap-1 min-[881px]:min-h-[68px] min-[881px]:gap-6`}>
@@ -95,7 +98,7 @@ export function StoreHeader({ announcement }: { announcement?: Banner }) {
       <div className="min-h-full pb-5">
         <div className="interface-drawer-heading sticky top-0 z-10 bg-white px-4">
           <h2 className="text-base font-bold">Menu</h2>
-          <button type="button" autoFocus className="grid size-11 place-items-center rounded-md hover:bg-neutral-100" aria-label="Close menu" onClick={closeMenu}><X size={20} aria-hidden="true" /></button>
+          <CloseButton label="Close menu" onClose={closeMenu} autoFocus />
         </div>
         <nav aria-label="Shop navigation" key={navigation.pathname}>
           <NavLink className={drawerRow} to="/shop" end onClick={closeMenu}>Shop</NavLink>

@@ -1,4 +1,5 @@
-import { useRef, useState, type FormEvent, type ReactNode } from 'react';
+import { CloseButton } from '../../components/CloseButton';
+import { useId, useRef, useState, type FormEvent, type ReactNode } from 'react';
 import { Plus } from 'lucide-react';
 import { Preloader } from '../../components/Preloader';
 import { SelectControl } from '../../components/SelectControl';
@@ -25,6 +26,7 @@ const path = '/admin/provider-connections';
 
 export function ProviderConnections({ category, extraChoices }: { category: Category; extraChoices?: (close: () => void) => ReactNode }) {
   const picker = useRef<HTMLDialogElement>(null);
+  const pickerHeading = useId();
   const settings = useResource<ProviderSettings>(path);
   const [selectedId, setSelectedId] = useState('');
   const providers = settings.data?.providers.filter(provider => provider.category === category) ?? [];
@@ -47,16 +49,20 @@ export function ProviderConnections({ category, extraChoices }: { category: Cate
       </li>)}
     </ul>}
     {selected && <CredentialForm key={selected.id} provider={selected} storageReady={Boolean(settings.data?.storageReady)} refresh={settings.retry} />}
-    <dialog ref={picker} aria-label={category === 'payment' ? 'Add payment method' : 'Add courier'} className="interface-drawer interface-drawer--modal max-w-md">
+    <dialog ref={picker} aria-labelledby={pickerHeading} className="interface-drawer interface-drawer--modal max-w-sm">
       <div className="grid gap-3">
-        <h3 className="font-semibold">{category === 'payment' ? 'Choose a payment method' : 'Choose a courier'}</h3>
-        {extraChoices?.(close)}
-        {!settings.data && !settings.error && <Preloader label="Loading providers…" />}
-        {providers.filter(provider => provider.status !== 'credentials_saved').map(provider => <AdminButton key={provider.id} type="button" onClick={() => {
-          setSelectedId(provider.id);
-          close();
-        }}>{provider.name}</AdminButton>)}
-        <AdminButton type="button" onClick={close}>Close</AdminButton>
+        <div className="interface-drawer-heading">
+          <h3 id={pickerHeading} className="font-semibold">{category === 'payment' ? 'Choose a payment method' : 'Choose a courier'}</h3>
+          <CloseButton label="Close provider picker" onClose={close} />
+        </div>
+        <div className="grid gap-2">
+          {extraChoices?.(close)}
+          {!settings.data && !settings.error && <Preloader label="Loading providers…" />}
+          {providers.filter(provider => provider.status !== 'credentials_saved').map(provider => <AdminButton key={provider.id} type="button" className="w-full" onClick={() => {
+            setSelectedId(provider.id);
+            close();
+          }}>{provider.name}</AdminButton>)}
+        </div>
       </div>
     </dialog>
   </AdminPanel>;
@@ -116,14 +122,14 @@ function CredentialForm({ provider, storageReady, refresh }: { provider: Provide
 
   return <form className="grid gap-3 border-t border-neutral-200 pt-4" onSubmit={save}>
     <h3 className="font-semibold">{provider.name} credentials</h3>
-    {!storageReady && <AdminNotice>Set the server’s PROVIDER_CREDENTIALS_SECRET to enable credential storage.</AdminNotice>}
+    {!storageReady && <AdminNotice>Secure credential storage is unavailable. Contact your site administrator to restore access.</AdminNotice>}
     <p className="text-sm text-neutral-600">Use the credentials from your merchant or courier account. Saving replaces the previous set.</p>
     <label className={fieldLabelClass}>Environment
       <SelectControl className={controlClass} value={mode} onChange={event => setMode(event.target.value === 'production' ? 'production' : 'sandbox')} disabled={busy || !storageReady}>
         <option value="sandbox">Sandbox</option><option value="production">Production</option>
       </SelectControl>
     </label>
-    {fields.map((field, index) => <div key={field} className="grid gap-2 rounded-md border border-neutral-200 p-3 sm:grid-cols-2">
+    {fields.map((field, index) => <div key={field} className="grid min-w-0 gap-3 rounded-md border border-neutral-200 p-3">
       {!namedFields && <label className={fieldLabelClass}>Credential {index + 1} name
         <input className={controlClass} name={`name-${field}`} maxLength={60} required disabled={busy || !storageReady} />
       </label>}
@@ -132,12 +138,12 @@ function CredentialForm({ provider, storageReady, refresh }: { provider: Provide
       </label>
       {!namedFields && fields.length > 1 && <AdminButton size="small" type="button" disabled={busy || !storageReady} onClick={() => setFields(fields.filter(value => value !== field))}>Remove field</AdminButton>}
     </div>)}
-    <div className="flex flex-wrap gap-2">
+    <div className="grid gap-2 sm:grid-cols-2">
       {!namedFields && <AdminButton type="button" disabled={busy || !storageReady || fields.length >= 12} onClick={() => {
         const field = nextField.current++;
         setFields([...fields, field]);
       }}>Add credential field</AdminButton>}
-      <AdminButton type="submit" tone="primary" disabled={busy || !storageReady}>Save credentials</AdminButton>
+      <AdminButton type="submit" tone="primary" className="w-full" disabled={busy || !storageReady}>Save credentials</AdminButton>
       {provider.status === 'credentials_saved' && <AdminButton type="button" disabled={busy} onClick={() => void remove()}>Remove saved credentials</AdminButton>}
     </div>
     {status && <AdminNotice>{status}</AdminNotice>}

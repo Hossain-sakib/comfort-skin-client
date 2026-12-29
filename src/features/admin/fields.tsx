@@ -1,5 +1,6 @@
+import { CloseButton } from '../../components/CloseButton';
 import { galleryColour, type GalleryVariant } from './galleryColours';
-import { useEffect, useId, useState } from 'react';
+import { useEffect, useId, useRef, useState } from 'react';
 import { ChevronDown, Plus, Trash2 } from 'lucide-react';
 import { AssetUpload, MediaPicker } from './media';
 import { SwatchPicker } from './SwatchPicker';
@@ -17,6 +18,7 @@ export function FieldInput({ item, value, onValue, variants, onImage }: {
   onImage?: (src: string, filename: string, estimate?: string) => void;
 }) {
   const id = useId();
+  const picker = useRef<HTMLDetailsElement>(null);
   const [options, setOptions] = useState<Row[]>([]);
   const [lookupError, setLookupError] = useState('');
 
@@ -61,7 +63,7 @@ export function FieldInput({ item, value, onValue, variants, onImage }: {
   const allowedValues = (Array.isArray(value) ? value : []).map(String);
   if (item.kind === 'many') return <div className={`min-w-0 ${alignedField}`}>
     <span id={id}>{item.label}</span>
-    <div><details className="group relative rounded-md border border-[#afafaf] bg-white" onBlur={event => {
+    <div><details ref={picker} className="group relative rounded-md border border-[#afafaf] bg-white" onBlur={event => {
       if (!event.currentTarget.contains(event.relatedTarget)) event.currentTarget.open = false;
     }} onKeyDown={event => {
       if (event.key !== 'Escape' || !event.currentTarget.open) return;
@@ -74,6 +76,14 @@ export function FieldInput({ item, value, onValue, variants, onImage }: {
         {allowedValues.length ? `${allowedValues.length} selected` : 'Choose options'}<ChevronDown className="shrink-0 motion-safe:transition-transform group-open:rotate-180" size={16} aria-hidden="true" />
       </summary>
       <ul className="absolute inset-x-0 top-full z-20 mt-1 max-h-52 overflow-y-auto rounded-md border border-neutral-300 bg-white p-1 shadow-lg" aria-labelledby={id}>
+        <li className="sticky top-0 flex items-center justify-between gap-2 bg-white px-2 pb-1">
+          <span>{item.label}</span>
+          <CloseButton label={`Close ${item.label.toLowerCase()} options`} onClose={() => {
+            if (!picker.current) return;
+            picker.current.open = false;
+            picker.current.querySelector('summary')?.focus();
+          }} />
+        </li>
         {options.map((option) => {
           const key = rowId(option);
           const checked = allowedValues.includes(key);
