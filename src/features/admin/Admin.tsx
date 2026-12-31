@@ -124,7 +124,7 @@ export default function Admin() {
     {menu && <button type="button" aria-label="Dismiss workspace backdrop" onClick={() => setMenu(false)}
       className="fixed inset-0 z-20 bg-black/40 min-[761px]:hidden" />}
     <div className="min-h-[calc(100vh-70px)] min-[761px]:grid min-[761px]:grid-cols-[14.5rem_minmax(0,1fr)] print:block">
-      <aside id="admin-navigation" className={`${menu ? 'block' : 'hidden'} fixed inset-x-0 top-[68px] bottom-15 z-30 overflow-y-auto motion-safe:transition-opacity motion-safe:starting:opacity-0 min-[761px]:inset-x-auto min-[761px]:bottom-auto [scrollbar-width:none] [&::-webkit-scrollbar]:hidden border-r border-neutral-200 bg-white px-3 pt-4 pb-8 text-neutral-950 min-[761px]:sticky min-[761px]:top-[68px] min-[761px]:block min-[761px]:max-h-[calc(100dvh-68px)] min-[761px]:self-start print:hidden`}>
+      <aside id="admin-navigation" className={`${menu ? 'block' : 'hidden'} fixed inset-x-0 top-[68px] bottom-15 z-30 overflow-y-auto motion-safe:transition-opacity motion-safe:starting:opacity-0 min-[761px]:inset-x-auto min-[761px]:bottom-auto [scrollbar-width:none] [&::-webkit-scrollbar]:hidden border-r border-neutral-200 bg-white px-3 pt-4 pb-4 text-neutral-950 min-[761px]:sticky min-[761px]:top-[68px] min-[761px]:block min-[761px]:h-[calc(100dvh-68px)] min-[761px]:self-start print:hidden`}>
         <div className="flex items-center gap-3 px-2 pt-1 pb-5">
           <ProfileAvatar user={user} className="size-10 shrink-0 rounded-md" />
           <div className="min-w-0 wrap-anywhere"><strong className="block text-sm">{user.name}</strong><small className="block text-xs text-neutral-600">{titleCase(user.role)}</small></div>
