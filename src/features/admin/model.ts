@@ -58,3 +58,7 @@ export function encode(fields: Field[], values: Row): Row {
   }
   return result;
 }
+
+export const label = (value: string) => ({
+  sku: 'SKU', id: 'ID', storefrontStatus: 'Storefront', onHand: 'On hand', createdAt: 'Created in Dhaka', startsAt: 'Starts at', endsAt: 'Ends at',
+}[value] ?? titleCase(value));

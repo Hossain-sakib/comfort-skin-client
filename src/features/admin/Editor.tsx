@@ -193,7 +193,7 @@ export function Editor({ title, fields, initial, onSave, onClose, description, p
     {description && <p className="mb-3 text-sm text-neutral-700">{description}</p>}
     {productMode && <div ref={sectionTabs} className="mb-4 grid scroll-mt-24 grid-cols-2 gap-2 rounded-md bg-neutral-100 p-2 @min-[36rem]:grid-cols-4" role="group" aria-label="Product editor sections">
       {sections.map(item => <AdminButton key={item} aria-pressed={section === item} aria-controls={heading + '-' + item.replaceAll(' ', '-')}
-        tone={section === item ? 'primary' : 'secondary'} className="w-full px-2 text-xs sm:text-sm" onClick={() => showSection(item)}>{item}</AdminButton>)}
+        tone={section === item ? 'primary' : 'secondary'} className="w-full px-1.5! text-xs sm:text-sm" onClick={() => showSection(item)}>{item}</AdminButton>)}
     </div>}
     <form onSubmit={submit} onInvalidCapture={event => {
       const target = event.target;

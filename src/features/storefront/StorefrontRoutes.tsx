@@ -9,8 +9,8 @@ import { underlinedLink } from './styles';
 
 const CatalogPage = lazy(() => import('../catalog/Catalog').then((module) => ({ default: module.CatalogPage })));
 const ProductPage = lazy(() => import('../catalog/Catalog').then((module) => ({ default: module.ProductPage })));
-const SizeGuide = lazy(() => import('../catalog/Catalog').then((module) => ({ default: module.SizeGuide })));
-const StoreInfo = lazy(() => import('../catalog/Catalog').then((module) => ({ default: module.StoreInfo })));
+const SizeGuide = lazy(() => import('../catalog/Guides').then((module) => ({ default: module.SizeGuide })));
+const StoreInfo = lazy(() => import('../catalog/Guides').then((module) => ({ default: module.StoreInfo })));
 const CartPage = lazy(() => import('../cart/CartPage').then((module) => ({ default: module.CartPage })));
 const CheckoutPage = lazy(() => import('../checkout/CheckoutPage').then((module) => ({ default: module.CheckoutPage })));
 const AccountPage = lazy(() => import('../account/AccountPage').then((module) => ({ default: module.AccountPage })));

@@ -31,7 +31,8 @@ Guest checkout creates or matches a customer account when eligible. Contact veri
 | `src/features/catalog/` | Product listings, detail pages, image selection and responsive image sizes |
 | `src/features/cart/`, `checkout/`, `orders/` | Cart state, checkout forms and order tracking |
 | `src/features/account/`, `identity/`, `wholesale/` | Customer accounts, contact verification and wholesale |
-| `src/features/admin/` | Staff workspace, catalog editor, reports and store settings |
+| `src/features/admin/` | Staff navigation, product editor, reports and settings |
+| `src/features/admin/records/` | Shared record lists, filters, pagination and details |
 | `src/lib/` | Shared API client and form helpers |
 | `src/styles.css` | Tailwind, font tokens and shared action and drawer styles |
 

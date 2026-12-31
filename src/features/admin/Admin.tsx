@@ -1,3 +1,4 @@
+import { RecordsRoute } from './records/RecordsRoute';
 import { CloseButton } from '../../components/CloseButton';
 import { ShippingSettings } from './ShippingSettings';
 import { PaymentSettings } from './PaymentSettings';
@@ -6,21 +7,17 @@ import { MetaSettings } from '../marketing/MetaSettings';
 import { ProfileAvatar, ProfileSettings } from '../account/ProfileSettings';
 import { PasswordChange } from '../account/PasswordChange';
 import { Preloader } from '../../components/Preloader';
-import { Fragment, useEffect, useRef, useState, type FormEvent, type ReactNode } from 'react';
-import { Link, Navigate, NavLink, Route, Routes, useLocation, useParams, useSearchParams } from 'react-router-dom';
-import { Archive, ArrowDownToLine, Boxes, ChevronDown, ChartNoAxesCombined, ClipboardList, Eye, EyeOff, Layers3, LogOut, Menu, Package, Pencil, Plus, Search, Settings, Store, Tag, UsersRound, Warehouse, X } from 'lucide-react';
-import { api, ApiError, type Role, type User } from '../../lib/api';
+import { useEffect, useRef, useState, type FormEvent } from 'react';
+import { Link, Navigate, NavLink, Route, Routes, useLocation } from 'react-router-dom';
+import { Archive, Boxes, ChevronDown, ChartNoAxesCombined, ClipboardList, Eye, EyeOff, Layers3, LogOut, Menu, Package, Pencil, Plus, Search, Settings, Store, Tag, UsersRound, Warehouse, X } from 'lucide-react';
+import { api, ApiError, type User } from '../../lib/api';
 import { useResource } from '../storefront/model';
 import { Brand } from '../../components/Brand';
 import { WorkspaceNotifications } from './WorkspaceNotifications';
 import SalesAnalytics from './SalesAnalytics';
-import { adjustFields, resources, titleCase, type Resource } from './config';
-import { rowActions, type Action } from './actions';
-import { SelectControl } from '../../components/SelectControl';
-import { Editor } from './Editor';
-import { AssetUpload } from './media';
-import { asRow, dataRows, display, rowId, string, type Row } from './model';
-import { AdminButton, AdminNotice, AdminPageHeading, AdminPanel, AdminPanelHeading, adminActionClass, controlClass, fieldLabelClass } from './ui';
+import { resources, titleCase } from './config';
+import { asRow, display, label, type Row } from './model';
+import { AdminButton, AdminNotice, AdminPageHeading, AdminPanel, actionGroup, adminActionClass, controlClass, fieldLabelClass } from './ui';
 
 const staff = (user: User | null): user is User => Boolean(user && user.role !== 'customer');
 const navigationGroups = [
@@ -39,14 +36,7 @@ const pageSearchTerms: Record<string, string> = {
   'shipping-methods': 'delivery courier free shipping',
   'payment-methods': 'checkout COD payment gateway',
 };
-const label = (value: string) => ({
-  sku: 'SKU', id: 'ID', storefrontStatus: 'Storefront', onHand: 'On hand', createdAt: 'Created in Dhaka', startsAt: 'Starts at', endsAt: 'Ends at',
-}[value] ?? titleCase(value));
-const saveTo = (path: string, method: string, body: Row, key: string) => api<unknown>(path, {
-  method, body: JSON.stringify(body), headers: { 'Idempotency-Key': key },
-});
 const authLayout = 'grid min-h-screen place-items-center bg-[#e8e8e8] p-5 [--font-display:var(--font-sans)]';
-const actionGroup = 'flex flex-wrap items-center gap-2';
 const workspaceNav = ({ isActive }: { isActive: boolean }) =>
   `flex min-h-11 items-center gap-2 rounded-sm px-3 py-2 text-sm no-underline hover:bg-neutral-100 focus-visible:outline-2 focus-visible:outline-offset-[-2px] ${isActive ? 'bg-neutral-950 font-semibold text-white hover:bg-neutral-800 focus-visible:outline-white' : 'text-neutral-800'}`;
 const mobileNav = ({ isActive }: { isActive: boolean }) =>
@@ -181,7 +171,7 @@ export default function Admin() {
           {user.role === 'admin' && <Route path="shipping-methods" element={<ShippingSettings />} />}
           {user.role === 'admin' && <Route path="payment-methods" element={<PaymentSettings />} />}
           {user.role === 'admin' && <Route path="wholesale-contact" element={<WholesaleContactSettings />} />}
-          <Route path=":section" element={<Section role={user.role} />} />
+          <Route path=":section" element={<RecordsRoute role={user.role} />} />
           <Route path="*" element={<Navigate to="/admin" replace />} />
         </Routes>
       </main>
@@ -276,378 +266,5 @@ function Dashboard({ user, summary, failure }: { user: User; summary?: Row; fail
       </AdminPanel>)}
     </div>}
     {resources.sales.roles.includes(user.role) && <SalesAnalytics />}
-  </>;
-}
-
-function Section({ role }: { role: Role }) {
-  const key = useParams().section ?? '';
-  const section = resources[key];
-  if (!section?.roles.includes(role)) return <section>
-    <AdminPageHeading title="Page unavailable" />
-    <p className="mb-3">Your account does not have access to this section.</p>
-    <Link className={adminActionClass()} to="/admin">Return to overview</Link>
-  </section>;
-  return <ResourcePage key={key} resource={section} role={role} />;
-}
-
-const batchFields: Record<string, string[]> = {
-  products: ['categoryId', 'productType', 'fabric', 'care', 'sizeGuide'],
-  variants: ['color', 'size', 'price', 'swatchBody', 'swatchBand'],
-  categories: ['description'],
-  collections: ['description'],
-  locations: ['lowStockThreshold'],
-  suppliers: ['contactName', 'email', 'phone', 'notes'],
-};
-
-function ResourcePage({ resource, role }: { resource: Resource; role: Role }) {
-  const [params, setParams] = useSearchParams();
-  const [rows, setRows] = useState<Row[]>();
-  const [catalogProducts, setCatalogProducts] = useState<Row[]>([]);
-  const [selected, setSelected] = useState<Row>();
-  const [editor, setEditor] = useState<Action | undefined>(() =>
-    resource === resources.products && params.get('add') === '1' && resource.fields
-      ? { title: 'Add product', path: resource.path, fields: resource.fields }
-      : undefined);
-  function closeEditor() {
-    setEditor(undefined);
-    if (params.has('add')) {
-      const next = new URLSearchParams(params);
-      next.delete('add');
-      setParams(next, { replace: true });
-    }
-  }
-  const [preview, setPreview] = useState<Row>();
-  const [version, setVersion] = useState(0);
-  const [search, setSearch] = useState('');
-  const [page, setPage] = useState(1);
-  const [checked, setChecked] = useState<string[]>([]);
-  const [bulkBusy, setBulkBusy] = useState(false);
-  const [bulkIds, setBulkIds] = useState<string[]>();
-  const [status, setStatus] = useState('');
-  const [savedProductId, setSavedProductId] = useState('');
-  const [failure, setFailure] = useState('');
-  const actionPanel = useRef<HTMLDivElement>(null);
-
-  useEffect(() => {
-    const abort = new AbortController();
-    api<unknown>(resource.path, { signal: abort.signal }).then(value => setRows(dataRows(value))).catch(error => {
-      if (!abort.signal.aborted) { setFailure(error.message); setRows([]); }
-    });
-    return () => abort.abort();
-  }, [resource.path, version]);
-
-  useEffect(() => {
-    if (resource !== resources.variants) return;
-    const abort = new AbortController();
-    api<unknown>('/admin/products', { signal: abort.signal }).then(value => setCatalogProducts(dataRows(value))).catch(() => {});
-    return () => abort.abort();
-  }, [resource]);
-
-  const editable = resource.fields && (!resource.writers || resource.writers.includes(role));
-  const canAdjustStock = resource === resources.inventory && (role === 'admin' || role === 'inventory');
-  const canManageCatalog = resource === resources.products && (role === 'admin' || role === 'inventory');
-  const inProductSection = resource === resources.products;
-  const productFilter = resource === resources.variants ? params.get('product') : null;
-  const colourFilter = resource === resources.variants ? params.get('colour') : null;
-  const sizeFilter = resource === resources.variants ? params.get('size') : null;
-  const productRows = (rows ?? []).filter((row) => (resource !== resources.variants || Number(row.packSize) === 1 || Boolean(row.brand)) && (!productFilter || string(row.productId) === productFilter));
-  const variantFilters = [
-    { key: 'colour', label: 'Colour', value: colourFilter, choices: [...new Set(productRows.map((row) => string(row.color)).filter(Boolean))].sort() },
-    { key: 'size', label: 'Size', value: sizeFilter, choices: [...new Set(productRows.map((row) => string(row.size)).filter(Boolean))] },
-  ];
-  function filterVariants(key: string, value: string) {
-    const next = new URLSearchParams(params);
-    if (key === 'product') { next.delete('colour'); next.delete('size'); }
-    if (value) next.set(key, value);
-    else next.delete(key);
-    setChecked([]);
-    setPage(1);
-    setParams(next);
-  }
-  const loading = rows === undefined;
-  const columns = resource.columns.length ? resource.columns : Object.keys(rows?.[0] ?? {});
-  const query = search.trim().toLowerCase();
-  const matching = productRows.filter(row => (!colourFilter || string(row.color) === colourFilter) && (!sizeFilter || string(row.size) === sizeFilter) &&
-    (!query || Object.values(row).some(value => string(value).toLowerCase().includes(query))));
-  const bulkKeys = batchFields[resource.path.split('/').at(-1) ?? ''];
-  const canBulkEdit = Boolean(editable && bulkKeys);
-  const pageCount = resource === resources.variants ? Math.max(1, Math.ceil(matching.length / 25)) : 1;
-  const currentPage = Math.min(page, pageCount);
-  const pageRows = resource === resources.variants ? matching.slice((currentPage - 1) * 25, currentPage * 25) : matching;
-  const visibleSelection = matching.filter((row) => checked.includes(rowId(row)));
-  const allVisibleChecked = matching.length > 0 && visibleSelection.length === matching.length;
-
-  function toggleRow(row: Row) {
-    const key = rowId(row);
-    setChecked((current) => current.includes(key) ? current.filter((id) => id !== key) : [...current, key]);
-  }
-
-  const bulkFields = (resource.fields ?? []).filter((item) => bulkKeys?.includes(item.key))
-    .map((item) => ({ ...item, required: false, nullable: false, defaultValue: undefined }));
-  async function applyBulk(ids: string[], changes: Row, key: string) {
-    if (Object.keys(changes).length === 0) throw new Error('Enter at least one change.');
-    const result = await saveTo(resource.path + '/bulk', 'PATCH', { ids, changes }, key) as { updated: number };
-    setChecked([]);
-    setBulkIds(undefined);
-    refresh(`${result.updated} ${result.updated === 1 ? 'record' : 'records'} updated.`);
-  }
-  async function setBulkActive(active: boolean) {
-    if (!active && !window.confirm(`Deactivate ${visibleSelection.length} selected records? You can reactivate them later.`)) return;
-    setBulkBusy(true);
-    setFailure('');
-    try {
-      await applyBulk(visibleSelection.map(rowId), { active }, crypto.randomUUID());
-    } catch (error) {
-      setFailure(error instanceof Error ? error.message : 'Unable to update the selection.');
-    } finally {
-      setBulkBusy(false);
-    }
-  }
-
-  const selectedId = selected ? rowId(selected) : undefined;
-
-  const refresh = (message: string) => {
-    setFailure('');
-    setStatus(message);
-    setEditor(undefined);
-    setSelected(undefined);
-    setPreview(undefined);
-    setVersion(value => value + 1);
-  };
-
-  function edit(row: Row) {
-    setSavedProductId('');
-    setSelected(undefined);
-    setPreview(undefined);
-    if (canAdjustStock) {
-      setEditor({
-        title: `Adjust stock for ${string(row.sku)}`,
-        path: '/admin/inventory/adjust',
-        fields: adjustFields,
-        initial: { variantId: row.variantId, locationId: row.locationId },
-      });
-      return;
-    }
-    setEditor({ title: inProductSection ? 'Edit product' : 'Edit record', path: resource.path + '/' + rowId(row), method: 'PATCH', fields: resource.fields ?? [], initial: row });
-  }
-
-  async function open(row: Row) {
-    setSelected(row);
-    setPreview(undefined);
-    setEditor(undefined);
-    if (['/admin/orders', '/admin/purchase-orders', '/admin/customers'].includes(resource.path) && rowId(row)) {
-      try {
-        const details = await api<Row>(resource.path + '/' + rowId(row));
-        setSelected(current => current && rowId(current) === rowId(row) ? details : current);
-      }
-      catch (error) { setFailure(error instanceof Error ? error.message : 'Unable to load details.'); }
-    }
-  }
-
-  async function showPreview(row: Row) {
-    try { setPreview(await api<Row>(resource.path + '/' + rowId(row) + '/preview')); setSelected(undefined); actionPanel.current?.focus(); }
-    catch (error) { setFailure(error instanceof Error ? error.message : 'Unable to preview campaign.'); }
-  }
-
-  const rowDetails = selected && <AdminPanel className="mb-4 print:border-0">
-      <AdminPanelHeading close={() => setSelected(undefined)}>
-        {string(selected.name ?? selected.code ?? selected.headline ?? selected.businessName) || `Record ${rowId(selected)}`}
-      </AdminPanelHeading>
-      <RecordDetails row={selected} />
-      <div className={`${actionGroup} mt-4 print:hidden`}>
-        {editable && !['/admin/purchase-orders', '/admin/users'].includes(resource.path) && <AdminButton onClick={() => edit(selected)}>Edit</AdminButton>}
-        {inProductSection && <Link className={adminActionClass()} to={`/admin/variants?product=${encodeURIComponent(rowId(selected))}`}>Manage colours and sizes</Link>}
-        {resource.path === '/admin/banners' && <AdminButton onClick={() => void showPreview(selected)}>Preview banner</AdminButton>}
-        {resource.path === '/admin/orders' && (selected.invoiceNumber
-          ? <AdminButton onClick={() => window.print()}>Print invoice</AdminButton>
-          : <AdminButton onClick={async () => {
-            try { setSelected(await api<Row>(resource.path + '/' + rowId(selected) + '/invoice')); }
-            catch (error) { setFailure(error instanceof Error ? error.message : 'Unable to load invoice.'); }
-          }}>Open invoice</AdminButton>)}
-        {rowActions(resource, selected, role).map(action => <AdminButton key={action.title} onClick={() => { setSelected(undefined); setEditor(action); }}>{action.title}</AdminButton>)}
-      </div>
-    </AdminPanel>;
-
-  const largeEditor = Boolean(editor && (inProductSection || editor.fields.length > 8
-    || editor.fields.some(field => field.kind === 'array' || field.kind === 'image')));
-  const editForm = editor && <Editor key={editor.path + ':' + editor.title} title={editor.title} fields={editor.fields} initial={editor.initial} productMode={inProductSection} canSetUpVariants={canManageCatalog} fullPage={largeEditor} twoColumns={resource === resources.users} onClose={closeEditor} onSave={async (data, key) => {
-      const saved = await saveTo(editor.path, editor.method ?? 'POST', data, key);
-      closeEditor();
-      if (inProductSection && !editor.method) setSavedProductId(rowId(asRow(saved)));
-      refresh(inProductSection ? 'Product saved.' : 'Changes saved.');
-    }} />;
-
-  if (largeEditor && inProductSection) return editForm;
-  if (largeEditor) return <>
-    <AdminPageHeading group={resource.group} title={resource.title}>
-      <AdminButton onClick={() => setEditor(undefined)}>Back to list</AdminButton>
-    </AdminPageHeading>
-    {editForm}
-  </>;
-
-  return <>
-    <AdminPageHeading group={resource.group} title={resource.title}>
-      <div className={actionGroup}>
-        {resource === resources.banners && <Link className={adminActionClass()} to="/admin/discounts">Manage discount codes</Link>}
-        {editable && <AdminButton tone="primary" onClick={() => setEditor({ title: resource === resources.users ? 'Create staff account' : inProductSection ? 'Add product' : resource === resources.variants ? 'Add variant' : 'Create ' + resource.title.toLowerCase().replace(/s$/, ''), path: resource.path, fields: resource.fields ?? [],
-          initial: resource === resources.variants && productFilter ? { productId: productFilter } : undefined })}><Plus size={17} aria-hidden="true" /> {resource === resources.users ? 'Add staff' : inProductSection ? 'Add product' : resource === resources.variants ? 'Add variant' : 'Create'}</AdminButton>}
-        {canAdjustStock && <AdminButton tone="primary" onClick={() => setEditor({ title: 'Adjust stock', path: '/admin/inventory/adjust', fields: adjustFields })}><Plus size={17} aria-hidden="true" /> Adjust stock</AdminButton>}
-        {resource.group === 'Reports' && <a className={adminActionClass()} href={'/api' + resource.path + '.csv'}><ArrowDownToLine size={17} aria-hidden="true" /> Download CSV</a>}
-        {resource === resources.sales && <Link to="/admin" className={adminActionClass()}><ChartNoAxesCombined size={17} aria-hidden="true" /> Revenue chart</Link>}
-        {resource.path === '/admin/media' && <AssetUpload onUpload={() => refresh('Image uploaded.')} />}
-      </div>
-    </AdminPageHeading>
-    {canManageCatalog && <AdminPanel className="mb-5">
-      <div className="flex flex-wrap items-center justify-between gap-3">
-        <div>
-          <h2 className="font-display text-lg font-bold tracking-tight">Manage the shop catalog</h2>
-          <p className="mt-1 text-sm text-neutral-700">Upload photos and set prices and stock in Add product.</p>
-        </div>
-        {savedProductId && <Link className={adminActionClass('primary')} to={`/admin/variants?product=${encodeURIComponent(savedProductId)}`}>Manage variants</Link>}
-        <Link className={adminActionClass()} to="/shop">View storefront</Link>
-      </div>
-    </AdminPanel>}
-    {(status || failure) && <div className="fixed right-3 bottom-17 z-40 w-[min(calc(100vw-1.5rem),25rem)] rounded-md border border-neutral-300 bg-white p-2 shadow-xl motion-safe:transition-[opacity,translate] motion-safe:starting:translate-y-2 motion-safe:starting:opacity-0 md:right-5 md:bottom-5 print:hidden">
-      <div className="flex items-start gap-2">
-        <div className="min-w-0 flex-1">
-          {status && <AdminNotice>{status}</AdminNotice>}
-          {failure && <AdminNotice error>{failure}</AdminNotice>}
-        </div>
-        <CloseButton label="Dismiss notification" onClose={() => { setStatus(''); setFailure(''); }} />
-      </div>
-    </div>}
-    <div ref={actionPanel} tabIndex={-1} className="scroll-mt-24 outline-none">
-    {bulkIds && <Editor title={`Bulk edit ${bulkIds.length} selected`} fields={bulkFields}
-      description="Fill in only the fields you want to change. Save to apply them to every selected row."
-      onClose={() => setBulkIds(undefined)} onSave={(data, key) => applyBulk(bulkIds, data, key)} />}
-    {editForm}
-    {preview && <AdminPanel className="mb-4">
-      <AdminPanelHeading close={() => setPreview(undefined)}>Campaign preview</AdminPanelHeading>
-      {string(preview.desktopImage) && <picture>
-        {string(preview.mobileImage) && <source media="(max-width: 640px)" srcSet={string(preview.mobileImage)} />}
-        <img className="mb-3 max-h-[500px] w-full object-cover" src={string(preview.desktopImage)} alt={string(preview.alt)} />
-      </picture>}
-      <h3 className="font-display font-bold tracking-tight">{string(preview.headline)}</h3><p>{string(preview.body)}</p>
-      {string(preview.cta) && <span className={`mt-3 ${adminActionClass()}`}>{string(preview.cta)}</span>}
-    </AdminPanel>}
-
-    </div>
-    <AdminPanel flush className="print:hidden" aria-label={resource.title}>
-      <div className="flex min-w-0 flex-wrap items-center justify-between gap-3 px-4 py-3 text-sm text-neutral-700">
-        <label className="flex min-w-[min(100%,13rem)] flex-1 items-center gap-2 sm:max-w-[21rem]">
-          <Search size={17} aria-hidden="true" className="shrink-0" />
-          <input className={controlClass} type="search" aria-label={`Search ${resource.title.toLowerCase()}`} placeholder={`Search ${resource.title.toLowerCase()}`} value={search} onChange={event => { setSearch(event.target.value); setPage(1); setChecked([]); }} />
-        </label>
-        {resource === resources.variants && catalogProducts.length > 0 && <SelectControl className={`${controlClass} sm:w-52`} aria-label="Filter variants by product" value={productFilter ?? ''}
-          onChange={(event) => filterVariants('product', event.currentTarget.value)}>
-          <option value="">All products</option>
-          {catalogProducts.map((product) => <option key={rowId(product)} value={rowId(product)}>{string(product.name)}</option>)}
-        </SelectControl>}
-        {resource === resources.variants && variantFilters.map(({ key, label: name, value, choices }) => choices.length > 0 && <SelectControl
-          key={key} className={`${controlClass} sm:w-40`} aria-label={`Filter variants by ${name.toLowerCase()}`} value={value ?? ''}
-          onChange={(event) => filterVariants(key, event.currentTarget.value)}>
-          <option value="">All {name.toLowerCase()}s</option>
-          {choices.map((entry) => <option key={entry} value={entry}>{entry}</option>)}
-        </SelectControl>)}
-        <span role="status">{loading ? 'Loading…' : `${matching.length} ${matching.length === 1 ? 'record' : 'records'}`}</span>
-      </div>
-      {canBulkEdit && matching.length > 0 && <div className="flex flex-wrap items-center gap-3 border-t border-neutral-200 px-4 py-2">
-        <label className="inline-flex min-h-10 cursor-pointer items-center gap-2 text-sm">
-          <input type="checkbox" className="size-4 accent-black" checked={allVisibleChecked} disabled={bulkBusy}
-            onChange={() => setChecked(allVisibleChecked ? [] : matching.map(rowId))} />
-          Select all filtered results
-        </label>
-        {visibleSelection.length > 0 && <>
-          <span className="text-sm font-semibold" role="status">{visibleSelection.length} selected</span>
-          <AdminButton size="small" tone="primary" disabled={bulkBusy || !!bulkIds} onClick={() => {
-            setEditor(undefined);
-            setSelected(undefined);
-            setBulkIds(visibleSelection.map(rowId));
-          }}>Bulk edit</AdminButton>
-          <AdminButton size="small" disabled={bulkBusy || !!bulkIds} onClick={() => void setBulkActive(true)}>Activate</AdminButton>
-          <AdminButton size="small" disabled={bulkBusy || !!bulkIds} onClick={() => void setBulkActive(false)}>{inProductSection || resource === resources.variants ? 'Remove from storefront' : 'Deactivate'}</AdminButton>
-          <AdminButton size="small" disabled={bulkBusy} onClick={() => setChecked([])}>Clear selection</AdminButton>
-        </>}
-      </div>}
-      {loading ? <Preloader label="Loading records…" /> : matching.length === 0 ? <p className="p-4">No records found.</p> :
-        <Table rows={pageRows} columns={columns} selection={canBulkEdit ? { checked, toggle: toggleRow, disabled: bulkBusy } : undefined} onOpen={inProductSection && editable ? undefined : open} expanded={selectedId ? { id: selectedId, content: rowDetails } : undefined} onEdit={canAdjustStock || ((inProductSection || resource === resources.variants) && editable) ? edit : undefined} />}
-      {pageCount > 1 && <nav aria-label="Variant pages" className="flex flex-wrap items-center justify-between gap-2 border-t border-neutral-200 p-3">
-        <span className="text-sm tabular-nums">Page {currentPage} of {pageCount}</span>
-        <div className="flex gap-2">
-          <AdminButton size="small" disabled={currentPage === 1} onClick={() => { setSelected(undefined); setPage(currentPage - 1); }}>Previous</AdminButton>
-          <AdminButton size="small" disabled={currentPage === pageCount} onClick={() => { setSelected(undefined); setPage(currentPage + 1); }}>Next</AdminButton>
-        </div>
-      </nav>}
-    </AdminPanel>
-    {rowDetails && <div className="hidden print:block">{rowDetails}</div>}
-  </>;
-}
-
-function TableValue({ name, row }: { name: string; row: Row }) {
-  const value = display(name, row[name]);
-  if (name === 'src' && row.mimeType) return <img className="h-16 w-20 rounded-md bg-neutral-100 object-contain" src={string(row.src)} alt={string(row.originalName)} loading="lazy" />;
-  return /status/i.test(name) && row[name]
-    ? <span className={`inline-block rounded-md border border-[#dbdbdb] px-2.5 py-1 text-xs font-semibold ${['Published', 'Preview'].includes(value) ? 'bg-[#e6e6e6]' : 'bg-white'}`}>{value}</span>
-    : <>{value}</>;
-}
-
-function Table({ rows, columns, onOpen, onEdit, selection, expanded }: { rows: Row[]; columns: string[]; expanded?: { id: string; content: ReactNode }; selection?: { checked: string[]; toggle: (row: Row) => void; disabled: boolean }; onOpen?: (row: Row) => void; onEdit?: (row: Row) => void }) {
-  const cellClass = 'border-t border-[#eaeaea] px-4 py-3 align-middle';
-  const headingClass = `${cellClass} whitespace-nowrap text-xs font-semibold text-neutral-700`;
-  const checkbox = (row: Row) => selection && <input type="checkbox" className="size-4 accent-black"
-    aria-label={`Select ${string(row.name ?? row.sku) || rowId(row)}`} checked={selection.checked.includes(rowId(row))}
-    disabled={selection.disabled} onChange={() => selection.toggle(row)} />;
-  const headings = onOpen || onEdit ? [...columns, 'Actions'] : columns;
-  const [title, ...details] = columns;
-  const actions = (row: Row) => <div className={actionGroup}>
-    {onOpen && <AdminButton size="small" aria-expanded={expanded?.id === rowId(row)} onClick={() => onOpen(row)}>View</AdminButton>}
-    {onEdit && <AdminButton size="small" aria-label={`Edit ${string(row.name) || rowId(row)}`} onClick={() => onEdit(row)}><Pencil size={14} aria-hidden="true" />Edit</AdminButton>}
-  </div>;
-  return <>
-    <div className="hidden overflow-x-auto focus-visible:outline-2 focus-visible:outline-offset-[-2px] min-[761px]:block" role="region" aria-label="Dashboard records" tabIndex={0}>
-      <table className="w-full border-collapse text-left text-sm">
-        <thead className="bg-[#f3f3f3]"><tr>{selection && <th scope="col" className={headingClass}>Select</th>}{headings.map(key =>
-          <th key={key} className={headingClass} scope="col">{label(key)}</th>,
-        )}</tr></thead>
-        <tbody>{rows.map((row, index) => <Fragment key={rowId(row) + ':' + index}><tr className="hover:bg-[#fbfbfb]">
-          {selection && <td className={cellClass}>{checkbox(row)}</td>}
-          {columns.map(key => <td className={`${cellClass} wrap-anywhere ${key === title ? 'min-w-[11rem] font-semibold' : ''}`} key={key}><TableValue name={key} row={row} /></td>)}
-          {(onOpen || onEdit) && <td className={`${cellClass} min-w-28`}>{actions(row)}</td>}
-        </tr>
-          {expanded?.id === rowId(row) && <tr><td className="bg-neutral-50 p-3" colSpan={headings.length + Number(Boolean(selection))}>{expanded.content}</td></tr>}
-        </Fragment>)}</tbody>
-      </table>
-    </div>
-    <ul className="divide-y divide-[#e3e3e3] border-t border-[#e3e3e3] min-[761px]:hidden">
-      {rows.map((row, index) => <li className="grid gap-3 p-4 text-sm" key={rowId(row) + ':' + index}>
-        <div className="flex items-center gap-2">{checkbox(row)}<p className="font-semibold wrap-anywhere"><TableValue name={title} row={row} /></p></div>
-        {details.length > 0 && <dl className="grid min-w-0 grid-cols-2 gap-x-3 gap-y-2">
-          {details.map(key => <div className="min-w-0" key={key}>
-            <dt className="text-xs text-neutral-600">{label(key)}</dt>
-            <dd className="mt-1 wrap-anywhere"><TableValue name={key} row={row} /></dd>
-          </div>)}
-        </dl>}
-        {(onOpen || onEdit) && actions(row)}
-        {expanded?.id === rowId(row) && expanded.content}
-      </li>)}
-    </ul>
-  </>;
-}
-
-function RecordDetails({ row }: { row: Row }) {
-  const entries = Object.entries(row);
-  return <>
-    <dl className="grid grid-cols-[repeat(auto-fit,minmax(min(100%,10.3125rem),1fr))] gap-3">
-      {entries.filter(([, value]) => value === null || typeof value !== 'object').map(([key, value]) =>
-        <div key={key}><dt className="text-sm text-neutral-600">{label(key)}</dt><dd className="mt-0.5 wrap-anywhere">{display(key, value)}</dd></div>,
-      )}
-    </dl>
-    {entries.filter(([, value]) => value && typeof value === 'object').map(([key, value]) => {
-      const nested = Array.isArray(value) ? dataRows(value) : [asRow(value)];
-      return nested.length > 0 && Object.keys(nested[0]).length > 0 && <section key={key} className="my-3">
-        <h3 className="mb-1.5 font-display font-bold tracking-tight">{label(key)}</h3>
-        <Table rows={nested} columns={Object.keys(nested[0])} />
-      </section>;
-    })}
   </>;
 }

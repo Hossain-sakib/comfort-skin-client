@@ -1,6 +1,8 @@
 import { CloseButton } from '../../components/CloseButton';
 import type { ComponentPropsWithoutRef, ReactNode } from 'react';
 
+export const actionGroup = 'flex flex-wrap items-center gap-2';
+
 const focusRing = 'focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-neutral-950';
 
 export const controlClass = `block min-h-12 w-full min-w-0 max-w-full rounded-md border border-[#afafaf] bg-white px-3 py-2.5 text-base leading-tight font-normal text-neutral-950 sm:text-sm ${focusRing}`;
