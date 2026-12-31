@@ -21,19 +21,20 @@ export function ProductGallery({ product, color }: { product: Product; color: st
 
   const seen = new Set<string>();
   const images = (product.images ?? []).map((_, index) => imageAt(product, index))
-    .filter((image): image is ProductImage => {
-      if (!image || seen.has(image.url)) return false;
-      seen.add(image.url);
-      return true;
-    });
-  const photos = images.filter((image) => image.kind !== 'packaging');
-  const boxes = images.filter((image) => image.kind === 'packaging');
+    .filter((image): image is ProductImage => Boolean(image));
+  const distinct = images.filter(image => {
+    if (seen.has(image.url)) return false;
+    seen.add(image.url);
+    return true;
+  });
+  const photos = distinct.filter((image) => image.kind !== 'packaging');
+  const boxes = distinct.filter((image) => image.kind === 'packaging');
   const currentKind = (kind === 'packaging' && boxes.length > 0) || photos.length === 0 ? 'packaging' : 'product';
   const shown = currentKind === 'packaging' ? boxes : photos;
   const printed = /print|camouflage|check/i.test(color);
   const preferred = currentKind === 'packaging'
     ? boxes.find(image => image.url.includes('print-retail') === printed)
-    : photoForColor(photos, color);
+    : photoForColor(images.filter(image => image.kind !== 'packaging'), color);
   const index = Math.max(0, shown.findIndex(image => image.url === (selected ?? preferred?.url)));
   const photo = shown[index];
 

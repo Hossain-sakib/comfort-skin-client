@@ -1,5 +1,4 @@
 import { CloseButton } from '../../components/CloseButton';
-import { galleryColour, type GalleryVariant } from './galleryColours';
 import { useEffect, useId, useRef, useState } from 'react';
 import { ChevronDown, Plus, Trash2 } from 'lucide-react';
 import { AssetUpload, MediaPicker } from './media';
@@ -12,10 +11,9 @@ import { AdminButton, controlClass, fieldLabelClass, formGridClass } from './ui'
 
 const alignedField = `${fieldLabelClass} row-span-2 grid-rows-subgrid`;
 
-export function FieldInput({ item, value, onValue, variants, onImage }: {
+export function FieldInput({ item, value, onValue, onUploadBusy }: {
   item: Field; value: unknown; onValue: (v: unknown) => void;
-  variants?: readonly GalleryVariant[];
-  onImage?: (src: string, filename: string, estimate?: string) => void;
+  onUploadBusy?: (busy: boolean) => void;
 }) {
   const id = useId();
   const picker = useRef<HTMLDetailsElement>(null);
@@ -44,20 +42,14 @@ export function FieldInput({ item, value, onValue, variants, onImage }: {
     return <fieldset className="col-span-full row-span-2 min-w-0 rounded-md border border-neutral-200 p-3">
       <legend className="px-1.5 font-semibold">{item.label}</legend>
       {rows.map((row, index) => {
-        const setPhoto = (src: string, filename: string, estimate?: string) => {
-          const colour = row.kind === 'packaging' ? undefined : galleryColour(filename, variants ?? [], estimate);
-          onValue(rows.map((current, i) => i === index ? {
-            ...current, src, ...(colour && !string(current.color) && !(Array.isArray(current.colors) && current.colors.some(Boolean)) ? { color: colour } : {}),
-          } : current));
-        };
         const render = (child: Field) => <FieldInput key={child.key} item={child} value={row[child.key]}
-          variants={variants} onImage={item.key === 'images' && child.key === 'src' ? setPhoto : undefined}
+          onUploadBusy={onUploadBusy}
           onValue={next => onValue(rows.map((current, i) => i === index ? { ...current, [child.key]: next } : current))} />;
         return <div className={`mb-3 ${formGridClass}`} key={index}>
-        {fields.filter(child => item.key !== 'images' || (child.key !== 'color' && child.key !== 'colors')).map(render)}
+        {fields.map(render)}
         <AdminButton className="row-span-2" size="icon" aria-label={`Remove entry ${index + 1}`} onClick={() => onValue(rows.filter((_, i) => i !== index))}><Trash2 size={17} aria-hidden="true" /></AdminButton>
       </div>})}
-      <AdminButton onClick={() => onValue([...rows, init(fields)])}><Plus size={15} aria-hidden="true" /> {item.key === 'images' ? 'Add gallery photo' : 'Add entry'}</AdminButton>
+      <AdminButton onClick={() => onValue([...rows, init(fields)])}><Plus size={15} aria-hidden="true" /> Add entry</AdminButton>
     </fieldset>;
   }
   const allowedValues = (Array.isArray(value) ? value : []).map(String);
@@ -112,8 +104,9 @@ export function FieldInput({ item, value, onValue, variants, onImage }: {
       : item.kind === 'lookup' ? <SelectControl className={controlClass} {...basic} onChange={onChange}><option value="">Select an option</option>{options.map(option => <option value={rowId(option)} key={rowId(option)}>{labelFor(option)}</option>)}</SelectControl>
       : item.kind === 'image' ? <div className="grid gap-2">
         {basic.value && <img className="max-h-40 w-full rounded-md bg-[#efefef] object-contain" src={basic.value} alt="" loading="lazy" />}
-        <MediaPicker id={id} options={options} value={basic.value} onValue={onImage ?? onValue} />
-        <AssetUpload onUpload={onImage ?? onValue} estimateColour={Boolean(onImage)} />
+        <MediaPicker id={id} options={options} value={basic.value} onValue={onValue} />
+        <AssetUpload onUpload={onValue} onBusy={onUploadBusy} />
+        {item.nullable && basic.value && <AdminButton size="small" onClick={() => onValue('')}>Remove photo</AdminButton>}
       </div> : <input className={controlClass} {...basic} type={inputType} autoComplete={item.kind === 'password' ? 'new-password' : undefined} minLength={item.key === 'password' ? 12 : undefined} aria-describedby={item.key === 'password' ? id + '-hint' : undefined} step={item.kind === 'amount' ? '.01' : undefined} onChange={onChange} />}
     {item.key === 'password' && <small id={id + '-hint'} className="mt-1 block font-normal text-neutral-600">Use at least 12 characters.</small>}
     {lookupError && <small className="font-normal text-neutral-700" role="alert">{lookupError}</small>}</div>

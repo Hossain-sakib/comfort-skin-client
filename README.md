@@ -58,6 +58,6 @@ npm run build
 
 ## Catalog media
 
-The three grouped trunk listings use studio edits from the store's originals, colour-range photographs, and separate front views of the original boxes. The deployment manifest assigns the galleries. Staff can change the image, description, photo type, and optional colour match in Products.
+Open **Dashboard → Variants**, edit a size, and add its **Colour photo** by uploading a file or choosing an existing image. The photo is shared by all sizes of that product colour. For Boxer, the brand is part of the colour key. The product editor also links to variant editing from **Price and stock**.
 
 Brand artwork is sourced from the brands' own storefronts. [Jockey](https://static.jockeycdn.com/managedcontent/global/brand/logo/png/primary-1876-blue-1000.png) · [Tommy Hilfiger](https://usa.tommy.com/on/demandware.static/-/Sites-PVHTHUS-Library/default/dw4bd11dac/logo/Logo.svg) · [Calvin Klein](https://www.calvinklein.us/on/demandware.static/-/Sites-PVHCKUS-Library/default/dwa0e4bc21/logo/CK-logo-Dark.svg)

@@ -2,7 +2,7 @@ import { ChevronDown, Plus, Trash2 } from 'lucide-react';
 import { useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { money } from '../../lib/api';
-import { pickedColourName } from './galleryColours';
+import { pickedColourName } from './colourNames';
 import { SwatchPicker } from './SwatchPicker';
 import { SelectControl } from '../../components/SelectControl';
 import { useResource } from '../storefront/model';

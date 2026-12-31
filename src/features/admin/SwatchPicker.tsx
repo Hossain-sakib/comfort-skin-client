@@ -1,6 +1,6 @@
 import { Palette } from 'lucide-react';
 import { useId } from 'react';
-import { pickedColourName } from './galleryColours';
+import { pickedColourName } from './colourNames';
 import { AdminButton } from './ui';
 
 export function SwatchPicker({ id, label, value, onChange, resettable = true }: {

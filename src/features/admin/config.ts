@@ -59,11 +59,10 @@ export const resources: Record<string, Resource> = {
   products: { title: 'Products', group: 'Catalog', path: '/admin/products', columns: ['name','storefrontStatus','featured'], roles: catalog, fields: [
     required('name','Name'),required('slug','URL slug'),lookup('categoryId','Category','categories'),many('collectionIds','Collections','collections'),
     field('productType','Product type'),field('description','Product description','area'),field('highlights','Highlights (one per line)','area'),field('fabric','Fabric'),field('fitNotes','Fit notes','area'),field('care','Care instructions','area'),field('sizeGuide','Size guide','area'),
-    rows('images','Product gallery',[field('src','Image','image',{required:true}),field('alt','Image description (optional)'),choose('kind','Photo type',['product','packaging'],'product'),field('color','Single matching colour (optional)'),field('colors','Group photo colours','textList'),field('brand','Brand')],false),
     field('featured','Featured','check'),field('demo','Demo product','check'),field('active','Publish on storefront','check'),
   ] },
   variants: { title: 'Variants', group: 'Catalog', path: '/admin/variants', columns: ['sku','color','size','price','active'], roles: catalog, writers: i, fields: [
-    lookup('productId','Product','products'),required('sku','SKU'),field('brand','Brand'),required('color','Colour'),field('swatchBody','Main colour','color',{nullable:true}),field('swatchBand','Waistband colour','color',{nullable:true}),required('size','Size'),required('price','Price in BDT','amount'),active,
+    lookup('productId','Product','products'),required('sku','SKU'),field('brand','Brand'),required('color','Colour'),field('image','Colour photo','image',{nullable:true}),field('swatchBody','Main colour','color',{nullable:true}),field('swatchBand','Waistband colour','color',{nullable:true}),required('size','Size'),required('price','Price in BDT','amount'),active,
   ] },
   categories: { title: 'Categories', group: 'Catalog', path: '/admin/categories', columns: ['name','slug','active'], roles: catalog, fields: named },
   collections: { title: 'Collections', group: 'Catalog', path: '/admin/collections', columns: ['name','slug','active'], roles: catalog, fields: named },

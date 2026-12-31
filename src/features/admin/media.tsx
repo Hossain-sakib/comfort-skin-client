@@ -1,43 +1,30 @@
 import { ImagePlus } from 'lucide-react';
 import { useRef, useState } from 'react';
 import { api } from '../../lib/api';
-import { estimatePhotoColour } from './galleryColours';
 import { rowId, string, type Row } from './model';
 import { AdminButton, AdminPanelHeading, controlClass } from './ui';
 
-export function AssetUpload({ onUpload, estimateColour = false, multiple = false, onBusy }: {
-  onUpload: (src: string, filename: string, estimate?: string) => void;
-  estimateColour?: boolean;
-  multiple?: boolean;
-  onBusy?: (busy: boolean) => void;
-}) {
+export function AssetUpload({ onUpload, onBusy }: { onUpload: (src: string) => void; onBusy?: (busy: boolean) => void }) {
   const [message, setMessage] = useState('');
   const [pending, setPending] = useState(false);
-  const label = multiple ? 'Upload photos' : 'Upload image';
   return <div className="min-w-0">
     <label className="relative inline-flex min-h-11 cursor-pointer items-center gap-2 rounded-md border border-dashed border-neutral-400 bg-white px-3 py-2 text-sm font-semibold hover:bg-neutral-100 focus-within:outline-2 focus-within:outline-offset-2 focus-within:outline-neutral-950">
-      <ImagePlus size={16} aria-hidden="true" /><span aria-live="polite">{pending ? 'Uploading…' : label}</span>
-      <input className="absolute inset-0 size-full cursor-pointer opacity-0 disabled:cursor-wait" aria-label={label} type="file"
-        accept="image/png,image/jpeg,image/webp" multiple={multiple} disabled={pending} onChange={async event => {
-          const files = Array.from(event.currentTarget.files ?? []);
+      <ImagePlus size={16} aria-hidden="true" /><span aria-live="polite">{pending ? 'Uploading…' : 'Upload image'}</span>
+      <input className="absolute inset-0 size-full cursor-pointer opacity-0 disabled:cursor-wait" aria-label="Upload image" type="file"
+        accept="image/png,image/jpeg,image/webp" disabled={pending} onChange={async event => {
+          const file = event.currentTarget.files?.[0];
           event.currentTarget.value = '';
-          if (!files.length) return;
+          if (!file) return;
           setPending(true);
           setMessage('');
           onBusy?.(true);
-          const errors: string[] = [];
           try {
-            for (const file of files) {
-              try {
-                const uploaded = await api<Row>('/admin/media', {
-                  method: 'POST', body: file, headers: { 'Content-Type': file.type, 'X-Filename': encodeURIComponent(file.name) },
-                });
-                onUpload(string(uploaded.src ?? uploaded.url), file.name, estimateColour ? await estimatePhotoColour(file) : undefined);
-              } catch (error) {
-                errors.push(`${file.name}: ${error instanceof Error ? error.message : 'Upload failed.'}`);
-              }
-            }
-            setMessage(errors.join(' '));
+            const uploaded = await api<Row>('/admin/media', {
+              method: 'POST', body: file, headers: { 'Content-Type': file.type, 'X-Filename': encodeURIComponent(file.name) },
+            });
+            onUpload(string(uploaded.src ?? uploaded.url));
+          } catch (error) {
+            setMessage(error instanceof Error ? error.message : 'Upload failed.');
           } finally {
             setPending(false);
             onBusy?.(false);

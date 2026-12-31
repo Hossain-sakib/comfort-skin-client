@@ -102,7 +102,7 @@ export default function Admin() {
 
   return <div className="min-h-screen bg-[#f2f2f2] pb-[calc(3.6rem+env(safe-area-inset-bottom))] text-neutral-950 [--font-display:var(--font-sans)] min-[761px]:pb-0 print:bg-white">
     <a className="sr-only z-10 bg-white p-2 focus:not-sr-only focus:absolute focus:top-2 focus:left-2" href="#admin-content">Skip to workspace</a>
-    <header className="sticky top-0 z-30 flex min-h-[68px] items-center gap-2 border-b border-[#dbdbdb] bg-white/95 px-3 py-2 backdrop-blur-md min-[761px]:justify-between min-[761px]:gap-4 min-[761px]:px-[clamp(1.125rem,3.1vw,3.375rem)] min-[761px]:py-3 print:hidden">
+    <header className="sticky top-0 z-30 flex min-h-[68px] items-center gap-2 border-b border-[#dbdbdb] bg-white/95 px-3 py-2 backdrop-blur-md min-[761px]:justify-between min-[761px]:gap-4 min-[761px]:px-[clamp(1.125rem,3.1vw,3.375rem)] min-[761px]:py-0 print:hidden">
       <AdminButton size="icon" className="min-[761px]:hidden" aria-label="Toggle workspace navigation" aria-expanded={menu} aria-controls="admin-navigation" onClick={() => setMenu(open => !open)}>
         {menu ? <X size={19} aria-hidden="true" /> : <Menu size={19} aria-hidden="true" />}
       </AdminButton>
