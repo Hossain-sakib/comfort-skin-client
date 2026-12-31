@@ -65,7 +65,7 @@ export function CatalogPage({ banners }: { banners: Banner[] }) {
     <div className="min-w-0">
     <CatalogControls search={search} apply={setSearch} count={data.data ? products.length : undefined} />
     {data.error ? <Failure message={data.error} retry={data.retry} />
-      : data.data ? products.length ? <ProductGrid products={products} /> : <div className={`${blank} rounded-2xl`}>
+      : data.data ? products.length ? <ProductGrid products={products} brand={collection?.slug.startsWith('brand-') ? collection.name : undefined} /> : <div className={`${blank} rounded-2xl`}>
         <h2 className="text-lg font-bold">{q || categoryFilter ? 'No matching products' : 'The collection is being prepared'}</h2>
         {q || categoryFilter ? <Link className={underlinedLink} to={collectionUrl}>Clear filters</Link>
           : slug && catalog.length > 0 ? <Link className={underlinedLink} to="/shop">Browse all products</Link>
@@ -111,7 +111,7 @@ function SwatchSample({ color, className, bodyColor }: { color: string; classNam
     style={bodyColor ? { backgroundColor: bodyColor } : undefined} aria-hidden="true" />;
 }
 
-function ProductContent({ product, initialColor }: { product: Product; initialColor: string | null }) {
+function ProductContent({ product, initialColor, initialBrand }: { product: Product; initialColor: string | null; initialBrand: string | null }) {
   const { add } = useCart();
   const navigate = useNavigate();
   const { hash } = useLocation();
@@ -124,8 +124,10 @@ function ProductContent({ product, initialColor }: { product: Product; initialCo
     options?.scrollIntoView({ block: 'start' });
   }, [hash]);
   const variants = sellableVariants(product);
-  const available = variants.find(variant => variant.color === initialColor)
-    ?? variants.find(variant => variant.availability > 0) ?? variants[0];
+  const requestedBrand = initialBrand ? variants.filter(variant => variant.brand === initialBrand) : [];
+  const preferred = requestedBrand.length ? requestedBrand : variants;
+  const available = preferred.find(variant => variant.color === initialColor)
+    ?? preferred.find(variant => variant.availability > 0) ?? preferred[0];
   const brands = [...new Set(variants.flatMap(variant => variant.brand ? [variant.brand] : []))];
   const [brand, setBrand] = useState(available?.brand ?? '');
   const [color, setColor] = useState(available?.color ?? '');
@@ -303,7 +305,7 @@ export function ProductPage({ banners }: { banners: Banner[] }) {
   const featured = banners.filter((banner) => banner.placement === 'collection' && (!banner.collectionId ||
     product.collections?.some((collection) => typeof collection !== 'string' && collection.id === banner.collectionId)));
   return <>
-    <ProductContent key={`${product.id}-${search.get('color') ?? ''}`} product={product} initialColor={search.get('color')} />
+    <ProductContent key={`${product.id}-${search.get('brand') ?? ''}-${search.get('color') ?? ''}`} product={product} initialColor={search.get('color')} initialBrand={search.get('brand')} />
     {featured.length > 0 && <div className={`${contentWidth} mb-12`}><BannerCarousel slides={featured} label="Collection campaigns" /></div>}
   </>;
 }
