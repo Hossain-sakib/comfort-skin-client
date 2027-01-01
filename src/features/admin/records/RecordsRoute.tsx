@@ -116,6 +116,9 @@ function ResourcePage({ resource, role }: { resource: Resource; role: Role }) {
   const pageRows = matching.slice((currentPage - 1) * pageSize, currentPage * pageSize);
   const visibleSelection = matching.filter((row) => checked.includes(rowId(row)));
   const allVisibleChecked = matching.length > 0 && visibleSelection.length === matching.length;
+  const bulkLimit = 1_000;
+  const bulkSelectionTooLarge = visibleSelection.length > bulkLimit;
+  const bulkActionsDisabled = bulkBusy || Boolean(bulkIds) || bulkSelectionTooLarge;
 
   function toggleRow(row: Row) {
     const key = rowId(row);
@@ -322,18 +325,20 @@ function ResourcePage({ resource, role }: { resource: Resource; role: Role }) {
       {canBulkEdit && matching.length > 0 && <div className="flex flex-wrap items-center gap-3 border-t border-neutral-200 px-4 py-2">
         <label className="inline-flex min-h-10 cursor-pointer items-center gap-2 text-sm">
           <input type="checkbox" className="size-4 accent-black" checked={allVisibleChecked} disabled={bulkBusy}
+            ref={input => { if (input) input.indeterminate = visibleSelection.length > 0 && !allVisibleChecked; }}
             onChange={() => setChecked(allVisibleChecked ? [] : matching.map(rowId))} />
           Select all filtered results
         </label>
         {visibleSelection.length > 0 && <>
-          <span className="text-sm font-semibold" role="status">{visibleSelection.length} selected</span>
-          <AdminButton size="small" tone="primary" disabled={bulkBusy || !!bulkIds} onClick={() => {
+          <span className="text-sm font-semibold" role="status">{visibleSelection.length} of {matching.length} filtered records selected</span>
+          {bulkSelectionTooLarge && <p className="w-full text-sm" role="status">Select up to {bulkLimit.toLocaleString('en')} records per update. Narrow the filters or clear the selection.</p>}
+          <AdminButton size="small" tone="primary" disabled={bulkActionsDisabled} onClick={() => {
             setEditor(undefined);
             setSelected(undefined);
             setBulkIds(visibleSelection.map(rowId));
           }}>Bulk edit</AdminButton>
-          <AdminButton size="small" disabled={bulkBusy || !!bulkIds} onClick={() => void setBulkActive(true)}>Activate</AdminButton>
-          <AdminButton size="small" disabled={bulkBusy || !!bulkIds} onClick={() => void setBulkActive(false)}>{inProductSection || resource === resources.variants ? 'Remove from storefront' : 'Deactivate'}</AdminButton>
+          <AdminButton size="small" disabled={bulkActionsDisabled} onClick={() => void setBulkActive(true)}>Activate</AdminButton>
+          <AdminButton size="small" disabled={bulkActionsDisabled} onClick={() => void setBulkActive(false)}>{inProductSection || resource === resources.variants ? 'Remove from storefront' : 'Deactivate'}</AdminButton>
           <AdminButton size="small" disabled={bulkBusy} onClick={() => setChecked([])}>Clear selection</AdminButton>
         </>}
       </div>}

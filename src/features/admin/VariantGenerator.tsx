@@ -228,8 +228,8 @@ export function VariantFields({ images, variants = [] }: { images: unknown; vari
       </div>
     </details>}
     {count > 0 && <details className="rounded-md border border-neutral-200 p-3">
-      <summary className="cursor-pointer text-sm font-semibold">Set different stock by colour and size</summary>
-      <p className="mt-2 text-sm text-neutral-600">Leave a quantity blank to use the default opening stock.</p>
+      <summary className="cursor-pointer text-sm font-semibold">Review variant combinations</summary>
+      <p className="mt-2 text-sm text-neutral-600">These colour and size combinations will be included when you save. Leave a quantity blank to use the default opening stock.</p>
       {stockColours.map(colour => <fieldset key={colour} className="mt-3 grid gap-2 sm:grid-cols-3">
         <legend className="text-sm font-semibold">{colour}</legend>
         {selectedSizes.map(size => <label key={size} className={fieldLabelClass}>
