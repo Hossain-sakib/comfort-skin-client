@@ -1,3 +1,4 @@
+import { useFeedback } from '../../components/ActionFeedback';
 import type { ShippingMethod } from './shipping';
 import { manualPaymentLabels, type ManualPaymentOption } from '../payments/manual';
 import { Preloader } from '../../components/Preloader';
@@ -33,6 +34,7 @@ export function CheckoutPage() {
 function CheckoutDiscount({ pricing, busy }: { pricing: ReturnType<typeof useCheckoutQuote>; busy: boolean }) {
   const id = useId();
   const [draft, setDraft] = useState('');
+  const notify = useFeedback();
   const code = draft.trim().toUpperCase();
   const selected = pricing.appliedCode || pricing.pendingCode;
   const canApply = !busy && Boolean(code && code !== selected);
@@ -50,7 +52,11 @@ function CheckoutDiscount({ pricing, busy }: { pricing: ReturnType<typeof useChe
     </div>
     {selected && <div className="flex flex-wrap items-center justify-between gap-x-2 text-sm">
       <span role="status">{pricing.appliedCode ? <><strong>{pricing.appliedCode}</strong> applied</> : <>Checking <strong>{pricing.pendingCode}</strong>…</>}</span>
-      <button className={underlinedLink} type="button" disabled={busy} onClick={() => { setDraft(''); pricing.apply(''); }}>
+      <button className={underlinedLink} type="button" disabled={busy} onClick={() => {
+        setDraft('');
+        pricing.apply('');
+        notify(pricing.appliedCode ? 'success' : 'cancelled', pricing.appliedCode ? 'Discount code removed.' : 'Discount code check cancelled.');
+      }}>
         {pricing.appliedCode ? 'Remove code' : 'Cancel'}
       </button>
     </div>}
@@ -99,6 +105,7 @@ function CheckoutForm({ settings, refreshSettings, initialProof, onOrderPlaced }
   const [method, setMethod] = useState<ContactKind>(profile?.kind ?? initialProof?.kind ?? providers[0] ?? 'email');
   const [phone, setPhone] = useState(profile?.kind === 'phone' ? profile.contact : initialProof?.kind === 'phone' ? initialProof.contact : user?.phone ?? '');
   const [email, setEmail] = useState(profile?.kind === 'email' ? profile.contact : initialProof?.kind === 'email' ? initialProof.contact : '');
+  const notify = useFeedback();
   const [problem, setProblem] = useState('');
   const [busy, setBusy] = useState(false);
   const current = useRef<{ payload: string; key: string } | null>(null);
@@ -191,6 +198,7 @@ function CheckoutForm({ settings, refreshSettings, initialProof, onOrderPlaced }
         // The confirmation page also receives the order in navigation state.
       }
       onOrderPlaced();
+      notify('success', 'Your order was placed.');
       clear();
       navigate(`/orders/${encodeURIComponent(orderReference(order))}`, { replace: true, state: { order } });
     } catch (error) {
@@ -204,7 +212,9 @@ function CheckoutForm({ settings, refreshSettings, initialProof, onOrderPlaced }
           pricing.retry();
         }
       }
-      setProblem(errorMessage(error));
+      const message = errorMessage(error);
+      setProblem(message);
+      notify('rejected', message);
       submitGuard.current = false;
       setBusy(false);
     }

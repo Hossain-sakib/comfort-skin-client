@@ -1,3 +1,4 @@
+import { ActionFeedback, useFeedback } from '../../components/ActionFeedback';
 import type { InformationBlock } from '../catalog/product-information';
 import { ProductInformationEditor } from './ProductInformationEditor';
 import { Plus } from 'lucide-react';
@@ -8,7 +9,7 @@ import { resources, type Field } from './config';
 import { FieldInput } from './fields';
 import { asRows, dataRows, encode, init, rowId, string, type Row } from './model';
 import { ExistingVariants, readVariantSetup, VariantFields } from './VariantGenerator';
-import { AdminButton, AdminNotice, AdminPanelHeading, adminActionClass, formGridClass } from './ui';
+import { AdminButton, AdminPanelHeading, adminActionClass, formGridClass } from './ui';
 
 const productSections = ['Details', 'Price and stock', 'Storefront'] as const;
 type ProductSection = typeof productSections[number];
@@ -26,6 +27,7 @@ export function Editor({ title, fields, initial, onSave, onClose, description, p
   onClose: () => void;
 }) {
   const heading = useId();
+  const notify = useFeedback();
   const [section, setSection] = useState<ProductSection>('Details');
   const sectionTabs = useRef<HTMLDivElement>(null);
 
@@ -182,7 +184,7 @@ export function Editor({ title, fields, initial, onSave, onClose, description, p
               </AdminButton>}
             </div>}
           </div>
-          {productId && <ExistingVariants productId={productId} variants={sellableOptions} error={variantError} onEdit={canSetUpVariants ? setEditingVariant : undefined} />}
+          {productId && <ExistingVariants productId={productId} variants={sellableOptions?.filter(variant => variant.active)} error={variantError} onEdit={canSetUpVariants ? setEditingVariant : undefined} />}
           {setUpVariants && <VariantFields images={initial?.images} variants={sellableOptions} />}
           {isBoxer && <p className="text-sm text-neutral-600">Three pieces per box · ৳499. Inventory quantities count boxes.</p>}
         </section>
@@ -198,7 +200,7 @@ export function Editor({ title, fields, initial, onSave, onClose, description, p
         <div className={formGridClass}>{fields.filter(item => item !== variantPhoto).map(render)}</div>
         <div className="min-w-0 rounded-md border border-neutral-200 p-3">{render(variantPhoto)}</div>
       </div> : <div className={`mb-4 ${twoColumns ? "grid gap-x-3 gap-y-3 sm:grid-cols-2" : formGridClass}`}>{fields.map(render)}</div>}
-      {failure && <AdminNotice error>{failure}</AdminNotice>}
+      {failure && <ActionFeedback outcome="rejected" message={failure} onClose={() => setFailure('')} />}
       <div className="flex flex-wrap gap-2">
         <AdminButton type="submit" tone="primary" disabled={pending || uploading}>{uploading ? 'Uploading photos…' : pending ? 'Saving…' : productMode ? 'Save product' : 'Save changes'}</AdminButton>
         {productMode && !productId && canSetUpVariants && <AdminButton type="submit" value="draft" formNoValidate disabled={pending || uploading}>Save draft</AdminButton>}
@@ -214,7 +216,7 @@ export function Editor({ title, fields, initial, onSave, onClose, description, p
     </section>
     {editingVariant && <Editor title={editingVariant.id ? `Edit ${string(editingVariant.sku)}` : 'Add brand option'} initial={editingVariant}
       description="This photo is shared by every size of this brand and colour."
-      fields={(resources.variants.fields ?? []).filter(field => !isBoxer || !['productId', 'price'].includes(field.key))} onClose={() => setEditingVariant(undefined)}
+      fields={(resources.variants.fields ?? []).filter(field => !isBoxer || !['productId', 'price'].includes(field.key))} onClose={() => { setEditingVariant(undefined); notify('cancelled', 'Variant edit cancelled.'); }}
       onSave={async (data, key) => {
         const id = editingVariant.id ? rowId(editingVariant) : '';
         const path = id ? `/admin/variants/${encodeURIComponent(id)}` : '/admin/variants';
@@ -225,6 +227,7 @@ export function Editor({ title, fields, initial, onSave, onClose, description, p
         setEditingVariant(undefined);
         setVariantError('');
         setVariantVersion(version => version + 1);
+        notify('success', 'Variant saved.');
       }} />}
   </>;
 

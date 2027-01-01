@@ -2,6 +2,7 @@ import { lazy, Suspense } from 'react';
 import { createRoot } from 'react-dom/client';
 import { BrowserRouter, Route, Routes } from 'react-router-dom';
 import '@fontsource-variable/montserrat';
+import { FeedbackProvider } from './components/ActionFeedback';
 import { Preloader } from './components/Preloader';
 import './styles.css';
 
@@ -13,6 +14,7 @@ if (!element) throw new Error('Missing root element.');
 
 createRoot(element).render(
   <BrowserRouter>
+    <FeedbackProvider>
     <Routes>
       <Route path="/admin/*" element={
         <Suspense fallback={<main className="mx-auto max-w-md px-4 py-12"><Preloader label="Loading staff workspace…" /></main>}>
@@ -25,5 +27,6 @@ createRoot(element).render(
         </Suspense>
       } />
     </Routes>
+    </FeedbackProvider>
   </BrowserRouter>,
 );

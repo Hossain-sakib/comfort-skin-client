@@ -1,3 +1,4 @@
+import { useFeedback } from '../../components/ActionFeedback';
 import { CloseButton } from '../../components/CloseButton';
 import { imageAt } from './images';
 import { Preloader } from '../../components/Preloader';
@@ -8,7 +9,7 @@ import { money } from '../../lib/api';
 import { BannerCarousel } from '../storefront/BannerCarousel';
 import { Failure, Page } from '../../components/Page';
 import { contentLanguage, itemPrice, sellableVariants, useCart, useResource, type Banner, type Collection, type Product } from '../storefront/model';
-import { blank, buttonOutline, buttonPrimary, contentWidth, kicker, notice, pageSection, underlinedLink } from '../storefront/styles';
+import { blank, buttonOutline, buttonPrimary, contentWidth, kicker, pageSection, underlinedLink } from '../storefront/styles';
 import { collectionMatches, inCollection } from './collections';
 import { CatalogControls } from './CatalogControls';
 import { CatalogImage, ProductGrid } from './ProductGrid';
@@ -133,7 +134,8 @@ function ProductContent({ product, initialColor, initialBrand }: { product: Prod
   const [color, setColor] = useState(available?.color ?? '');
   const [size, setSize] = useState('');
   const [quantity, setQuantity] = useState(1);
-  const [message, setMessage] = useState('');
+  const notify = useFeedback();
+  const [added, setAdded] = useState(false);
   const brandVariants = brand ? variants.filter(variant => variant.brand === brand) : variants;
   const colors = [...new Set(brandVariants.map(variant => variant.color))];
   const colorVariants = brandVariants.filter(variant => variant.color === color);
@@ -163,7 +165,7 @@ function ProductContent({ product, initialColor, initialBrand }: { product: Prod
 
   function chooseColor(next: string) {
     setQuantity(1);
-    setMessage('');
+    setAdded(false);
     setColor(next);
     if (!variants.some((variant) => variant.color === next && variant.size === size)) setSize('');
   }
@@ -176,7 +178,10 @@ function ProductContent({ product, initialColor, initialBrand }: { product: Prod
       size, color, pack: chosen.pack, price: chosen.price, quantity: orderQuantity, availability: chosen.availability,
     });
     if (buyNow) navigate('/checkout');
-    else setMessage(`${orderQuantity} × ${product.name}, size ${size}, added to your cart.`);
+    else {
+      setAdded(true);
+      notify('success', `${orderQuantity} × ${product.name}, size ${size}, added to your cart.`);
+    }
   }
 
   return <section className={pageSection}>
@@ -201,7 +206,7 @@ function ProductContent({ product, initialColor, initialBrand }: { product: Prod
                 setColor((next.find(variant => variant.availability > 0) ?? next[0])?.color ?? '');
                 setSize('');
                 setQuantity(1);
-                setMessage('');
+                setAdded(false);
               }}>{value}</button>)}
           </ProductChoices>}
           {colors.length > 0 && <ProductChoices title="Colour">
@@ -235,7 +240,7 @@ function ProductContent({ product, initialColor, initialBrand }: { product: Prod
               <Link className="mt-2 inline-block underline underline-offset-4" to={`/size-guide?product=${encodeURIComponent(product.slug)}`}>Full size guide</Link>
             </div>
           </details>}>
-            {sizes.map((value) => <button className={option} key={value} type="button" aria-pressed={size === value} onClick={() => { setSize(value); setQuantity(1); setMessage(''); }}>{value}</button>)}
+            {sizes.map((value) => <button className={option} key={value} type="button" aria-pressed={size === value} onClick={() => { setSize(value); setQuantity(1); setAdded(false); }}>{value}</button>)}
           </ProductChoices>}
           {product.preview && <div className="grid gap-2 rounded-2xl bg-[#f0f0f0] p-4">
             <h2 className="font-semibold">Catalog preview</h2>
@@ -258,7 +263,7 @@ function ProductContent({ product, initialColor, initialBrand }: { product: Prod
             </div>
           </div>}
         </div>
-        {message && <p role="status" className={notice}>{message} <Link className="underline underline-offset-[.2em]" to="/cart">View cart</Link></p>}
+        {added && <Link className={underlinedLink} to="/cart">View cart</Link>}
         <Link className={`${underlinedLink} w-fit text-sm font-semibold`} to="/wholesale?contact=1">Buy wholesale</Link>
       </div>
     </div>

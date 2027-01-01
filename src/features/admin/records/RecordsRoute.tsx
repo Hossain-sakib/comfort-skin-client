@@ -1,3 +1,4 @@
+import { useFeedback } from '../../../components/ActionFeedback';
 import { useEffect, useRef, useState } from 'react';
 import { Link, useParams, useSearchParams } from 'react-router-dom';
 import { ArrowDownToLine, ChartNoAxesCombined, Plus, Search } from 'lucide-react';
@@ -10,7 +11,7 @@ import { adjustFields, resources, type Resource } from '../config';
 import { Editor } from '../Editor';
 import { AssetUpload } from '../media';
 import { asRow, dataRows, rowId, string, type Row } from '../model';
-import { AdminButton, AdminNotice, AdminPageHeading, AdminPanel, AdminPanelHeading, actionGroup, adminActionClass, controlClass } from '../ui';
+import { AdminButton, AdminPageHeading, AdminPanel, AdminPanelHeading, actionGroup, adminActionClass, controlClass } from '../ui';
 import { InventoryCount } from './InventoryCount';
 import { RecordDetails, RecordTable } from './RecordTable';
 
@@ -40,6 +41,7 @@ const batchFields: Record<string, string[]> = {
 
 function ResourcePage({ resource, role }: { resource: Resource; role: Role }) {
   const [params, setParams] = useSearchParams();
+  const notify = useFeedback();
   const [rows, setRows] = useState<Row[]>();
   const [catalogProducts, setCatalogProducts] = useState<Row[]>([]);
   const [selected, setSelected] = useState<Row>();
@@ -62,18 +64,16 @@ function ResourcePage({ resource, role }: { resource: Resource; role: Role }) {
   const [checked, setChecked] = useState<string[]>([]);
   const [bulkBusy, setBulkBusy] = useState(false);
   const [bulkIds, setBulkIds] = useState<string[]>();
-  const [status, setStatus] = useState('');
   const [savedProductId, setSavedProductId] = useState('');
-  const [failure, setFailure] = useState('');
   const actionPanel = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
     const abort = new AbortController();
     api<unknown>(resource.path, { signal: abort.signal }).then(value => setRows(dataRows(value))).catch(error => {
-      if (!abort.signal.aborted) { setFailure(error.message); setRows([]); }
+      if (!abort.signal.aborted) { notify('rejected', error.message); setRows([]); }
     });
     return () => abort.abort();
-  }, [resource.path, version]);
+  }, [resource.path, version, notify]);
 
   useEffect(() => {
     if (resource !== resources.variants) return;
@@ -89,14 +89,18 @@ function ResourcePage({ resource, role }: { resource: Resource; role: Role }) {
   const productFilter = resource === resources.variants ? params.get('product') : null;
   const colourFilter = resource === resources.variants ? params.get('colour') : null;
   const sizeFilter = resource === resources.variants ? params.get('size') : null;
-  const productRows = (rows ?? []).filter((row) => (resource !== resources.variants || Number(row.packSize) === 1 || Boolean(row.brand)) && (!productFilter || string(row.productId) === productFilter));
+  const inVariants = resource === resources.variants;
+  const statusFilter = params.get('status');
+  const variantStatus = !inVariants ? 'all' : statusFilter === 'all' || statusFilter === 'inactive' ? statusFilter : 'active';
+  const productRows = (rows ?? []).filter((row) => (resource !== resources.variants || Number(row.packSize) === 1 || Boolean(row.brand)) && (!productFilter || string(row.productId) === productFilter)
+    && (variantStatus === 'all' || Boolean(row.active) === (variantStatus === 'active')));
   const variantFilters = [
     { key: 'colour', label: 'Colour', value: colourFilter, choices: [...new Set(productRows.map((row) => string(row.color)).filter(Boolean))].sort() },
     { key: 'size', label: 'Size', value: sizeFilter, choices: [...new Set(productRows.map((row) => string(row.size)).filter(Boolean))] },
   ];
   function filterVariants(key: string, value: string) {
     const next = new URLSearchParams(params);
-    if (key === 'product') { next.delete('colour'); next.delete('size'); }
+    if (key === 'product' || key === 'status') { next.delete('colour'); next.delete('size'); }
     if (value) next.set(key, value);
     else next.delete(key);
     setChecked([]);
@@ -119,6 +123,7 @@ function ResourcePage({ resource, role }: { resource: Resource; role: Role }) {
   const bulkLimit = 1_000;
   const bulkSelectionTooLarge = visibleSelection.length > bulkLimit;
   const bulkActionsDisabled = bulkBusy || Boolean(bulkIds) || bulkSelectionTooLarge;
+  const canRemoveFromStorefront = inProductSection || inVariants;
 
   function toggleRow(row: Row) {
     const key = rowId(row);
@@ -127,21 +132,32 @@ function ResourcePage({ resource, role }: { resource: Resource; role: Role }) {
 
   const bulkFields = (resource.fields ?? []).filter((item) => bulkKeys?.includes(item.key))
     .map((item) => ({ ...item, required: false, nullable: false, defaultValue: undefined }));
-  async function applyBulk(ids: string[], changes: Row, key: string) {
+  async function applyBulk(ids: string[], changes: Row, key: string, outcome = 'updated') {
     if (Object.keys(changes).length === 0) throw new Error('Enter at least one change.');
     const result = await saveTo(resource.path + '/bulk', 'PATCH', { ids, changes }, key) as { updated: number };
     setChecked([]);
     setBulkIds(undefined);
-    refresh(`${result.updated} ${result.updated === 1 ? 'record' : 'records'} updated.`);
+    if (typeof changes.active === 'boolean') {
+      const active = changes.active;
+      const changedIds = new Set(ids);
+      setRows(current => current?.map(row => changedIds.has(rowId(row)) ? { ...row, active } : row));
+    }
+    refresh(`${result.updated} ${result.updated === 1 ? 'record' : 'records'} ${outcome}.`);
   }
   async function setBulkActive(active: boolean) {
-    if (!active && !window.confirm(`Deactivate ${visibleSelection.length} selected records? You can reactivate them later.`)) return;
+    const count = visibleSelection.length;
+    if (!active && !window.confirm(canRemoveFromStorefront
+      ? `Remove ${count} selected ${count === 1 ? 'record' : 'records'} from the storefront? You can reactivate them later.`
+      : `Deactivate ${count} selected records? You can reactivate them later.`)) {
+      notify('cancelled', 'The selected records were left as they were.');
+      return;
+    }
     setBulkBusy(true);
-    setFailure('');
     try {
-      await applyBulk(visibleSelection.map(rowId), { active }, crypto.randomUUID());
+      const outcome = active ? 'activated' : canRemoveFromStorefront ? 'removed from the storefront' : 'deactivated';
+      await applyBulk(visibleSelection.map(rowId), { active }, crypto.randomUUID(), outcome);
     } catch (error) {
-      setFailure(error instanceof Error ? error.message : 'Unable to update the selection.');
+      notify('rejected', error instanceof Error ? error.message : 'Unable to update the selection.');
     } finally {
       setBulkBusy(false);
     }
@@ -159,14 +175,13 @@ function ResourcePage({ resource, role }: { resource: Resource; role: Role }) {
     const matches = (item: Row) => item.variantId === row.variantId && item.locationId === row.locationId;
     setRows(current => current?.map(item => matches(item) ? { ...item, ...updated } : item));
     setSelected(current => current && matches(current) ? { ...current, ...updated } : current);
-    setStatus('Stock count saved.');
+    notify('success', 'Stock count saved.');
   }
 
   const selectedId = selected ? rowId(selected) : undefined;
 
   const refresh = (message: string) => {
-    setFailure('');
-    setStatus(message);
+    notify('success', message);
     setEditor(undefined);
     setSelected(undefined);
     setPreview(undefined);
@@ -202,13 +217,13 @@ function ResourcePage({ resource, role }: { resource: Resource; role: Role }) {
         const details = await api<Row>(resource.path + '/' + rowId(row));
         setSelected(current => current && rowId(current) === rowId(row) ? details : current);
       }
-      catch (error) { setFailure(error instanceof Error ? error.message : 'Unable to load details.'); }
+      catch (error) { notify('rejected', error instanceof Error ? error.message : 'Unable to load details.'); }
     }
   }
 
   async function showPreview(row: Row) {
     try { setPreview(await api<Row>(resource.path + '/' + rowId(row) + '/preview')); setSelected(undefined); actionPanel.current?.focus(); }
-    catch (error) { setFailure(error instanceof Error ? error.message : 'Unable to preview campaign.'); }
+    catch (error) { notify('rejected', error instanceof Error ? error.message : 'Unable to preview campaign.'); }
   }
 
   const compactCatalogRecord = resource === resources.collections || inCategories;
@@ -240,7 +255,7 @@ function ResourcePage({ resource, role }: { resource: Resource; role: Role }) {
           ? <AdminButton onClick={() => window.print()}>Print invoice</AdminButton>
           : <AdminButton onClick={async () => {
             try { setSelected(await api<Row>(resource.path + '/' + rowId(selected) + '/invoice')); }
-            catch (error) { setFailure(error instanceof Error ? error.message : 'Unable to load invoice.'); }
+            catch (error) { notify('rejected', error instanceof Error ? error.message : 'Unable to load invoice.'); }
           }}>Open invoice</AdminButton>)}
         {rowActions(resource, selected, role).map(action => <AdminButton key={action.title} onClick={() => { setSelected(undefined); setEditor(action); }}>{action.title}</AdminButton>)}
       </div>
@@ -248,7 +263,7 @@ function ResourcePage({ resource, role }: { resource: Resource; role: Role }) {
 
   const largeEditor = Boolean(editor && (inProductSection || editor.fields.length > 8
     || editor.fields.some(field => field.kind === 'array' || field.kind === 'image')));
-  const editForm = editor && <Editor key={editor.path + ':' + editor.title} title={editor.title} fields={editor.fields} initial={editor.initial} productMode={inProductSection} canSetUpVariants={canManageCatalog} fullPage={largeEditor} twoColumns={resource === resources.users} onClose={closeEditor} onSave={async (data, key) => {
+  const editForm = editor && <Editor key={editor.path + ':' + editor.title} title={editor.title} fields={editor.fields} initial={editor.initial} productMode={inProductSection} canSetUpVariants={canManageCatalog} fullPage={largeEditor} twoColumns={resource === resources.users} onClose={() => { closeEditor(); notify('cancelled', 'Changes discarded.'); }} onSave={async (data, key) => {
       const saved = await saveTo(editor.path, editor.method ?? 'POST', data, key);
       closeEditor();
       if (inProductSection && !editor.method) setSavedProductId(rowId(asRow(saved)));
@@ -258,7 +273,7 @@ function ResourcePage({ resource, role }: { resource: Resource; role: Role }) {
   if (largeEditor && inProductSection) return editForm;
   if (largeEditor) return <>
     <AdminPageHeading group={resource.group} title={resource.title}>
-      <AdminButton onClick={() => setEditor(undefined)}>Back to list</AdminButton>
+      <AdminButton onClick={() => { closeEditor(); notify('cancelled', 'Changes discarded.'); }}>Back to list</AdminButton>
     </AdminPageHeading>
     {editForm}
   </>;
@@ -278,19 +293,10 @@ function ResourcePage({ resource, role }: { resource: Resource; role: Role }) {
     {savedProductId && <div className="mb-4">
       <Link className={adminActionClass('primary')} to={`/admin/variants?product=${encodeURIComponent(savedProductId)}`}>Manage new product variants</Link>
     </div>}
-    {(status || failure) && <div className="fixed right-3 bottom-17 z-40 w-[min(calc(100vw-1.5rem),25rem)] rounded-md border border-neutral-300 bg-white p-2 shadow-xl motion-safe:transition-[opacity,translate] motion-safe:starting:translate-y-2 motion-safe:starting:opacity-0 md:right-5 md:bottom-5 print:hidden">
-      <div className="flex items-start gap-2">
-        <div className="min-w-0 flex-1">
-          {status && <AdminNotice>{status}</AdminNotice>}
-          {failure && <AdminNotice error>{failure}</AdminNotice>}
-        </div>
-        <CloseButton label="Dismiss notification" onClose={() => { setStatus(''); setFailure(''); }} />
-      </div>
-    </div>}
     <div ref={actionPanel} tabIndex={-1} className="scroll-mt-24 outline-none">
     {bulkIds && <Editor title={`Bulk edit ${bulkIds.length} selected`} fields={bulkFields}
       description="Fill in only the fields you want to change. Save to apply them to every selected row."
-      onClose={() => setBulkIds(undefined)} onSave={(data, key) => applyBulk(bulkIds, data, key)} />}
+      onClose={() => { setBulkIds(undefined); notify('cancelled', 'Bulk edit cancelled.'); }} onSave={(data, key) => applyBulk(bulkIds, data, key)} />}
     {editForm}
     {preview && <AdminPanel className="mb-4">
       <AdminPanelHeading close={() => setPreview(undefined)}>Campaign preview</AdminPanelHeading>
@@ -314,6 +320,12 @@ function ResourcePage({ resource, role }: { resource: Resource; role: Role }) {
           <option value="">All products</option>
           {catalogProducts.map((product) => <option key={rowId(product)} value={rowId(product)}>{string(product.name)}</option>)}
         </SelectControl>}
+        {resource === resources.variants && <SelectControl className={`${controlClass} sm:w-40`} aria-label="Filter variants by status"
+          value={variantStatus} onChange={event => filterVariants('status', event.currentTarget.value)}>
+          <option value="active">Active</option>
+          <option value="inactive">Inactive</option>
+          <option value="all">All statuses</option>
+        </SelectControl>}
         {resource === resources.variants && variantFilters.map(({ key, label: name, value, choices }) => choices.length > 0 && <SelectControl
           key={key} className={`${controlClass} sm:w-40`} aria-label={`Filter variants by ${name.toLowerCase()}`} value={value ?? ''}
           onChange={(event) => filterVariants(key, event.currentTarget.value)}>
@@ -329,6 +341,10 @@ function ResourcePage({ resource, role }: { resource: Resource; role: Role }) {
             onChange={() => setChecked(allVisibleChecked ? [] : matching.map(rowId))} />
           Select all filtered results
         </label>
+        {canRemoveFromStorefront && <AdminButton size="small" disabled={bulkActionsDisabled || visibleSelection.length === 0}
+          aria-describedby={visibleSelection.length === 0 ? 'bulk-remove-help' : undefined}
+          onClick={() => void setBulkActive(false)}>Bulk remove from storefront</AdminButton>}
+        {canRemoveFromStorefront && visibleSelection.length === 0 && <p id="bulk-remove-help" className="text-sm text-neutral-600">Select rows to remove them from the storefront.</p>}
         {visibleSelection.length > 0 && <>
           <span className="text-sm font-semibold" role="status">{visibleSelection.length} of {matching.length} filtered records selected</span>
           {bulkSelectionTooLarge && <p className="w-full text-sm" role="status">Select up to {bulkLimit.toLocaleString('en')} records per update. Narrow the filters or clear the selection.</p>}
@@ -338,7 +354,7 @@ function ResourcePage({ resource, role }: { resource: Resource; role: Role }) {
             setBulkIds(visibleSelection.map(rowId));
           }}>Bulk edit</AdminButton>
           <AdminButton size="small" disabled={bulkActionsDisabled} onClick={() => void setBulkActive(true)}>Activate</AdminButton>
-          <AdminButton size="small" disabled={bulkActionsDisabled} onClick={() => void setBulkActive(false)}>{inProductSection || resource === resources.variants ? 'Remove from storefront' : 'Deactivate'}</AdminButton>
+          {!canRemoveFromStorefront && <AdminButton size="small" disabled={bulkActionsDisabled} onClick={() => void setBulkActive(false)}>Deactivate</AdminButton>}
           <AdminButton size="small" disabled={bulkBusy} onClick={() => setChecked([])}>Clear selection</AdminButton>
         </>}
       </div>}
