@@ -26,6 +26,17 @@ export function ProductInformationEditor({ entries, onChange, onBusy }: {
     onChange(current => current.map(entry => entry.id === key ? { ...entry, ...values } as Entry : entry));
   }
 
+  function move(key: string, direction: -1 | 1) {
+    onChange(current => {
+      const from = current.findIndex(entry => entry.id === key);
+      const to = from + direction;
+      if (from < 0 || to < 0 || to >= current.length) return current;
+      const next = [...current];
+      [next[from], next[to]] = [next[to], next[from]];
+      return next;
+    });
+  }
+
   return <section className="mt-5 grid gap-3 border-t border-neutral-200 pt-4" aria-labelledby={id}>
     <h3 id={id} className="text-base font-bold">Product page content</h3>
     {entries.map((entry, index) => <fieldset key={entry.id} className="grid min-w-0 gap-3 rounded-md border border-neutral-200 p-3">
@@ -49,6 +60,12 @@ export function ProductInformationEditor({ entries, onChange, onBusy }: {
         <input className={controlClass} type="url" required maxLength={2048} placeholder="https://" value={entry.src}
           onChange={event => update(entry.id, { src: event.target.value })} />
       </label>}
+      {entries.length > 1 && <div className="flex items-center gap-2" role="group" aria-label={`Position of ${entry.type} ${index + 1}`}>
+        <AdminButton size="small" aria-disabled={index === 0} className="aria-disabled:opacity-50"
+          onClick={() => move(entry.id, -1)}>Move up</AdminButton>
+        <AdminButton size="small" aria-disabled={index === entries.length - 1} className="aria-disabled:opacity-50"
+          onClick={() => move(entry.id, 1)}>Move down</AdminButton>
+      </div>}
     </fieldset>)}
     {entries.length < 20 && <>
       <AdminButton size="small" className="justify-self-start" aria-expanded={choosing} aria-controls={id + '-types'} onClick={() => setChoosing(!choosing)}>
