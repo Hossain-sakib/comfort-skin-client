@@ -37,10 +37,6 @@ export interface Product {
   collections?: (string | Collection)[];
   images: (string | ProductImage)[];
   information?: InformationBlock[];
-  highlights?: string;
-  fitNotes?: string;
-  material?: string;
-  care?: string;
   sizeGuide?: string;
   demo?: boolean;
   featured?: boolean;
@@ -151,7 +147,7 @@ export function itemPrice(product: Product): number | undefined {
 
 export const bangladeshDate = new Intl.DateTimeFormat('en-BD', { dateStyle: 'medium', timeZone: 'Asia/Dhaka' });
 
-export type BannerPlacement = 'home' | 'announcement' | 'collection' | 'wholesale';
+type BannerPlacement = 'home' | 'announcement' | 'collection' | 'wholesale';
 
 export interface Banner {
   id: EntityId;

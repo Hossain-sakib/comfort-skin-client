@@ -61,7 +61,7 @@ export function BannerFrame({ artwork, children, actions, featured = false }: {
   </section></div>;
 }
 
-export function BannerActions({ banner }: { banner: Banner }) {
+function BannerActions({ banner }: { banner: Banner }) {
   const destination = bannerLink(banner.destination, '/shop');
   const alreadyShop = destination.split(/[?#]/)[0] === '/shop';
   const secondary = alreadyShop ? { to: '/wholesale', label: 'Shop wholesale' } : { to: '/shop', label: 'Shop retail' };
