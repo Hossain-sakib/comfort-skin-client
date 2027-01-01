@@ -188,7 +188,23 @@ function ResourcePage({ resource, role }: { resource: Resource; role: Role }) {
     catch (error) { setFailure(error instanceof Error ? error.message : 'Unable to preview campaign.'); }
   }
 
-  const rowDetails = selected && <AdminPanel className="mb-4 print:border-0">
+  const compactCatalogRecord = resource === resources.collections || resource === resources.categories;
+  const rowDetails = selected && (compactCatalogRecord ? <AdminPanel className="max-w-xl rounded-lg print:border-0">
+    <header className="flex items-start justify-between gap-3">
+      <div className="min-w-0">
+        <h2 className="font-semibold wrap-anywhere">{string(selected.name)}</h2>
+        <div className="mt-1 flex flex-wrap items-center gap-x-2 gap-y-1 text-xs text-neutral-600">
+          <span className="wrap-anywhere">{string(selected.slug)}</span>
+          <span className="rounded-full bg-neutral-100 px-2 py-0.5 font-medium">{selected.active ? 'Active' : 'Inactive'}</span>
+        </div>
+      </div>
+      <div className="flex shrink-0 items-center gap-2 print:hidden">
+        {editable && <AdminButton size="small" className="h-11!" onClick={() => edit(selected)}>Edit</AdminButton>}
+        <CloseButton label="Close record" onClose={() => setSelected(undefined)} />
+      </div>
+    </header>
+    {string(selected.description).trim() && <p className="mt-3 text-sm whitespace-pre-line wrap-anywhere text-neutral-700">{string(selected.description)}</p>}
+  </AdminPanel> : <AdminPanel className="mb-4 print:border-0">
       <AdminPanelHeading close={() => setSelected(undefined)}>
         {string(selected.name ?? selected.code ?? selected.headline ?? selected.businessName) || `Record ${rowId(selected)}`}
       </AdminPanelHeading>
@@ -205,7 +221,7 @@ function ResourcePage({ resource, role }: { resource: Resource; role: Role }) {
           }}>Open invoice</AdminButton>)}
         {rowActions(resource, selected, role).map(action => <AdminButton key={action.title} onClick={() => { setSelected(undefined); setEditor(action); }}>{action.title}</AdminButton>)}
       </div>
-    </AdminPanel>;
+    </AdminPanel>);
 
   const largeEditor = Boolean(editor && (inProductSection || editor.fields.length > 8
     || editor.fields.some(field => field.kind === 'array' || field.kind === 'image')));
