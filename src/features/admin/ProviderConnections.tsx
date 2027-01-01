@@ -57,7 +57,7 @@ export function ProviderConnections({ category, extraChoices }: { category: Cate
         </div>
         <div className="grid gap-2">
           {extraChoices?.(close)}
-          {!settings.data && !settings.error && <Preloader label="Loading providers…" />}
+          {!settings.data && !settings.error && <Preloader inline label="Loading providers…" />}
           {providers.filter(provider => provider.status !== 'credentials_saved').map(provider => <AdminButton key={provider.id} type="button" className="w-full" onClick={() => {
             setSelectedId(provider.id);
             close();

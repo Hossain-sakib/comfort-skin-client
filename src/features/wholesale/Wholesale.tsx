@@ -181,7 +181,7 @@ function QuoteHistory({ revision }: { revision: number }) {
   const result = useResource<QuoteRequest[]>('/wholesale/requests' + (revision ? `?rev=${revision}` : ''));
   const requests = result.data;
   if (result.error) return <Failure message={result.error} retry={result.retry} />;
-  if (!requests) return <Preloader label="Loading quote requests…" />;
+  if (!requests) return <Preloader inline label="Loading quote requests…" />;
   if (!requests.length) return <p>No quote requests yet.</p>;
   return <WholesaleTable label="Quote request history" columns={['Request', 'Status', 'Quoted total', 'Order']}>
     {requests.map((request) => <tr key={request.id}>

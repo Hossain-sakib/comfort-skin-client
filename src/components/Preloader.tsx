@@ -1,5 +1,7 @@
-export function Preloader({ label }: { label: string }) {
-  return <div role="status" className="grid min-h-28 justify-items-center content-center gap-2 px-4 py-5 text-center text-sm font-medium text-neutral-700">
+export function Preloader({ label, inline = false }: { label: string; inline?: boolean }) {
+  if (inline) return <p role="status" className="px-4 py-5 text-center text-sm text-neutral-700">{label}</p>;
+
+  return <div role="status" className="fixed inset-0 z-100 grid content-center justify-items-center gap-2 bg-white px-4 text-center text-sm font-medium text-neutral-700">
     <span aria-hidden="true" className="grid justify-items-center gap-2">
       <img src="/brand/comfort-skin-logo.webp" alt="" width={36} height={36} className="size-9 object-contain" />
       <span className="flex gap-1">

@@ -15,7 +15,7 @@ export function SizeGuide() {
     <div className={copy}>
       {slug && !product && (result.error
         ? <Failure message={result.error} retry={result.retry} />
-        : <Preloader label="Loading size guidance…" />)}
+        : <Preloader inline label="Loading size guidance…" />)}
       {!slug && <>
         <h2 className="font-display text-2xl font-bold tracking-[-.035em]">Measure your waist</h2>
         <p lang="bn">কোমরের মাপ নিতে ফিতা সোজা রাখুন। বেশি টানবেন না।</p>

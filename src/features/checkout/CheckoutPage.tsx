@@ -264,7 +264,7 @@ function CheckoutForm({ settings, refreshSettings, initialProof, onOrderPlaced }
         {!hasShippingOption ? null : pricing.quote ? <SummaryTotals subtotal={pricing.quote.subtotal} shipping={pricing.quote.shipping}
           discount={pricing.quote.discount} total={pricing.quote.total} lines={quotedLines} hideLinesOnMobile />
           : pricing.error ? <Failure message={pricing.error} retry={() => { refreshSettings(); pricing.retry(); }} />
-          : <Preloader label="Checking current prices and availability…" />}
+          : <Preloader inline label="Checking current prices and availability…" />}
         <CheckoutDiscount pricing={pricing} busy={busy} />
         {problem && <Failure message={problem} />}
         <button className={submitButton} form={orderFormId} type="submit" disabled={busy || !canOrder}>{busy ? 'Placing order…' : 'Place order'}</button>

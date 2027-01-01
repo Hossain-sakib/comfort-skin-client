@@ -15,14 +15,18 @@ export function PaymentSettings() {
   const settings = useResource<ManualPaymentOption[]>(path);
   const cod = useResource<{ enabled: boolean }>(codPath);
 
+  if ((!cod.data && !cod.error) || (!settings.data && !settings.error)) {
+    return <Preloader label="Loading payment settings…" />;
+  }
+
   return <>
     <AdminPageHeading group="Settings" title="Payment methods" />
     {cod.error ? <AdminNotice error>{cod.error}</AdminNotice>
       : cod.data ? <CashOnDeliverySettings enabled={cod.data.enabled} />
-      : <Preloader label="Loading cash on delivery settings…" />}
+      : null}
     {settings.error ? <AdminNotice error>{settings.error}</AdminNotice>
       : settings.data ? <ManualPaymentForm initial={settings.data} />
-      : <Preloader label="Loading payment methods…" />}
+      : null}
   </>;
 }
 

@@ -213,7 +213,7 @@ export function HomePage({ banners }: { banners: Banner[] }) {
     <BannerCarousel slides={slides} label="Homepage campaigns" featured renderSlide={banner => <HomeHero banner={banner} />} />
     {catalog.error && <section className={`${contentWidth} py-6`} aria-label="Catalog status"><Failure message={catalog.error} retry={catalog.retry} /></section>}
     {!catalog.data && !catalog.error && <section className={`${contentWidth} min-h-svh py-6`} aria-label="Catalog loading">
-      <Preloader label="Loading the collection…" />
+      <Preloader inline label="Loading the collection…" />
     </section>}
     <ShopCategories products={products} />
     {products.length > 0 && <FeaturedProducts products={featured.length > 2 ? featured : products} />}
