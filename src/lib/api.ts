@@ -29,8 +29,20 @@ export async function api<T>(path: string, options: RequestInit = {}): Promise<T
   }
 
   const response = await fetch(apiBase + path, { ...options, headers, credentials: 'include' });
-  const type = response.headers.get('content-type') ?? '';
-  const data = type.includes('json') ? await response.json() : null;
+  if (response.status === 204) return undefined as T;
+
+  const type = response.headers.get('content-type')?.toLowerCase() ?? '';
+  let data;
+  if (type.includes('json')) {
+    try {
+      data = await response.json();
+    } catch (error) {
+      if (options.signal?.aborted) throw error;
+      if (response.ok) throw new ApiError(response.status, 'The server returned an unreadable response. Try again.');
+    }
+  } else if (response.ok) {
+    throw new ApiError(response.status, 'The server returned an unexpected response. Try again.');
+  }
   if (!response.ok) {
     const message = data?.message ?? data?.error;
     throw new ApiError(response.status, typeof message === 'string' ? message : `Request failed (${response.status}).`);

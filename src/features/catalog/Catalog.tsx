@@ -20,7 +20,7 @@ const option = 'inline-flex min-h-11 min-w-11 max-w-full items-center justify-ce
 export function CatalogPage({ banners }: { banners: Banner[] }) {
   const [search, setSearch] = useSearchParams();
   const { slug } = useParams();
-  const data = useResource<Product[]>('/products');
+  const data = useResource<Product[]>('/products?view=summary');
   const collections = useResource<Collection[]>('/collections');
   const collection = collections.data?.find((entry) => entry.slug === slug);
   const q = (search.get('q') ?? '').trim();

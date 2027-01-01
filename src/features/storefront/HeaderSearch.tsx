@@ -20,7 +20,7 @@ export function HeaderSearch() {
     return () => window.clearTimeout(timer);
   }, [term]);
   const ready = open && term.length > 1 && query === term;
-  const result = useResource<Product[]>(ready ? '/products?q=' + encodeURIComponent(query) : undefined);
+  const result = useResource<Product[]>(ready ? '/products?view=summary&q=' + encodeURIComponent(query) : undefined);
   const results = ready ? result.data : undefined;
   function closeSearch() {
     (trigger.current?.offsetWidth ? trigger.current : field.current)?.focus();

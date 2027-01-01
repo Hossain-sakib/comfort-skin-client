@@ -1,49 +1,50 @@
 # Comfort Skin website audit
 
-## Scope and baseline
+## Project and scope
 
-Comfort Skin uses React, TypeScript, Vite, and Tailwind for the storefront and dashboard. The same-origin Node.js 24 and Express backend uses SQLite, authenticated staff and customer routes, and persistent uploads. The audit started from client `0d181d8` and server `694d21e` on `codex/boxer-catalog`. Both builds and lint commands were available. The catalog supports a fixed three-piece Boxer offer at ৳499 and shared colour photos across sizes.
+Comfort Skin runs a React, TypeScript, Vite, and Tailwind storefront and staff dashboard. A Node.js 24 and Express API uses SQLite for catalog, users, orders, stock, and configuration. The deployment bundles the compiled client with the API and retains the SQLite database and uploads across releases.
 
-The audit covered the available source and configuration, the existing backend acceptance and integration suites, and browser tests against a local copy with isolated fixture data. The fixture exercised catalog and order behaviour without accessing production customer records, submitting live orders, or invoking provider APIs.
+The starting revisions were client `606693a` and server `6a4e9d3` on `codex/boxer-catalog`. The check covered local source and configuration review, a clean build of each repository, API acceptance and integration tests, npm advisory checks, and Chromium against an isolated local catalog. Findings below relate to these revisions and the fixture. The fixture uses test accounts, temporary SQLite storage, and simulated service responses.
 
 ## Findings and fixes
 
-Five actionable issues were identified and fixed in this pass. No critical or high-severity issue was confirmed within the tested scope.
+Four distinct findings were actionable in this pass. Three were Medium or Low application findings. The fourth was a High development dependency finding based on the underlying advisory severity.
 
-| Severity | Finding and location | Root cause and implemented fix | Verification and status |
-|---|---|---|---|
-| Medium | Mobile homepage layout instability in client `src/features/storefront/HomePage.tsx` | The short loading state let lower sections render in the viewport and move when the catalog appeared. The catalog now reserves the initial viewport while loading. | Measured using Chromium's layout-shift observer. Results below. |
-| Medium | Variant admin list read amplification in server `src/backoffice/backoffice.ts` and `src/catalog/variant-photo.ts` | Serializing each SKU performed a swatch query and reread the full product gallery. The list query now joins swatches and indexes the gallery once per product per request. The single-record response and shared colour-photo update remain supported. | Backend suite and browser upload, shared-size, and gallery checks passed. |
-| Medium | Raw unexpected API errors in server `src/app.ts` | Printing full error objects could include request or provider data. The fallback now logs safe request metadata and returns the existing generic error response. Validation and expected HTTP errors retain their existing messages. | Source review and backend suite passed. Production log access was outside scope. |
-| Medium | Brand collection lost its selection on the Boxer page in client `src/features/catalog/Catalog.tsx` and `ProductGrid.tsx` | Product links carried the shared slug alone. Links now carry the valid collection brand and show matching artwork when available. The product detail selects only brands present on that product. | Browser test selected Tommy Hilfiger from its collection and quoted ৳499. |
-| Low | Hashed assets revalidated on each visit in server `src/catalog/storefront.ts` | Static assets shared the default caching policy. Production Vite-style hashed assets now receive one-year immutable caching. HTML and stable filenames retain their existing revalidation behaviour. | Hosting test checks hashed and stable filenames plus HTML headers. |
+| Severity | Location | Root cause | Resolution and verification | Status |
+|---|---|---|---|---|
+| High (development) | Both `package-lock.json` files | Locked linting dependencies pulled in affected versions of `js-yaml`, `minimatch`, and `@isaacs/nonrecursive-glob-match`. The affected packages are development dependencies. | Refreshed the affected lockfile entries within existing dependency ranges, including the compatible `brace-expansion` dependency. npm reported zero advisories after the refresh. | Fixed |
+| Medium | Client `src/lib/api.ts` | A successful HTTP response with unexpected HTML was accepted as null. A JSON parse failure exposed an unhelpful parser error. | The shared client returns a recoverable message for unexpected content types or unreadable JSON and retains empty 204 handling. Chromium verified both cases and successful recovery through **Try again**. | Fixed |
+| Low | Server `src/catalog/catalog.ts` and storefront listing and search consumers | The new product information blocks were included in list requests even when the interface rendered only a product card. | Added an opt-in summary response for homepage, shop, and header-search requests. Existing default responses and direct product responses retain the blocks. API regression coverage compares the two response shapes. | Fixed |
+| Low | Server `src/catalog/storefront.ts` | Indexed metadata still advertised single pairs and described all collections as trunks. Custom product text with headings could be absent from search previews. | Updated storefront and collection metadata, generalized catalog breadcrumbs, and used the first text block as a description fallback. The production routing test covers metadata output and structured data. | Fixed |
 
-No database schema or dependency changes were needed. SQLite fixture integrity check returned `ok` with zero foreign-key violations. Lint, TypeScript checks and both production builds passed.
+### Files modified
 
-## Verification matrix
+- **Client** `package-lock.json`, `src/lib/api.ts`, `src/features/catalog/Catalog.tsx`, `src/features/storefront/HomePage.tsx`, `src/features/storefront/HeaderSearch.tsx`, and this report.
+- **Server** `package-lock.json`, `src/catalog/catalog.ts`, `src/catalog/storefront.ts`, and `test/storefront-hosting.test.mjs`.
+
+## Verification
 
 | Area | Status and evidence |
 |---|---|
-| Storefront and admin responsiveness | Local Chromium sweep of 21 storefront routes and 31 dashboard screens at 320, 375, 390, 425, 768, 1024, 1280, 1440, 1920 and 2560 px. It checks rendered headings, page errors and document overflow. This is a route-level sweep with focused interaction coverage. |
-| Checkout, stock, account and administrative flows | 16 of 16 backend tests passed. Acceptance coverage includes guest order placement, server-side pricing, duplicate requests, stock movement, returns, wholesale, discounts and staff permissions. Browser flow confirms the selected SKU price before checkout submission. |
-| Product and media editing | Local browser upload on the Boxer editor updated the shared colour photo across sizes and the public gallery. |
-| SEO and hosting | Automated hosting tests cover plain and canonical URLs, private pages, robots, sitemaps, product structured data, SPA routing, 404s and cache headers. Search-engine indexing itself was outside scope. |
-| Security | Defensive code and configuration review plus existing local authorization and session tests. Both production dependency audits reported zero known advisories at audit time. The code review and test suite do not establish vulnerability-free operation. |
-| Accessibility | Partial. Checked accessible names and semantic routes in browser flows plus existing focus and reduced-motion handling. WCAG conformance, assistive-technology sessions and comprehensive contrast testing remain open. |
-| Cross-browser and devices | Chromium desktop and emulated widths verified. Firefox, Safari, physical iOS and Android remain untested. |
-| Integrations | Provider settings and encrypted credential storage have backend coverage. Live gateway transactions, webhooks, courier bookings, SMTP delivery and analytics events remain unverified. Payment and courier credential storage does not activate an adapter. |
+| Build and lint | Both projects passed lint, type checking, and production builds from clean installs on Node.js 24 using the revised lockfiles. npm still reports that ESLint 9 is unsupported. |
+| Backend | All 16 test files passed both before and after the lockfile refresh. Acceptance scenarios include guest checkout, authoritative quotes and discounts, duplicate submissions, stock contention, returns and refunds, purchase receipts, wholesale permissions, account sessions, and private order tracking. |
+| Responsive layout | 21 storefront routes and 31 dashboard views checked at 320, 375, 390, 425, 768, 1024, 1280, 1440, 1920, and 2560 px in Chromium. The 520 route and width combinations showed no page-level horizontal overflow, clipped shared action labels, uncaught page errors, or local HTTP 5xx results in this sweep. |
+| Error recovery | Chromium verified that a successful HTTP status carrying HTML or malformed JSON presents an error and can recover on retry. A separate 320 px flow verified the product-editor tabs, variant pagination, search reset, and a ৳499 checkout quote. |
+| Database | The migrated SQLite fixture passed `PRAGMA integrity_check` and had zero rows from `PRAGMA foreign_key_check`. No schema change was required for these fixes. |
+| SEO and hosting | Production-mode tests covered metadata, canonical URLs, private-page indexing rules, sitemaps, structured data, static caching, missing pages, and SPA/API routing. The server test suite also checks Unix socket startup. |
+| Dependencies | The initial full npm audit flagged 12 package entries per repository, including inherited findings through lint tooling. Both production-only audits returned zero. The full audits also returned zero after the targeted lockfile updates. |
+| Accessibility | Partial. Responsive checks covered shared action label clipping, and focused browser flows used accessible labels. Full WCAG 2.2 AA conformance, screen-reader behavior, and a complete keyboard and contrast audit remain unverified. |
+| Browser coverage | Chromium with simulated viewport widths. Safari, Firefox, and physical mobile devices remain unverified. |
+| Integrations | Provider setup and credential storage have backend test coverage. Live gateway transactions, payment callbacks, courier dispatch, SMTP delivery, and analytics events remain unverified. Some provider entries support credential storage only and require an operational adapter before processing orders or shipments. |
 
-## Performance measurements
+## Performance
 
-Single local Chromium mobile home navigations at 390 × 850 with reduced motion and test fixtures. LCP and accumulated startup layout shift were measured with the browser Performance Observer. These are lab observations. The calculation is the sum of non-input shifts recorded during startup and is not a field percentile.
+For the local Boxer fixture with text, image, and video blocks, the catalog response fell from **41,229 to 39,704 uncompressed JSON bytes** when the storefront requested the summary view. That is **1,525 bytes smaller (3.7%)**. The savings depend on how much product detail content is present.
 
-| Metric | Before | After |
-|---|---:|---:|
-| LCP | 1,096 ms | 688 ms |
-| Accumulated startup layout shift | 0.362 | 0.000096 |
+Three local 390 × 850 Chromium homepage runs recorded LCP of **928, 1,684, and 1,840 ms**, with a median of **1,684 ms**. The accumulated startup layout shift was approximately **0.00010** in each run. A matching pre-change browser timing run was unavailable, so these samples describe the tested build. INP and production field Core Web Vitals were not measured.
 
-INP and field Core Web Vitals were not measured. Cache behaviour is proven by response-header tests. Database read reduction is inferred from the implemented query structure. No production timing or capacity improvement is claimed.
+## Release readiness and remaining checks
 
-## Release and remaining checks
+The verified builds are suitable for staging. The local tests used fixture records. No production deployment, data changes, live payment attempt, or courier booking was performed.
 
-The reviewed release is ready for staging verification. Production deployment and production data changes were excluded. For a deployment, retain the SQLite database, media uploads and existing credential encryption key in a secure backup. Validate the app restart, deployed asset, product quote, staff sign-in and a read-only order lookup after staging. Use sandbox credentials for additional provider acceptance before enabling any live integration. Physical Safari checks, assisted-technology checks, production monitoring and a restore drill remain follow-up work.
+Before production rollout, validate the deployed origin, HTTPS, monitoring, service credentials, and backup restore procedure in the intended hosting environment. Use sandbox accounts to verify any gateway or courier adapter that will be enabled. Physical-device browser coverage and assisted-technology testing are still necessary for broader compatibility and accessibility claims.

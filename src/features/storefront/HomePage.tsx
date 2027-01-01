@@ -191,7 +191,7 @@ function ShoppingGuide() {
 }
 
 export function HomePage({ banners }: { banners: Banner[] }) {
-  const catalog = useResource<Product[]>('/products');
+  const catalog = useResource<Product[]>('/products?view=summary');
   const collections = useResource<Collection[]>('/collections');
   const products = catalog.data ?? [];
   const featured = products.filter((product) => product.featured);
