@@ -170,6 +170,9 @@ function ResourcePage({ resource, role }: { resource: Resource; role: Role }) {
     setVersion(value => value + 1);
   };
 
+  const inCategories = resource === resources.categories;
+  const canEditFromList = canAdjustStock || (editable && (inCategories || inProductSection || resource === resources.variants));
+
   function edit(row: Row) {
     setSavedProductId('');
     setSelected(undefined);
@@ -183,7 +186,7 @@ function ResourcePage({ resource, role }: { resource: Resource; role: Role }) {
       });
       return;
     }
-    setEditor({ title: inProductSection ? 'Edit product' : 'Edit record', path: resource.path + '/' + rowId(row), method: 'PATCH', fields: resource.fields ?? [], initial: row });
+    setEditor({ title: inProductSection ? 'Edit product' : inCategories ? 'Edit category' : 'Edit record', path: resource.path + '/' + rowId(row), method: 'PATCH', fields: resource.fields ?? [], initial: row });
   }
 
   async function open(row: Row) {
@@ -204,7 +207,7 @@ function ResourcePage({ resource, role }: { resource: Resource; role: Role }) {
     catch (error) { setFailure(error instanceof Error ? error.message : 'Unable to preview campaign.'); }
   }
 
-  const compactCatalogRecord = resource === resources.collections || resource === resources.categories;
+  const compactCatalogRecord = resource === resources.collections || inCategories;
   const rowDetails = selected && (compactCatalogRecord ? <AdminPanel className="max-w-xl rounded-lg print:border-0">
     <header className="flex items-start justify-between gap-3">
       <div className="min-w-0">
@@ -215,7 +218,7 @@ function ResourcePage({ resource, role }: { resource: Resource; role: Role }) {
         </div>
       </div>
       <div className="flex shrink-0 items-center gap-2 print:hidden">
-        {editable && <AdminButton size="small" className="h-11!" onClick={() => edit(selected)}>Edit</AdminButton>}
+        {editable && !inCategories && <AdminButton size="small" className="h-11!" onClick={() => edit(selected)}>Edit</AdminButton>}
         <CloseButton label="Close record" onClose={() => setSelected(undefined)} />
       </div>
     </header>
@@ -345,7 +348,7 @@ function ResourcePage({ resource, role }: { resource: Resource; role: Role }) {
         <RecordTable rows={pageRows} columns={columns} renderValue={canAdjustStock ? (name, row) => name === 'onHand'
           ? <InventoryCount sku={string(row.sku)} location={string(row.location)} onHand={Number(row.onHand)} reserved={Number(row.reserved)}
               onSave={(count, expected, key) => saveInventoryCount(row, count, expected, key)} />
-          : undefined : undefined} selection={canBulkEdit ? { checked, toggle: toggleRow, disabled: bulkBusy } : undefined} onOpen={inProductSection && editable ? undefined : open} expanded={selectedId ? { id: selectedId, content: rowDetails } : undefined} onEdit={canAdjustStock || ((inProductSection || resource === resources.variants) && editable) ? edit : undefined} />}
+          : undefined : undefined} selection={canBulkEdit ? { checked, toggle: toggleRow, disabled: bulkBusy } : undefined} onOpen={inProductSection && editable ? undefined : open} expanded={selectedId ? { id: selectedId, content: rowDetails } : undefined} onEdit={canEditFromList ? edit : undefined} />}
       {pageCount > 1 && <nav aria-label="Record pages" className="flex flex-wrap items-center justify-between gap-2 border-t border-neutral-200 p-3">
         <span className="text-sm tabular-nums">Page {currentPage} of {pageCount}</span>
         <div className="flex gap-2">
