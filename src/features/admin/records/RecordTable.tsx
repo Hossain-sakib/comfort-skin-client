@@ -11,7 +11,7 @@ function TableValue({ name, row }: { name: string; row: Row }) {
     : <>{value}</>;
 }
 
-export function RecordTable({ rows, columns, onOpen, onEdit, selection, expanded }: { rows: Row[]; columns: string[]; expanded?: { id: string; content: ReactNode }; selection?: { checked: string[]; toggle: (row: Row) => void; disabled: boolean }; onOpen?: (row: Row) => void; onEdit?: (row: Row) => void }) {
+export function RecordTable({ rows, columns, onOpen, onEdit, selection, expanded, renderValue }: { rows: Row[]; columns: string[]; expanded?: { id: string; content: ReactNode }; renderValue?: (name: string, row: Row) => ReactNode; selection?: { checked: string[]; toggle: (row: Row) => void; disabled: boolean }; onOpen?: (row: Row) => void; onEdit?: (row: Row) => void }) {
   const cellClass = 'border-t border-[#eaeaea] px-4 py-3 align-middle';
   const headingClass = `${cellClass} whitespace-nowrap text-xs font-semibold text-neutral-700`;
   const checkbox = (row: Row) => selection && <input type="checkbox" className="size-4 accent-black"
@@ -19,6 +19,7 @@ export function RecordTable({ rows, columns, onOpen, onEdit, selection, expanded
     disabled={selection.disabled} onChange={() => selection.toggle(row)} />;
   const headings = onOpen || onEdit ? [...columns, 'Actions'] : columns;
   const [title, ...details] = columns;
+  const value = (name: string, row: Row) => renderValue?.(name, row) ?? <TableValue name={name} row={row} />;
   const actions = (row: Row) => <div className={actionGroup}>
     {onOpen && <AdminButton size="small" aria-expanded={expanded?.id === rowId(row)} onClick={() => onOpen(row)}>View</AdminButton>}
     {onEdit && <AdminButton size="small" aria-label={`Edit ${string(row.name) || rowId(row)}`} onClick={() => onEdit(row)}><Pencil size={14} aria-hidden="true" />Edit</AdminButton>}
@@ -31,7 +32,7 @@ export function RecordTable({ rows, columns, onOpen, onEdit, selection, expanded
         )}</tr></thead>
         <tbody>{rows.map((row, index) => <Fragment key={rowId(row) + ':' + index}><tr className="hover:bg-[#fbfbfb]">
           {selection && <td className={cellClass}>{checkbox(row)}</td>}
-          {columns.map(key => <td className={`${cellClass} wrap-anywhere ${key === title ? 'min-w-[11rem] font-semibold' : ''}`} key={key}><TableValue name={key} row={row} /></td>)}
+          {columns.map(key => <td className={`${cellClass} wrap-anywhere ${key === title ? 'min-w-[11rem] font-semibold' : ''}`} key={key}>{value(key, row)}</td>)}
           {(onOpen || onEdit) && <td className={`${cellClass} min-w-28`}>{actions(row)}</td>}
         </tr>
           {expanded?.id === rowId(row) && <tr><td className="bg-neutral-50 p-3" colSpan={headings.length + Number(Boolean(selection))}>{expanded.content}</td></tr>}
@@ -40,11 +41,11 @@ export function RecordTable({ rows, columns, onOpen, onEdit, selection, expanded
     </div>
     <ul className="divide-y divide-[#e3e3e3] border-t border-[#e3e3e3] @min-[44rem]:hidden">
       {rows.map((row, index) => <li className="grid gap-3 p-4 text-sm" key={rowId(row) + ':' + index}>
-        <div className="flex items-center gap-2">{checkbox(row)}<p className="font-semibold wrap-anywhere"><TableValue name={title} row={row} /></p></div>
+        <div className="flex items-center gap-2">{checkbox(row)}<p className="font-semibold wrap-anywhere">{value(title, row)}</p></div>
         {details.length > 0 && <dl className="grid min-w-0 grid-cols-2 gap-x-3 gap-y-2">
           {details.map(key => <div className="min-w-0" key={key}>
             <dt className="text-xs text-neutral-600">{label(key)}</dt>
-            <dd className="mt-1 wrap-anywhere"><TableValue name={key} row={row} /></dd>
+            <dd className="mt-1 wrap-anywhere">{value(key, row)}</dd>
           </div>)}
         </dl>}
         {(onOpen || onEdit) && actions(row)}

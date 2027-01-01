@@ -11,6 +11,7 @@ import { Editor } from '../Editor';
 import { AssetUpload } from '../media';
 import { asRow, dataRows, rowId, string, type Row } from '../model';
 import { AdminButton, AdminNotice, AdminPageHeading, AdminPanel, AdminPanelHeading, actionGroup, adminActionClass, controlClass } from '../ui';
+import { InventoryCount } from './InventoryCount';
 import { RecordDetails, RecordTable } from './RecordTable';
 
 const saveTo = (path: string, method: string, body: Row, key: string) => api<unknown>(path, {
@@ -141,6 +142,21 @@ function ResourcePage({ resource, role }: { resource: Resource; role: Role }) {
     } finally {
       setBulkBusy(false);
     }
+  }
+
+  async function saveInventoryCount(row: Row, count: number, expected: number, key: string) {
+    const balance = await saveTo('/admin/inventory/adjust', 'POST', {
+      variantId: row.variantId, locationId: row.locationId, delta: count - expected,
+      expectedOnHand: expected, reason: 'inventory_count',
+    }, key) as { onHandAfter: number; reservedAfter: number };
+    const updated = {
+      onHand: balance.onHandAfter, reserved: balance.reservedAfter,
+      available: balance.onHandAfter - balance.reservedAfter,
+    };
+    const matches = (item: Row) => item.variantId === row.variantId && item.locationId === row.locationId;
+    setRows(current => current?.map(item => matches(item) ? { ...item, ...updated } : item));
+    setSelected(current => current && matches(current) ? { ...current, ...updated } : current);
+    setStatus('Stock count saved.');
   }
 
   const selectedId = selected ? rowId(selected) : undefined;
@@ -326,7 +342,10 @@ function ResourcePage({ resource, role }: { resource: Resource; role: Role }) {
           setParams({});
         }}>Clear filters</button>}
       </div> :
-        <RecordTable rows={pageRows} columns={columns} selection={canBulkEdit ? { checked, toggle: toggleRow, disabled: bulkBusy } : undefined} onOpen={inProductSection && editable ? undefined : open} expanded={selectedId ? { id: selectedId, content: rowDetails } : undefined} onEdit={canAdjustStock || ((inProductSection || resource === resources.variants) && editable) ? edit : undefined} />}
+        <RecordTable rows={pageRows} columns={columns} renderValue={canAdjustStock ? (name, row) => name === 'onHand'
+          ? <InventoryCount sku={string(row.sku)} location={string(row.location)} onHand={Number(row.onHand)} reserved={Number(row.reserved)}
+              onSave={(count, expected, key) => saveInventoryCount(row, count, expected, key)} />
+          : undefined : undefined} selection={canBulkEdit ? { checked, toggle: toggleRow, disabled: bulkBusy } : undefined} onOpen={inProductSection && editable ? undefined : open} expanded={selectedId ? { id: selectedId, content: rowDetails } : undefined} onEdit={canAdjustStock || ((inProductSection || resource === resources.variants) && editable) ? edit : undefined} />}
       {pageCount > 1 && <nav aria-label="Record pages" className="flex flex-wrap items-center justify-between gap-2 border-t border-neutral-200 p-3">
         <span className="text-sm tabular-nums">Page {currentPage} of {pageCount}</span>
         <div className="flex gap-2">
