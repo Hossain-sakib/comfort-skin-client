@@ -171,6 +171,7 @@ function ResourcePage({ resource, role }: { resource: Resource; role: Role }) {
   };
 
   const inCategories = resource === resources.categories;
+  const inBanners = resource === resources.banners;
   const canEditFromList = canAdjustStock || (editable && (inCategories || inProductSection || resource === resources.variants));
 
   function edit(row: Row) {
@@ -261,9 +262,9 @@ function ResourcePage({ resource, role }: { resource: Resource; role: Role }) {
 
   return <>
     <AdminPageHeading group={resource.group} title={resource.title}>
-      <div className={actionGroup}>
-        {resource === resources.banners && <Link className={adminActionClass()} to="/admin/discounts">Manage discount codes</Link>}
-        {editable && <AdminButton tone="primary" onClick={() => setEditor({ title: resource === resources.users ? 'Create staff account' : inProductSection ? 'Add product' : resource === resources.variants ? 'Add variant' : 'Create ' + resource.title.toLowerCase().replace(/s$/, ''), path: resource.path, fields: resource.fields ?? [],
+      <div className={inBanners ? "flex items-center gap-2" : actionGroup}>
+        {inBanners && <Link className={`${adminActionClass('secondary', 'small')} max-sm:px-2!`} to="/admin/discounts">Manage discount codes</Link>}
+        {editable && <AdminButton size={inBanners ? 'small' : undefined} className={inBanners ? 'max-sm:px-2! max-sm:[&>svg]:hidden' : undefined} tone="primary" onClick={() => setEditor({ title: resource === resources.users ? 'Create staff account' : inProductSection ? 'Add product' : resource === resources.variants ? 'Add variant' : 'Create ' + resource.title.toLowerCase().replace(/s$/, ''), path: resource.path, fields: resource.fields ?? [],
           initial: resource === resources.variants && productFilter ? { productId: productFilter } : undefined })}><Plus size={17} aria-hidden="true" /> {resource === resources.users ? 'Add staff' : inProductSection ? 'Add product' : resource === resources.variants ? 'Add variant' : 'Create'}</AdminButton>}
         {canAdjustStock && <AdminButton tone="primary" onClick={() => setEditor({ title: 'Adjust stock', path: '/admin/inventory/adjust', fields: adjustFields })}><Plus size={17} aria-hidden="true" /> Adjust stock</AdminButton>}
         {resource.group === 'Reports' && <a className={adminActionClass()} href={'/api' + resource.path + '.csv'}><ArrowDownToLine size={17} aria-hidden="true" /> Download CSV</a>}
