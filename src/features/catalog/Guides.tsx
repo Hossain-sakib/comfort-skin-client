@@ -22,7 +22,7 @@ export function SizeGuide() {
         <p lang="bn">পণ্যের পাতায় সাইজ চার্ট দেখে মাপ মিলিয়ে নিন। সব ব্র্যান্ড বা ডিজাইনের মাপ এক রকম হয় না।</p>
       </>}
       {guidance && <p className="whitespace-pre-wrap">{guidance}</p>}
-      {(!slug || product) && !guidance && <WaistSizeChart />}
+      {(!slug || product?.slug === 'boxer') && !guidance && <WaistSizeChart />}
       <div><Link className={buttonPrimary} to={product ? `/products/${encodeURIComponent(product.slug)}` : '/shop'}>
         {product ? 'Back to product' : 'Shop underwear'}
       </Link></div>

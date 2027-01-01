@@ -30,7 +30,7 @@ export function RecordsRoute({ role }: { role: Role }) {
 }
 
 const batchFields: Record<string, string[]> = {
-  products: ['categoryId', 'productType', 'fabric', 'care', 'sizeGuide'],
+  products: ['categoryId', 'productType'],
   variants: ['color', 'size', 'price', 'swatchBody', 'swatchBand'],
   categories: ['description'],
   collections: ['description'],

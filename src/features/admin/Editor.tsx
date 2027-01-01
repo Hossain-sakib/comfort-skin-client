@@ -1,3 +1,5 @@
+import type { InformationBlock } from '../catalog/product-information';
+import { ProductInformationEditor } from './ProductInformationEditor';
 import { Plus } from 'lucide-react';
 import { useEffect, useId, useLayoutEffect, useRef, useState, type FormEvent } from 'react';
 import { Link } from 'react-router-dom';
@@ -41,8 +43,13 @@ export function Editor({ title, fields, initial, onSave, onClose, description, p
   }, []);
 
   const [setUpVariants, setSetUpVariants] = useState(canSetUpVariants && !initial);
-  const [uploading, setUploading] = useState(false);
+  const [uploads, setUploads] = useState(0);
+  const uploading = uploads > 0;
+  const setUploading = (busy: boolean) => setUploads(count => count + (busy ? 1 : -1));
   const [values, setValues] = useState<Row>(() => init(fields, initial));
+  const [information, setInformation] = useState(() =>
+    (Array.isArray(initial?.information) ? initial.information as InformationBlock[] : [])
+      .map((block, index) => ({ ...block, id: String(index) })));
   const productId = productMode && initial ? rowId(initial) : '';
   const [variants, setVariants] = useState<Row[]>();
   const [variantVersion, setVariantVersion] = useState(0);
@@ -83,8 +90,7 @@ export function Editor({ title, fields, initial, onSave, onClose, description, p
   const render = (item: Field) => <FieldInput key={item.key} item={item} value={values[item.key]} onUploadBusy={setUploading} onValue={value => update(item, value)} />;
   const variantPhoto = fields.find(item => item.key === 'image' && item.kind === 'image' && fields.some(field => field.key === 'swatchBody'));
   const basics = ['name', 'categoryId', 'productType'];
-  const contentFields = ['description', 'highlights', 'fabric', 'fitNotes', 'care', 'sizeGuide'];
-  const extras = fields.filter(item => !basics.includes(item.key) && !contentFields.includes(item.key) && !['active', 'featured', 'collectionIds'].includes(item.key));
+  const extras = fields.filter(item => !basics.includes(item.key) && !['active', 'featured', 'collectionIds'].includes(item.key));
 
   async function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -100,9 +106,16 @@ export function Editor({ title, fields, initial, onSave, onClose, description, p
       }
       const data = encode(fields, values);
       if (productMode) {
-        for (const key of contentFields) {
-          if (fields.some(item => item.key === key)) data[key] = string(values[key]).trim();
+        if (information.some(block => block.type === 'image' && !block.src)) {
+          showSection('Details');
+          throw new Error('Choose or upload an image for each image block.');
         }
+        data.information = information.map(block => {
+          const { type, title } = block;
+          if (type === 'text') return { type, title, text: block.text };
+          if (type === 'image') return { type, title, src: block.src, alt: block.alt };
+          return { type, title, src: block.src };
+        });
       }
       if (draft) data.active = false;
       else if (setUpVariants) {
@@ -156,10 +169,7 @@ export function Editor({ title, fields, initial, onSave, onClose, description, p
         <section id={heading + '-Details'} data-product-section="Details" hidden={section !== 'Details'} className="rounded-md border border-neutral-200 p-4" aria-label="Product details">
           <h3 className="mb-3 text-base font-bold">Product details</h3>
           <div className={formGridClass}>{fields.filter(item => basics.includes(item.key)).map(render)}</div>
-          <div className="mt-5 grid gap-3 border-t border-neutral-200 pt-4">
-            <h3 className="text-base font-bold">Product page content</h3>
-            {fields.filter(item => contentFields.includes(item.key)).map(render)}
-          </div>
+          <ProductInformationEditor entries={information} onChange={setInformation} onBusy={setUploading} />
         </section>
         <section id={heading + '-Price-and-stock'} data-product-section="Price and stock" hidden={section !== 'Price and stock'} className={`${section === 'Price and stock' ? 'grid' : 'hidden'} gap-4 rounded-md border border-neutral-200 p-4`} aria-label="Price and stock">
           <div className="flex flex-wrap items-center justify-between gap-2">

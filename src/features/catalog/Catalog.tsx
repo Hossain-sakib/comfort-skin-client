@@ -157,7 +157,8 @@ function ProductContent({ product, initialColor, initialBrand }: { product: Prod
     const variant = variants.find((item) => item.color === value);
     return { bodyColor: variant?.swatchBody };
   };
-  const highlights = product.highlights?.split(/\r?\n/).map(line => line.trim()).filter(Boolean) ?? [];
+  const information = product.information ?? [];
+  const hasSizeGuide = Boolean(product.sizeGuide?.trim()) || product.slug === 'boxer';
   const category = typeof product.category === 'string' ? product.category : product.category?.name;
 
   function chooseColor(next: string) {
@@ -219,7 +220,7 @@ function ProductContent({ product, initialColor, initialBrand }: { product: Prod
               {!colorPhoto && <span className="text-neutral-600">Photo unavailable for this colour.</span>}
             </figcaption>
           </figure>}
-          {sizes.length > 0 && <ProductChoices title="Size" link={<details ref={sizeGuide} className="relative mt-1 w-fit max-w-full">
+          {sizes.length > 0 && <ProductChoices title="Size" link={hasSizeGuide && <details ref={sizeGuide} className="relative mt-1 w-fit max-w-full">
             <summary className={`${underlinedLink} cursor-pointer text-sm`}>Size guide</summary>
             <div className="absolute left-0 z-20 w-72 max-w-[calc(100vw-3rem)] rounded-md border border-neutral-300 bg-white p-3 text-sm leading-relaxed shadow-lg">
               <div className="mb-2 flex items-center justify-between gap-2">
@@ -263,32 +264,22 @@ function ProductContent({ product, initialColor, initialBrand }: { product: Prod
     </div>
     <section id="product-details" aria-labelledby="product-details-title" className="mt-6 scroll-mt-28 rounded-md border border-neutral-200 bg-white p-4 md:mt-8 md:p-6">
       <h2 id="product-details-title" className="text-xl font-bold tracking-tight md:text-2xl">Product details</h2>
-      <div className="mt-4 grid gap-5 md:grid-cols-2 md:gap-8">
-        <div className="min-w-0 space-y-4 text-[#444]">
-          {product.description && <p lang={contentLanguage(product.description)} className="leading-relaxed whitespace-pre-line wrap-anywhere">{product.description}</p>}
-          {product.slug === 'boxer' && <div>
-            <h3 className="font-semibold text-black">What’s in the box</h3>
-            <p className="mt-1">Three boxers in your selected brand, colour, and size.</p>
-          </div>}
-          {highlights.length > 0 && <div>
-            <h3 className="font-semibold text-black">Highlights</h3>
-            <ul className="mt-2 list-disc space-y-1 pl-5">
-              {highlights.map((line, index) => <li key={index} lang={contentLanguage(line)} className="wrap-anywhere">{line}</li>)}
-            </ul>
-          </div>}
-        </div>
-        <div className="min-w-0">
-          {product.material && <ProductDetails title="Fabric"><span lang={contentLanguage(product.material)}>{product.material}</span></ProductDetails>}
-          {product.fitNotes && <ProductDetails title="Fit and sizing">
-            <p lang={contentLanguage(product.fitNotes)}>{product.fitNotes}</p>
-            <Link className="mt-2 inline-block underline" to={`/size-guide?product=${encodeURIComponent(product.slug)}`}>View size guide</Link>
-          </ProductDetails>}
-          {product.care && <ProductDetails title="Care instructions"><span lang={contentLanguage(product.care)}>{product.care}</span></ProductDetails>}
-          <ProductDetails title="Delivery and exchanges">
-            <p>Orders ship within Bangladesh. Your delivery charge is shown at checkout.</p>
-            <Link className="mt-2 inline-block underline" to="/help">Delivery and exchange information</Link>
-          </ProductDetails>
-        </div>
+      <div className="mt-4 grid min-w-0 gap-5 text-[#444]">
+        {product.slug === 'boxer' && <div>
+          <h3 className="font-semibold text-black">What’s in the box</h3>
+          <p className="mt-1">Three boxers in your selected brand, colour, and size.</p>
+        </div>}
+        {information.map((block, index) => <div key={index} className="min-w-0 space-y-2 wrap-anywhere">
+          {block.title && block.type !== 'link' && <h3 lang={contentLanguage(block.title)} className="font-semibold text-black">{block.title}</h3>}
+          {block.type === 'text' && <p lang={contentLanguage(block.text)} className="leading-relaxed whitespace-pre-wrap">{block.text}</p>}
+          {block.type === 'image' && <img src={block.src} alt={block.alt} loading="lazy" decoding="async" className="block max-h-[36rem] max-w-full rounded-md object-contain" />}
+          {block.type === 'video' && <video src={block.src} aria-label={block.title || 'Product video'} controls playsInline preload="none" className="block aspect-video w-full max-w-3xl rounded-md bg-black" />}
+          {block.type === 'link' && <a href={block.src} lang={contentLanguage(block.title)} className={underlinedLink}>{block.title}</a>}
+        </div>)}
+        <ProductDetails title="Delivery and exchanges">
+          <p>Orders ship within Bangladesh. Your delivery charge is shown at checkout.</p>
+          <Link className="mt-2 inline-block underline" to="/help">Delivery and exchange information</Link>
+        </ProductDetails>
       </div>
     </section>
   </section>;

@@ -1,3 +1,4 @@
+import type { InformationBlock } from '../catalog/product-information';
 import { createContext, useCallback, useContext, useEffect, useState } from 'react';
 import { api, type User } from '../../lib/api';
 
@@ -35,6 +36,7 @@ export interface Product {
   category?: string | Collection;
   collections?: (string | Collection)[];
   images: (string | ProductImage)[];
+  information?: InformationBlock[];
   highlights?: string;
   fitNotes?: string;
   material?: string;
