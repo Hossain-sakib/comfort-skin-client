@@ -81,6 +81,7 @@ export function Editor({ title, fields, initial, onSave, onClose, description, p
   }
 
   const render = (item: Field) => <FieldInput key={item.key} item={item} value={values[item.key]} onUploadBusy={setUploading} onValue={value => update(item, value)} />;
+  const variantPhoto = fields.find(item => item.key === 'image' && item.kind === 'image' && fields.some(field => field.key === 'swatchBody'));
   const basics = ['name', 'categoryId', 'productType'];
   const contentFields = ['description', 'highlights', 'fabric', 'fitNotes', 'care', 'sizeGuide'];
   const extras = fields.filter(item => !basics.includes(item.key) && !contentFields.includes(item.key) && !['active', 'featured', 'collectionIds'].includes(item.key));
@@ -183,6 +184,9 @@ export function Editor({ title, fields, initial, onSave, onClose, description, p
             <div className={`mt-3 ${formGridClass}`}>{extras.map(render)}</div>
           </details>}
         </section>
+      </div> : variantPhoto ? <div className="mb-4 grid items-start gap-4 @min-[48rem]:grid-cols-[minmax(0,1fr)_16rem]">
+        <div className={formGridClass}>{fields.filter(item => item !== variantPhoto).map(render)}</div>
+        <div className="min-w-0 rounded-md border border-neutral-200 p-3">{render(variantPhoto)}</div>
       </div> : <div className={`mb-4 ${twoColumns ? "grid gap-x-3 gap-y-3 sm:grid-cols-2" : formGridClass}`}>{fields.map(render)}</div>}
       {failure && <AdminNotice error>{failure}</AdminNotice>}
       <div className="flex flex-wrap gap-2">
@@ -215,7 +219,7 @@ export function Editor({ title, fields, initial, onSave, onClose, description, p
   </>;
 
   return <dialog ref={popup} aria-labelledby={heading}
-    className="interface-drawer interface-drawer--modal max-w-4xl"
+    className="interface-drawer interface-drawer--modal @container max-w-4xl"
     onCancel={(event) => {
       if (event.target !== event.currentTarget) return;
       event.preventDefault();

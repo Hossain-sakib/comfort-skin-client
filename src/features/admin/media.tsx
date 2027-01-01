@@ -40,10 +40,10 @@ export function MediaPicker({ id, options, value, onValue }: { id: string; optio
   const [query, setQuery] = useState('');
   const visible = options.filter(asset => string(asset.originalName).toLowerCase().includes(query.trim().toLowerCase()));
   return <>
-    <AdminButton id={id} className="justify-self-start" aria-haspopup="dialog" onClick={() => {
+    <AdminButton id={id} size="small" className="justify-self-start" aria-haspopup="dialog" onClick={() => {
       setQuery('');
       dialog.current?.showModal();
-    }}><ImagePlus size={16} aria-hidden="true" /> Choose from Media Library</AdminButton>
+    }}><ImagePlus size={16} aria-hidden="true" /> Media Library</AdminButton>
     <dialog ref={dialog} aria-labelledby={id + '-media-title'} className="interface-drawer interface-drawer--modal max-w-4xl">
       <AdminPanelHeading id={id + '-media-title'} close={() => dialog.current?.close()}>Media Library</AdminPanelHeading>
       <input type="search" className={controlClass} aria-label="Search images" placeholder="Search images" value={query}
