@@ -21,13 +21,15 @@ const saveTo = (path: string, method: string, body: Row, key: string) => api<unk
 
 export function RecordsRoute({ role }: { role: Role }) {
   const key = useParams().section ?? '';
+  const [params] = useSearchParams();
   const section = resources[key];
   if (!section?.roles.includes(role)) return <section>
     <AdminPageHeading title="Page unavailable" />
     <p className="mb-3">Your account does not have access to this section.</p>
     <Link className={adminActionClass()} to="/admin">Return to overview</Link>
   </section>;
-  return <ResourcePage key={key} resource={section} role={role} />;
+  const showRemoved = key === 'variants' && params.get('status') === 'removed' && (role === 'admin' || role === 'inventory');
+  return <ResourcePage key={showRemoved ? 'removed-variants' : key} showRemoved={showRemoved} resource={section} role={role} />;
 }
 
 const batchFields: Record<string, string[]> = {
@@ -39,7 +41,7 @@ const batchFields: Record<string, string[]> = {
   suppliers: ['contactName', 'email', 'phone', 'notes'],
 };
 
-function ResourcePage({ resource, role }: { resource: Resource; role: Role }) {
+function ResourcePage({ resource, role, showRemoved }: { resource: Resource; role: Role; showRemoved: boolean }) {
   const [params, setParams] = useSearchParams();
   const notify = useFeedback();
   const [rows, setRows] = useState<Row[]>();
@@ -69,11 +71,11 @@ function ResourcePage({ resource, role }: { resource: Resource; role: Role }) {
 
   useEffect(() => {
     const abort = new AbortController();
-    api<unknown>(resource.path, { signal: abort.signal }).then(value => setRows(dataRows(value))).catch(error => {
+    api<unknown>(showRemoved ? resource.path + '?removed=1' : resource.path, { signal: abort.signal }).then(value => setRows(dataRows(value))).catch(error => {
       if (!abort.signal.aborted) { notify('rejected', error.message); setRows([]); }
     });
     return () => abort.abort();
-  }, [resource.path, version, notify]);
+  }, [resource.path, showRemoved, version, notify]);
 
   useEffect(() => {
     if (resource !== resources.variants) return;
@@ -91,9 +93,9 @@ function ResourcePage({ resource, role }: { resource: Resource; role: Role }) {
   const sizeFilter = resource === resources.variants ? params.get('size') : null;
   const inVariants = resource === resources.variants;
   const statusFilter = params.get('status');
-  const variantStatus = !inVariants ? 'all' : statusFilter === 'all' || statusFilter === 'inactive' ? statusFilter : 'active';
+  const variantStatus = showRemoved ? 'removed' : !inVariants ? 'all' : statusFilter === 'all' || statusFilter === 'inactive' ? statusFilter : 'active';
   const productRows = (rows ?? []).filter((row) => (resource !== resources.variants || Number(row.packSize) === 1 || Boolean(row.brand)) && (!productFilter || string(row.productId) === productFilter)
-    && (variantStatus === 'all' || Boolean(row.active) === (variantStatus === 'active')));
+    && (showRemoved || variantStatus === 'all' || Boolean(row.active) === (variantStatus === 'active')));
   const variantFilters = [
     { key: 'colour', label: 'Colour', value: colourFilter, choices: [...new Set(productRows.map((row) => string(row.color)).filter(Boolean))].sort() },
     { key: 'size', label: 'Size', value: sizeFilter, choices: [...new Set(productRows.map((row) => string(row.size)).filter(Boolean))] },
@@ -150,6 +152,36 @@ function ResourcePage({ resource, role }: { resource: Resource; role: Role }) {
     setRows(current => current?.filter(row => !removedIds.has(rowId(row))));
     setChecked([]);
     refresh(`${result.removed} ${result.removed === 1 ? 'variant' : 'variants'} removed from the dashboard and storefront.`);
+  }
+
+  async function permanentlyDeleteVariants() {
+    const ids = visibleSelection.map(rowId);
+    if (!window.confirm(`Permanently delete ${ids.length} selected variants? Variants with stock or linked records will be skipped.`)) {
+      notify('cancelled', 'Permanent deletion cancelled.');
+      return;
+    }
+    setBulkBusy(true);
+    try {
+      const result = await api<{ deleted: number[]; blocked: { sku: string; reason: string }[] }>('/admin/variants/permanent-delete', {
+        method: 'POST', body: JSON.stringify({ ids }),
+      });
+      const deleted = new Set(result.deleted.map(String));
+      setRows(current => current?.filter(row => !deleted.has(rowId(row))));
+      setChecked(current => current.filter(id => !deleted.has(id)));
+      setSelected(undefined);
+      setVersion(value => value + 1);
+      const resultMessage = `${deleted.size} permanently deleted.`;
+      if (result.blocked.length) {
+        const examples = result.blocked.slice(0, 3).map(({ sku, reason }) => `${sku}: ${reason}`).join('. ');
+        notify('rejected', `${resultMessage} ${result.blocked.length} protected. ${examples}.`);
+      } else {
+        notify('success', resultMessage);
+      }
+    } catch (error) {
+      notify('rejected', error instanceof Error ? error.message : 'Unable to permanently delete variants.');
+    } finally {
+      setBulkBusy(false);
+    }
   }
 
   async function setBulkActive(active: boolean) {
@@ -264,7 +296,7 @@ function ResourcePage({ resource, role }: { resource: Resource; role: Role }) {
       </AdminPanelHeading>
       <RecordDetails row={selected} />
       <div className={`${actionGroup} mt-4 print:hidden`}>
-        {editable && !['/admin/purchase-orders', '/admin/users'].includes(resource.path) && <AdminButton onClick={() => edit(selected)}>Edit</AdminButton>}
+        {editable && !showRemoved && !['/admin/purchase-orders', '/admin/users'].includes(resource.path) && <AdminButton onClick={() => edit(selected)}>Edit</AdminButton>}
         {inProductSection && <Link className={adminActionClass()} to={`/admin/variants?product=${encodeURIComponent(rowId(selected))}`}>Manage colours and sizes</Link>}
         {resource.path === '/admin/banners' && <AdminButton onClick={() => void showPreview(selected)}>Preview banner</AdminButton>}
         {resource.path === '/admin/orders' && (selected.invoiceNumber
@@ -341,6 +373,7 @@ function ResourcePage({ resource, role }: { resource: Resource; role: Role }) {
           <option value="active">Active</option>
           <option value="inactive">Inactive</option>
           <option value="all">All statuses</option>
+          {editable && <option value="removed">Removed variants</option>}
         </SelectControl>}
         {resource === resources.variants && variantFilters.map(({ key, label: name, value, choices }) => choices.length > 0 && <SelectControl
           key={key} className={`${controlClass} sm:w-40`} aria-label={`Filter variants by ${name.toLowerCase()}`} value={value ?? ''}
@@ -357,19 +390,21 @@ function ResourcePage({ resource, role }: { resource: Resource; role: Role }) {
             onChange={() => setChecked(allVisibleChecked ? [] : matching.map(rowId))} />
           Select all filtered results
         </label>
-        {canRemoveFromStorefront && <AdminButton size="small" disabled={bulkActionsDisabled || visibleSelection.length === 0}
+        {canRemoveFromStorefront && !showRemoved && <AdminButton size="small" disabled={bulkActionsDisabled || visibleSelection.length === 0}
           aria-describedby={visibleSelection.length === 0 ? 'bulk-remove-help' : undefined}
           onClick={() => void setBulkActive(false)}>{inVariants ? 'Bulk remove variants' : 'Bulk remove from storefront'}</AdminButton>}
-        {canRemoveFromStorefront && visibleSelection.length === 0 && <p id="bulk-remove-help" className="text-sm text-neutral-600">{inVariants ? 'Select variants to remove them from the dashboard and storefront.' : 'Select rows to remove them from the storefront.'}</p>}
+        {canRemoveFromStorefront && !showRemoved && visibleSelection.length === 0 && <p id="bulk-remove-help" className="text-sm text-neutral-600">{inVariants ? 'Select variants to remove them from the dashboard and storefront.' : 'Select rows to remove them from the storefront.'}</p>}
+        {inVariants && <AdminButton size="small" disabled={bulkActionsDisabled || visibleSelection.length === 0}
+          onClick={() => void permanentlyDeleteVariants()}>Permanently delete variants</AdminButton>}
         {visibleSelection.length > 0 && <>
           <span className="text-sm font-semibold" role="status">{visibleSelection.length} of {matching.length} filtered records selected</span>
           {bulkSelectionTooLarge && <p className="w-full text-sm" role="status">Select up to {bulkLimit.toLocaleString('en')} records per update. Narrow the filters or clear the selection.</p>}
-          <AdminButton size="small" tone="primary" disabled={bulkActionsDisabled} onClick={() => {
+          {!showRemoved && <AdminButton size="small" tone="primary" disabled={bulkActionsDisabled} onClick={() => {
             setEditor(undefined);
             setSelected(undefined);
             setBulkIds(visibleSelection.map(rowId));
-          }}>Bulk edit</AdminButton>
-          <AdminButton size="small" disabled={bulkActionsDisabled} onClick={() => void setBulkActive(true)}>Activate</AdminButton>
+          }}>Bulk edit</AdminButton>}
+          {!showRemoved && <AdminButton size="small" disabled={bulkActionsDisabled} onClick={() => void setBulkActive(true)}>Activate</AdminButton>}
           {!canRemoveFromStorefront && <AdminButton size="small" disabled={bulkActionsDisabled} onClick={() => void setBulkActive(false)}>Deactivate</AdminButton>}
           <AdminButton size="small" disabled={bulkBusy} onClick={() => setChecked([])}>Clear selection</AdminButton>
         </>}
@@ -386,7 +421,7 @@ function ResourcePage({ resource, role }: { resource: Resource; role: Role }) {
         <RecordTable rows={pageRows} columns={columns} renderValue={canAdjustStock ? (name, row) => name === 'onHand'
           ? <InventoryCount sku={string(row.sku)} location={string(row.location)} onHand={Number(row.onHand)} reserved={Number(row.reserved)}
               onSave={(count, expected, key) => saveInventoryCount(row, count, expected, key)} />
-          : undefined : undefined} selection={canBulkEdit ? { checked, toggle: toggleRow, disabled: bulkBusy } : undefined} onOpen={inProductSection && editable ? undefined : open} expanded={selectedId ? { id: selectedId, content: rowDetails } : undefined} onEdit={canEditFromList ? edit : undefined} />}
+          : undefined : undefined} selection={canBulkEdit ? { checked, toggle: toggleRow, disabled: bulkBusy } : undefined} onOpen={inProductSection && editable ? undefined : open} expanded={selectedId ? { id: selectedId, content: rowDetails } : undefined} onEdit={!showRemoved && canEditFromList ? edit : undefined} />}
       {pageCount > 1 && <nav aria-label="Record pages" className="flex flex-wrap items-center justify-between gap-2 border-t border-neutral-200 p-3">
         <span className="text-sm tabular-nums">Page {currentPage} of {pageCount}</span>
         <div className="flex gap-2">
