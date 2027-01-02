@@ -375,7 +375,7 @@ function ResourcePage({ resource, role }: { resource: Resource; role: Role }) {
         </>}
       </div>}
       {loading ? <Preloader label="Loading records…" /> : matching.length === 0 ? <div className="p-4">
-        <p className="font-semibold">{query || productFilter || colourFilter || sizeFilter ? 'No matching records' : 'No records yet'}</p>
+        <p className="font-semibold">{query || productFilter || colourFilter || sizeFilter ? 'No matching records' : inVariants && variantStatus !== 'all' ? `No ${variantStatus} variants` : 'No records yet'}</p>
         {(query || productFilter || colourFilter || sizeFilter) && <button type="button" className="mt-2 min-h-11 text-sm underline" onClick={() => {
           setSearch('');
           setChecked([]);

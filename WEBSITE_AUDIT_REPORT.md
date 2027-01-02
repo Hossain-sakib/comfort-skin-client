@@ -48,3 +48,19 @@ Three local 390 × 850 Chromium homepage runs recorded LCP of **928, 1,684, and 
 The verified builds are suitable for staging. The local tests used fixture records. No production deployment, data changes, live payment attempt, or courier booking was performed.
 
 Before production rollout, validate the deployed origin, HTTPS, monitoring, service credentials, and backup restore procedure in the intended hosting environment. Use sandbox accounts to verify any gateway or courier adapter that will be enabled. Physical-device browser coverage and assisted-technology testing are still necessary for broader compatibility and accessibility claims.
+
+## Follow-up whole-site QA
+
+This pass started from client `0216fc6` and server `112b804`. It used isolated data and the current storefront and dashboard code.
+
+| Severity | Finding | Fix and evidence |
+|---|---|---|
+| Medium | Removed variants disappeared from Inventory but still appeared in the Inventory report and counted toward regular Overview stock totals. | The Inventory screen, report, and CSV now use the same current-stock query. The Overview shows physically retained stock and reservations for removed variants in separate counts when present. The acceptance test verifies reconciliation and verifies that stock movement history stays intact. |
+| Low | Category-filtered shop pages and category URLs could show the generic Shop fashion title. | The catalog displays the current category name. Chromium verified the title and product results on both URL formats at 320 and 1440 px. |
+| Low | An empty filtered variant status could say No records yet even though variants existed under another status. | The empty state now names the selected status, such as No inactive variants. |
+
+The route sweep checked 21 storefront routes and 31 dashboard views at 320, 375, 390, 425, 768, 1024, 1280, 1440, 1920, and 2560 px in Chromium. It checked rendered headings, horizontal overflow, clipped shared actions, uncaught page errors, and local HTTP 5xx responses. Both lint checks and production builds passed. All 16 server test files passed, including guest checkout, stock reservations, order and payment lifecycle, returns, wholesale access, reports, permissions, and hosted routing.
+
+Public and staff browser flows were checked on the isolated fixture. The purchase flow verified discount cancellation, checkout rejection with form values preserved, and successful retry. Staff browser checks covered direct category editing, banner actions, inline inventory adjustments, stale stock update rejection, variant removal, and access to the Media Library. The product editor test verified optional content, the saved storefront order, and embedded video playback. npm reported zero known advisories for both repositories.
+
+The scope was local Chromium and API verification. Live payment and courier processing, hosting-specific configuration, physical devices, Safari and Firefox, and full assistive-technology conformance remain unverified. Production data and deployment were outside the scope of this pass.

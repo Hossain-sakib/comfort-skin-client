@@ -47,9 +47,10 @@ export function CatalogPage({ banners }: { banners: Banner[] }) {
   if (sort === 'high') products.sort((a, b) => (itemPrice(b) ?? 0) - (itemPrice(a) ?? 0));
   const collectionBanners = banners.filter((entry) => entry.placement === 'collection' && (!entry.collectionId || entry.collectionId === collection?.id));
   const collectionUrl = slug ? `/collections/${encodeURIComponent(slug)}` : '/shop';
-  const summary = collection?.description;
+  const displayedGroup = collection ?? categories.find(category => category.slug === (slug ?? categoryFilter));
+  const summary = displayedGroup?.description;
 
-  return <Page title={collection?.name ?? 'Shop fashion'} summary={summary} summaryLanguage={contentLanguage(summary)}>
+  return <Page title={displayedGroup?.name ?? 'Shop fashion'} summary={summary} summaryLanguage={contentLanguage(summary)}>
     <div className="grid min-w-0 gap-4">
     {categories.length > 1 && <nav aria-label="Categories" className="flex flex-wrap gap-2 border-b border-neutral-200 pb-4">
       {[{ slug: '', name: 'All categories' }, ...categories].map(category => <button key={category.slug} type="button"
