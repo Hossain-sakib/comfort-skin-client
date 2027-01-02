@@ -144,18 +144,34 @@ function ResourcePage({ resource, role }: { resource: Resource; role: Role }) {
     }
     refresh(`${result.updated} ${result.updated === 1 ? 'record' : 'records'} ${outcome}.`);
   }
+  async function removeVariants(ids: string[]) {
+    const result = await saveTo('/admin/variants/remove', 'POST', { ids }, crypto.randomUUID()) as { removed: number };
+    const removedIds = new Set(ids);
+    setRows(current => current?.filter(row => !removedIds.has(rowId(row))));
+    setChecked([]);
+    refresh(`${result.removed} ${result.removed === 1 ? 'variant' : 'variants'} removed from the dashboard and storefront.`);
+  }
+
   async function setBulkActive(active: boolean) {
     const count = visibleSelection.length;
-    if (!active && !window.confirm(canRemoveFromStorefront
-      ? `Remove ${count} selected ${count === 1 ? 'record' : 'records'} from the storefront? You can reactivate them later.`
-      : `Deactivate ${count} selected records? You can reactivate them later.`)) {
+    const recordLabel = count === 1 ? 'record' : 'records';
+    const confirmation = inVariants
+      ? `Remove ${count} selected ${count === 1 ? 'variant' : 'variants'} from the dashboard and storefront? Existing orders and stock history will be kept.`
+      : canRemoveFromStorefront
+        ? `Remove ${count} selected ${recordLabel} from the storefront? You can reactivate them later.`
+        : `Deactivate ${count} selected ${recordLabel}? You can reactivate them later.`;
+    if (!active && !window.confirm(confirmation)) {
       notify('cancelled', 'The selected records were left as they were.');
       return;
     }
+    const ids = visibleSelection.map(rowId);
     setBulkBusy(true);
     try {
-      const outcome = active ? 'activated' : canRemoveFromStorefront ? 'removed from the storefront' : 'deactivated';
-      await applyBulk(visibleSelection.map(rowId), { active }, crypto.randomUUID(), outcome);
+      if (!active && inVariants) await removeVariants(ids);
+      else {
+        const outcome = active ? 'activated' : canRemoveFromStorefront ? 'removed from the storefront' : 'deactivated';
+        await applyBulk(ids, { active }, crypto.randomUUID(), outcome);
+      }
     } catch (error) {
       notify('rejected', error instanceof Error ? error.message : 'Unable to update the selection.');
     } finally {
@@ -343,8 +359,8 @@ function ResourcePage({ resource, role }: { resource: Resource; role: Role }) {
         </label>
         {canRemoveFromStorefront && <AdminButton size="small" disabled={bulkActionsDisabled || visibleSelection.length === 0}
           aria-describedby={visibleSelection.length === 0 ? 'bulk-remove-help' : undefined}
-          onClick={() => void setBulkActive(false)}>Bulk remove from storefront</AdminButton>}
-        {canRemoveFromStorefront && visibleSelection.length === 0 && <p id="bulk-remove-help" className="text-sm text-neutral-600">Select rows to remove them from the storefront.</p>}
+          onClick={() => void setBulkActive(false)}>{inVariants ? 'Bulk remove variants' : 'Bulk remove from storefront'}</AdminButton>}
+        {canRemoveFromStorefront && visibleSelection.length === 0 && <p id="bulk-remove-help" className="text-sm text-neutral-600">{inVariants ? 'Select variants to remove them from the dashboard and storefront.' : 'Select rows to remove them from the storefront.'}</p>}
         {visibleSelection.length > 0 && <>
           <span className="text-sm font-semibold" role="status">{visibleSelection.length} of {matching.length} filtered records selected</span>
           {bulkSelectionTooLarge && <p className="w-full text-sm" role="status">Select up to {bulkLimit.toLocaleString('en')} records per update. Narrow the filters or clear the selection.</p>}
