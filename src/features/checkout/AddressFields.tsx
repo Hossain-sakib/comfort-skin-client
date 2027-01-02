@@ -33,7 +33,7 @@ interface CheckoutContact {
   showEmail: boolean;
 }
 
-export function AddressFields({ user, contact, verification, requireEmail = true }: { user?: User | null; contact?: CheckoutContact; verification?: ReactNode; requireEmail?: boolean }) {
+export function AddressFields({ user, contact, verification, onDistrictChange, requireEmail = true }: { user?: User | null; contact?: CheckoutContact; verification?: ReactNode; onDistrictChange?: (district: string) => void; requireEmail?: boolean }) {
   const [division, setDivision] = useState('Dhaka');
   const addressId = useId();
   const pairedField = `${field} row-span-2 grid-rows-subgrid`;
@@ -58,7 +58,7 @@ export function AddressFields({ user, contact, verification, requireEmail = true
       </div>
       <div className={pairedField}>
         <label htmlFor={`${addressId}-district`}>District</label>
-        <SelectControl id={`${addressId}-district`} className={fieldControl} name="district" key={division} autoComplete="address-level2" required defaultValue="">
+        <SelectControl id={`${addressId}-district`} className={fieldControl} name="district" onChange={event => onDistrictChange?.(event.target.value)} key={division} autoComplete="address-level2" required defaultValue="">
           <option value="">Select a district</option>
           {districts[division]?.map((value) => <option key={value}>{value}</option>)}
         </SelectControl>

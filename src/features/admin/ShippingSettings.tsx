@@ -5,7 +5,7 @@ import { SelectControl } from '../../components/SelectControl';
 import { Preloader } from '../../components/Preloader';
 import { api, money } from '../../lib/api';
 import { formText } from '../../lib/forms';
-import type { ShippingMethod } from '../checkout/shipping';
+import { shippingCoverage, type ShippingMethod } from '../checkout/shipping';
 import { errorMessage, jsonBody, useResource } from '../storefront/model';
 import { AdminButton, AdminNotice, AdminPageHeading, AdminPanel, controlClass, fieldLabelClass } from './ui';
 
@@ -47,6 +47,7 @@ function ShippingMethodForm({ initial }: { initial: ShippingMethod[] }) {
         name: formText(form, 'name'),
         fee: freeShipping ? 0 : Math.round(Number(charge) * 100),
         active: form.has('active'),
+        coverage: formText(form, 'coverage'),
       }));
       setMethods(previous => [...previous.filter(entry => entry.id !== result.id), result].sort((a, b) => a.id - b.id));
       setSelection(String(result.id));
@@ -75,6 +76,11 @@ function ShippingMethodForm({ initial }: { initial: ShippingMethod[] }) {
     <form key={selection} className="mt-4 grid gap-4" onSubmit={save}>
       <label className={fieldLabelClass}>Checkout name
         <input className={controlClass} name="name" required maxLength={64} defaultValue={method?.name} disabled={busy} />
+      </label>
+      <label className={fieldLabelClass}>Delivery area
+        <SelectControl className={controlClass} name="coverage" defaultValue={method?.coverage ?? 'all'} disabled={busy}>
+          {Object.entries(shippingCoverage).map(([value, label]) => <option key={value} value={value}>{label}</option>)}
+        </SelectControl>
       </label>
       <label className="flex items-center gap-2 text-sm font-semibold">
         <input type="checkbox" checked={freeShipping} onChange={event => setFreeShipping(event.target.checked)} disabled={busy} /> Free shipping

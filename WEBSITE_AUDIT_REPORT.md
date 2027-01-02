@@ -64,3 +64,13 @@ The route sweep checked 21 storefront routes and 31 dashboard views at 320, 375,
 Public and staff browser flows were checked on the isolated fixture. The purchase flow verified discount cancellation, checkout rejection with form values preserved, and successful retry. Staff browser checks covered direct category editing, banner actions, inline inventory adjustments, stale stock update rejection, variant removal, and access to the Media Library. The product editor test verified optional content, the saved storefront order, and embedded video playback. npm reported zero known advisories for both repositories.
 
 The scope was local Chromium and API verification. Live payment and courier processing, hosting-specific configuration, physical devices, Safari and Firefox, and full assistive-technology conformance remain unverified. Production data and deployment were outside the scope of this pass.
+
+## Matched upload and checkout release
+
+The connected walkthrough uses staff-created brands, multiple photos per variation, different size and stock combinations per colour, a published product, guest checkout, and dashboard order cancellation. It checks the actual order subtotal and verifies that cancelling releases reserved stock without changing the on-hand count.
+
+The API acceptance test retries a product upload with the same key and verifies one product, one set of SKUs, and one opening balance. Reusing its key with changed details yields a conflict. A delivery method can now be scoped to Dhaka district, outside Dhaka district, or all districts. The same district check applies when quoting and placing an order. Existing methods default to all districts.
+
+The hosting updater was rehearsed against a local installation with the older development lockfile. The prepared server and client release copied successfully, the previous release backup was readable, and the database applied both new migrations with no foreign-key violations. Production catalog publishing was disabled.
+
+The live health endpoint responded successfully while its public catalog returned an empty list. Its category remained available. The live database was outside the workspace. The separate Boxer recovery command was tested on a local removed-variant fixture. It previews the existing in-stock M–XXL records, backs up SQLite before applying, preserves quantities and reservations, and leaves size S untouched.

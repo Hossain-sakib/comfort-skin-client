@@ -86,11 +86,13 @@ function CheckoutForm({ settings, refreshSettings, initialProof, onOrderPlaced }
     }
     return [...totals.values()];
   }, [items]);
-  const shippingMethods = settings.shippingMethods;
+  const [district, setDistrict] = useState('');
+  const area = district ? (district === 'Dhaka' ? 'dhaka' : 'outside_dhaka') : undefined;
+  const shippingMethods = settings.shippingMethods?.filter(method => !method.coverage || method.coverage === 'all' || method.coverage === area);
   const [selectedShippingId, setShippingMethodId] = useState<number>();
   const shippingMethodId = shippingMethods?.find(method => method.id === selectedShippingId)?.id ?? shippingMethods?.[0]?.id;
   const hasShippingOption = shippingMethods === undefined || shippingMethods.length > 0;
-  const pricing = useCheckoutQuote(orderItems, shippingMethodId);
+  const pricing = useCheckoutQuote(orderItems, shippingMethodId, district || undefined, hasShippingOption);
   const paymentOptions = settings.manualPaymentOptions ?? [];
   const codEnabled = settings.codEnabled !== false;
   const [selectedPayment, setSelectedPayment] = useState<string>();
@@ -248,14 +250,14 @@ function CheckoutForm({ settings, refreshSettings, initialProof, onOrderPlaced }
         </table>
       </div>
       <form id={orderFormId} className={stack} onSubmit={(event) => void submit(event)}>
-        <AddressFields user={user} requireEmail={verificationRequired && method === 'email'} contact={verificationRequired ? { phone, email, onPhoneChange: setPhone, onEmailChange: setEmail, showEmail: method === 'email' } : undefined}
+        <AddressFields user={user} onDistrictChange={setDistrict} requireEmail={verificationRequired && method === 'email'} contact={verificationRequired ? { phone, email, onPhoneChange: setPhone, onEmailChange: setEmail, showEmail: method === 'email' } : undefined}
           verification={staff ? <p className="text-sm" role="alert">Sign out of your staff session to check out. <Link className="underline underline-offset-4" to="/account">Go to your account</Link></p> : verificationRequired ? <>
             {!profile && methods.length > 1 && <ContactMethodPicker methods={methods} value={method} onChange={changeMethod} />}
             {verificationControls()}
           </> : undefined} />
         {shippingMethods && <fieldset className={formSection}>
           <legend className={legend}>Shipping method</legend>
-          {!hasShippingOption && <p role="status">Delivery is temporarily unavailable.</p>}
+          {!hasShippingOption && <p role="status">{!district && settings.shippingMethods?.length ? 'Choose a district to see delivery options.' : 'Delivery is unavailable for this district.'}</p>}
           {hasShippingOption && <SelectControl className={fieldControl} name="shippingMethod" aria-label="Choose delivery area"
             disabled={busy} value={shippingMethodId ?? ''} onChange={event => setShippingMethodId(Number(event.currentTarget.value))}>
             {shippingMethods.map(method => <option key={method.id} value={method.id}>{method.name} · {money(method.fee)}</option>)}
