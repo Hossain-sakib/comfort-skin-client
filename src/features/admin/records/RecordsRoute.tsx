@@ -311,7 +311,7 @@ function ResourcePage({ resource, role, showRemoved }: { resource: Resource; rol
 
   const largeEditor = Boolean(editor && (inProductSection || editor.fields.length > 8
     || editor.fields.some(field => field.kind === 'array' || field.kind === 'image')));
-  const editForm = editor && <Editor key={editor.path + ':' + editor.title} title={editor.title} fields={editor.fields} initial={editor.initial} productMode={inProductSection} canSetUpVariants={canManageCatalog} fullPage={largeEditor} twoColumns={resource === resources.users} onClose={() => { closeEditor(); notify('cancelled', 'Changes discarded.'); }} onSave={async (data, key) => {
+  const editForm = editor && <Editor key={editor.path + ':' + editor.title} title={editor.title} slugPrefix={editor.slugPrefix} fields={editor.fields} initial={editor.initial} productMode={inProductSection} canSetUpVariants={canManageCatalog} fullPage={largeEditor} twoColumns={resource === resources.users} onClose={() => { closeEditor(); notify('cancelled', 'Changes discarded.'); }} onSave={async (data, key) => {
       const saved = await saveTo(editor.path, editor.method ?? 'POST', data, key);
       closeEditor();
       if (inProductSection && !editor.method) setSavedProductId(rowId(asRow(saved)));
@@ -332,6 +332,9 @@ function ResourcePage({ resource, role, showRemoved }: { resource: Resource; rol
         {inBanners && <Link className={`${adminActionClass('secondary', 'small')} max-sm:px-2!`} to="/admin/discounts">Manage discount codes</Link>}
         {editable && <AdminButton size={inBanners ? 'small' : undefined} className={inBanners ? 'max-sm:px-2! max-sm:[&>svg]:hidden' : undefined} tone="primary" onClick={() => setEditor({ title: resource === resources.users ? 'Create staff account' : inProductSection ? 'Add product' : resource === resources.variants ? 'Add variant' : 'Create ' + resource.title.toLowerCase().replace(/s$/, ''), path: resource.path, fields: resource.fields ?? [],
           initial: resource === resources.variants && productFilter ? { productId: productFilter } : undefined })}><Plus size={17} aria-hidden="true" /> {resource === resources.users ? 'Add staff' : inProductSection ? 'Add product' : resource === resources.variants ? 'Add variant' : 'Create'}</AdminButton>}
+        {resource === resources.collections && editable && <AdminButton size="small" onClick={() => setEditor({
+          title: 'Add brand', path: resource.path, fields: resource.fields ?? [], slugPrefix: 'brand-',
+        })}>Add brand</AdminButton>}
         {canAdjustStock && <AdminButton tone="primary" onClick={() => setEditor({ title: 'Adjust stock', path: '/admin/inventory/adjust', fields: adjustFields })}><Plus size={17} aria-hidden="true" /> Adjust stock</AdminButton>}
         {resource.group === 'Reports' && <a className={adminActionClass()} href={'/api' + resource.path + '.csv'}><ArrowDownToLine size={17} aria-hidden="true" /> Download CSV</a>}
         {resource === resources.sales && <Link to="/admin" className={adminActionClass()}><ChartNoAxesCombined size={17} aria-hidden="true" /> Revenue chart</Link>}

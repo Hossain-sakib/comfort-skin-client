@@ -57,7 +57,7 @@ export const resources: Record<string, Resource> = {
     required('code','Location code'),required('name','Location name'),field('lowStockThreshold','Low-stock threshold','number'),active,
   ] },
   products: { title: 'Products', group: 'Catalog', path: '/admin/products', columns: ['name','storefrontStatus','featured'], roles: catalog, fields: [
-    required('name','Name'),required('slug','URL slug'),lookup('categoryId','Category','categories'),many('collectionIds','Collections','collections'),
+    required('name','Name'),required('slug','URL slug'),lookup('categoryId','Category','categories'),many('collectionIds','Brands and collections','collections'),
     field('productType','Product type'),
     field('featured','Featured','check'),field('demo','Demo product','check'),field('active','Publish on storefront','check'),
   ] },

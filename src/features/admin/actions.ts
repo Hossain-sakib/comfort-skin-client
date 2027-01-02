@@ -7,6 +7,7 @@ export interface Action {
   path: string;
   fields: Field[];
   method?: string;
+  slugPrefix?: string;
   initial?: Row;
 }
 

@@ -8,17 +8,19 @@ import { api } from '../../lib/api';
 import { resources, type Field } from './config';
 import { FieldInput } from './fields';
 import { asRows, dataRows, encode, init, rowId, string, type Row } from './model';
-import { ExistingVariants, readVariantSetup, VariantFields } from './VariantGenerator';
+import { ExistingVariants } from './VariantGenerator';
+import { PhotoVariantSetup, readPhotoSetup, type PhotoGroup } from './PhotoVariantSetup';
 import { AdminButton, AdminPanelHeading, adminActionClass, formGridClass } from './ui';
 
 const productSections = ['Details', 'Price and stock', 'Storefront'] as const;
 type ProductSection = typeof productSections[number];
 
-export function Editor({ title, fields, initial, onSave, onClose, description, productMode = false, fullPage = false, twoColumns = false, canSetUpVariants = false }: {
+export function Editor({ title, fields, initial, onSave, onClose, description, slugPrefix = '', productMode = false, fullPage = false, twoColumns = false, canSetUpVariants = false }: {
   title: string;
   fields: Field[];
   initial?: Row;
   description?: string;
+  slugPrefix?: string;
   productMode?: boolean;
   fullPage?: boolean;
   twoColumns?: boolean;
@@ -45,6 +47,8 @@ export function Editor({ title, fields, initial, onSave, onClose, description, p
   }, []);
 
   const [setUpVariants, setSetUpVariants] = useState(canSetUpVariants && !initial);
+  const [photoGroups, setPhotoGroups] = useState<PhotoGroup[]>([]);
+  const [stockLocation, setStockLocation] = useState('');
   const [uploads, setUploads] = useState(0);
   const uploading = uploads > 0;
   const setUploading = (busy: boolean) => setUploads(count => count + (busy ? 1 : -1));
@@ -80,10 +84,10 @@ export function Editor({ title, fields, initial, onSave, onClose, description, p
     if (item.key === 'slug') customSlug.current = Boolean(value);
     setValues(current => {
       const next = { ...current, [item.key]: value };
-      if (productMode && item.key === 'name' && !customSlug.current) {
+      if (fields.some(field => field.key === 'slug') && item.key === 'name' && !customSlug.current) {
         const generated = string(value).normalize('NFKD').replace(/\p{M}/gu, '').toLowerCase()
-          .replace(/[^a-z0-9]+/g, '-').slice(0, 100).replace(/^-|-$/g, '');
-        next.slug = generated || (string(value).trim() ? `product-${fallbackSlug}-${Date.now().toString(36)}` : '');
+          .replace(/[^a-z0-9]+/g, '-').slice(0, 100 - slugPrefix.length).replace(/^-|-$/g, '');
+        next.slug = string(value).trim() ? slugPrefix + (generated || `item-${fallbackSlug}-${Date.now().toString(36)}`) : '';
       }
       return next;
     });
@@ -91,8 +95,8 @@ export function Editor({ title, fields, initial, onSave, onClose, description, p
 
   const render = (item: Field) => <FieldInput key={item.key} item={item} value={values[item.key]} onUploadBusy={setUploading} onValue={value => update(item, value)} />;
   const variantPhoto = fields.find(item => item.key === 'image' && item.kind === 'image' && fields.some(field => field.key === 'swatchBody'));
-  const basics = ['name', 'categoryId', 'productType'];
-  const extras = fields.filter(item => !basics.includes(item.key) && !['active', 'featured', 'collectionIds'].includes(item.key));
+  const basics = ['name', 'categoryId', 'productType', 'collectionIds'];
+  const extras = fields.filter(item => !basics.includes(item.key) && !['active', 'featured'].includes(item.key));
 
   async function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -120,15 +124,16 @@ export function Editor({ title, fields, initial, onSave, onClose, description, p
         });
       }
       if (draft) data.active = false;
-      else if (setUpVariants) {
-        let setup: ReturnType<typeof readVariantSetup>;
+      if (productMode && !productId && !customSlug.current) data.autoSlug = true;
+      if (setUpVariants && (photoGroups.length || (!productId && data.active))) {
         try {
-          setup = readVariantSetup(event.currentTarget);
+          if (!photoGroups.length) throw new Error('Add a variation before publishing this product.');
+          const location = string(new FormData(event.currentTarget).get('photo-stock-location'));
+          data.photoVariantSetup = readPhotoSetup(photoGroups, location);
         } catch (error) {
           showSection('Price and stock');
           throw error;
         }
-        data.variantSetup = setup;
       }
       const payload = JSON.stringify(data);
       if (attempt.current.payload !== payload) attempt.current = { payload, key: crypto.randomUUID() };
@@ -144,6 +149,7 @@ export function Editor({ title, fields, initial, onSave, onClose, description, p
   const close = () => { if (!pending && !uploading) onClose(); };
   const sections = productSections;
   const nextSection = sections[sections.indexOf(section) + 1];
+  const guidedCreate = productMode && !initial && canSetUpVariants;
 
   const contents = <>
     <AdminPanelHeading id={heading} close={close} as={fullPage && productMode ? 'h1' : 'h2'}>{title}</AdminPanelHeading>
@@ -175,7 +181,7 @@ export function Editor({ title, fields, initial, onSave, onClose, description, p
         </section>
         <section id={heading + '-Price-and-stock'} data-product-section="Price and stock" hidden={section !== 'Price and stock'} className={`${section === 'Price and stock' ? 'grid' : 'hidden'} gap-4 rounded-md border border-neutral-200 p-4`} aria-label="Price and stock">
           <div className="flex flex-wrap items-center justify-between gap-2">
-            <div><h3 className="text-base font-bold">Price and stock</h3><p className="mt-1 text-sm text-neutral-600">Edit a variant to add or change its colour photo.</p></div>
+            <div><h3 className="text-base font-bold">{setUpVariants ? 'Variation photos, sizes and stock' : 'Price and stock'}</h3>{productId && <p className="mt-1 text-sm text-neutral-600">Edit an existing variant or add photos for new variations.</p>}</div>
             {canSetUpVariants && productId && <div className="flex flex-wrap gap-2">
               <Link className={adminActionClass('secondary', 'small')} to="/admin/inventory">Adjust stock</Link>
               {isBoxer ? <AdminButton size="small" onClick={() => setEditingVariant({ productId: Number(productId), price: 49900, active: true })}>Add brand option</AdminButton> : <AdminButton size="small" disabled={!variants} onClick={() => setSetUpVariants(current => !current)}>
@@ -185,12 +191,12 @@ export function Editor({ title, fields, initial, onSave, onClose, description, p
             </div>}
           </div>
           {productId && <ExistingVariants productId={productId} variants={sellableOptions?.filter(variant => variant.active)} error={variantError} onEdit={canSetUpVariants ? setEditingVariant : undefined} />}
-          {setUpVariants && <VariantFields images={initial?.images} variants={sellableOptions} />}
+          {setUpVariants && <PhotoVariantSetup groups={photoGroups} setGroups={setPhotoGroups} location={stockLocation} setLocation={setStockLocation} onBusy={setUploading} />}
           {isBoxer && <p className="text-sm text-neutral-600">Three pieces per box · ৳499. Inventory quantities count boxes.</p>}
         </section>
         <section id={heading + '-Storefront'} data-product-section="Storefront" hidden={section !== 'Storefront'} className="rounded-md border border-neutral-200 p-4" aria-label="Storefront settings">
           <h3 className="mb-3 text-base font-bold">Storefront settings</h3>
-          <div className={formGridClass}>{fields.filter(item => ['active', 'featured', 'collectionIds'].includes(item.key)).map(render)}</div>
+          <div className={formGridClass}>{fields.filter(item => ['active', 'featured'].includes(item.key)).map(render)}</div>
           {extras.length > 0 && <details className="mt-4 rounded-md border border-neutral-200 p-3">
             <summary className="cursor-pointer text-sm font-semibold">Advanced details</summary>
             <div className={`mt-3 ${formGridClass}`}>{extras.map(render)}</div>
@@ -202,9 +208,9 @@ export function Editor({ title, fields, initial, onSave, onClose, description, p
       </div> : <div className={`mb-4 ${twoColumns ? "grid gap-x-3 gap-y-3 sm:grid-cols-2" : formGridClass}`}>{fields.map(render)}</div>}
       {failure && <ActionFeedback outcome="rejected" message={failure} onClose={() => setFailure('')} />}
       <div className="flex flex-wrap gap-2">
-        <AdminButton type="submit" tone="primary" disabled={pending || uploading}>{uploading ? 'Uploading photos…' : pending ? 'Saving…' : productMode ? 'Save product' : 'Save changes'}</AdminButton>
+        {(!guidedCreate || !nextSection) && <AdminButton type="submit" tone="primary" disabled={pending || uploading}>{uploading ? 'Uploading photos…' : pending ? 'Saving…' : productMode ? 'Save product' : 'Save changes'}</AdminButton>}
         {productMode && !productId && canSetUpVariants && <AdminButton type="submit" value="draft" formNoValidate disabled={pending || uploading}>Save draft</AdminButton>}
-        {productMode && nextSection && <AdminButton disabled={pending} onClick={() => showSection(nextSection)}>Continue</AdminButton>}
+        {productMode && nextSection && <AdminButton tone={guidedCreate ? 'primary' : 'secondary'} disabled={pending || uploading} onClick={() => showSection(nextSection)}>Continue</AdminButton>}
       </div>
     </form>
   </>;
